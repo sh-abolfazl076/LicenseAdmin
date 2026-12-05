@@ -1,158 +1,169 @@
-﻿using System.Collections.Generic;
+﻿// System
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+
+// Internal
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.BusinessLayer.Services;
 
 namespace LicenseAdmin.ViewLayer.Views.LicenseView
 {
+    /// <summary>
+    /// © 2025-2026 Abolfazl SH.M - All Rights Reserved
+    ///
+    /// صفحه لیست لایسنس‌ها
+    /// امکان جستجو، مشاهده جزئیات و تغییر وضعیت لایسنس‌ها را فراهم می‌کند.
+    /// </summary>
     public partial class LicenseList : UserControl
     {
+        #region Fields
+
+        // سرویس مدیریت لایسنس
         private readonly LicenseService _licenseService;
 
+        #endregion
+
+
+        #region Constructor
+
+        // کنترل را می‌سازد و لیست لایسنس‌ها را بارگذاری می‌کند.
         public LicenseList()
         {
             InitializeComponent();
 
             _licenseService = new LicenseService();
-
             LoadLicenses();
         }
 
-        private void LoadLicenses()
-        {
-            List<LicenseInfo> licenses =
-                _licenseService.GetAll();
+        #endregion
 
-            LicensesGrid.ItemsSource = licenses;
-        }
 
-        private void SearchLicenses()
-        {
-            string searchText =
-                SearchTextBox.Text.Trim();
+        #region Event Handlers
 
-            List<LicenseInfo> licenses =
-                _licenseService.Search(searchText);
-
-            LicensesGrid.ItemsSource = licenses;
-        }
-
-        private void SearchButton_Click(
-            object sender,
-            RoutedEventArgs e)
+        // با کلیک روی دکمه جستجو، لیست را فیلتر می‌کند.
+        private void SearchButton_Click(object sender, RoutedEventArgs e)
         {
             SearchLicenses();
         }
 
-        private void RefreshButton_Click(
-            object sender,
-            RoutedEventArgs e)
+        // با کلیک روی دکمه بروزرسانی، فیلتر را پاک و لیست کامل را دوباره می‌خواند.
+        private void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
             SearchTextBox.Clear();
-
             LoadLicenses();
         }
 
-        private void SearchTextBox_TextChanged(
-            object sender,
-            TextChangedEventArgs e)
+        // وقتی متن جستجو پاک شد، لیست کامل نمایش داده می‌شود.
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(
-                SearchTextBox.Text))
+            if (string.IsNullOrWhiteSpace(SearchTextBox.Text))
             {
                 LoadLicenses();
             }
         }
 
-        private void DetailsButton_Click(
-            object sender,
-            RoutedEventArgs e)
+        // جزئیات لایسنس انتخاب‌شده را در پنجره جداگانه نمایش می‌دهد.
+        private void DetailsButton_Click(object sender, RoutedEventArgs e)
         {
-            LicenseInfo license =
-                LicensesGrid.SelectedItem as LicenseInfo;
+            LicenseInfo license = LicensesGrid.SelectedItem as LicenseInfo;
 
             if (license == null)
             {
-                MessageBox.Show(
-                    "Please select a license first.",
-                    "License Details",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
+                ShowWarning("ابتدا یک لایسنس را انتخاب کنید.", "جزئیات لایسنس");
                 return;
             }
 
-            LicenseDetails details =
-                new LicenseDetails(license);
+            LicenseDetails details = new LicenseDetails(license);
 
             Window window = new Window
             {
-                Title = "License Details",
+                Title = "جزئیات لایسنس",
                 Content = details,
-                Width = 800,
-                Height = 650,
-                WindowStartupLocation =
-                    WindowStartupLocation.CenterScreen,
-                ResizeMode = ResizeMode.CanResize
+                Width = 820,
+                Height = 680,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ResizeMode = ResizeMode.CanResize,
+                FlowDirection = FlowDirection.RightToLeft
             };
 
             window.ShowDialog();
         }
 
-        private void ChangeStatusButton_Click(
-            object sender,
-            RoutedEventArgs e)
+        // وضعیت لایسنس انتخاب‌شده را بین فعال و غیرفعال تغییر می‌دهد.
+        private void ChangeStatusButton_Click(object sender, RoutedEventArgs e)
         {
-            LicenseInfo license =
-                LicensesGrid.SelectedItem as LicenseInfo;
+            LicenseInfo license = LicensesGrid.SelectedItem as LicenseInfo;
 
             if (license == null)
             {
-                MessageBox.Show(
-                    "Please select a license first.",
-                    "License Status",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
+                ShowWarning("ابتدا یک لایسنس را انتخاب کنید.", "تغییر وضعیت");
                 return;
             }
 
-            string currentStatus =
-                license.IsActive
-                    ? "Active"
-                    : "Inactive";
+            string currentStatus = license.IsActive ? "فعال" : "غیرفعال";
+            string newStatus = license.IsActive ? "غیرفعال" : "فعال";
 
-            string newStatus =
-                license.IsActive
-                    ? "Inactive"
-                    : "Active";
-
-            MessageBoxResult result =
-                MessageBox.Show(
-                    "Current status: " + currentStatus +
-                    "\n\n" +
-                    "Change status to " + newStatus + "?",
-                    "Change License Status",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
+            MessageBoxResult result = MessageBox.Show(
+                Window.GetWindow(this),
+                "وضعیت فعلی: " + currentStatus + "\n\n" +
+                "آیا می‌خواهید وضعیت به «" + newStatus + "» تغییر کند؟",
+                "تغییر وضعیت لایسنس",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question,
+                MessageBoxResult.No,
+                MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
 
             if (result != MessageBoxResult.Yes)
-            {
                 return;
-            }
 
-            _licenseService.UpdateStatus(
-                license.LicenseId,
-                !license.IsActive);
+            _licenseService.UpdateStatus(license.LicenseId, !license.IsActive);
 
             LoadLicenses();
 
             MessageBox.Show(
-                "License status changed successfully.",
-                "License Status",
+                Window.GetWindow(this),
+                "وضعیت لایسنس با موفقیت تغییر کرد.",
+                "تغییر وضعیت",
                 MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                MessageBoxImage.Information,
+                MessageBoxResult.OK,
+                MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
         }
+
+        #endregion
+
+
+        #region Helper Methods
+
+        // همه لایسنس‌ها را از سرویس می‌گیرد و در جدول نمایش می‌دهد.
+        private void LoadLicenses()
+        {
+            List<LicenseInfo> licenses = _licenseService.GetAll();
+            LicensesGrid.ItemsSource = licenses;
+        }
+
+        // لایسنس‌ها را بر اساس متن جستجو فیلتر می‌کند.
+        private void SearchLicenses()
+        {
+            string searchText = SearchTextBox.Text.Trim();
+            List<LicenseInfo> licenses = _licenseService.Search(searchText);
+            LicensesGrid.ItemsSource = licenses;
+        }
+
+        // پیام هشدار راست‌چین نمایش می‌دهد.
+        private void ShowWarning(string message, string title)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                message,
+                title,
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning,
+                MessageBoxResult.OK,
+                MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
+        }
+
+        #endregion
     }
 }

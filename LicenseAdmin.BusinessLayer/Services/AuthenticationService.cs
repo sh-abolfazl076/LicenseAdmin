@@ -31,8 +31,8 @@ namespace LicenseAdmin.BusinessLayer.Services
         #region Fields
 
         // نام کاربری و رمز موقت (بعد از اتصال به جدول AdminUsers حذف می‌شوند)
-        private const string Username = "Abolfazl";
-        private const string Password = "test";
+        private const string Username = "a";
+        private const string Password = "1234";
 
         #endregion
 
