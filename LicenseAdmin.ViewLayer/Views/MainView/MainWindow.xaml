@@ -4,67 +4,359 @@
         Title="مدیریت لایسنس"
         Width="1100"
         Height="700"
-        MinWidth="900"
-        MinHeight="600"
+        MinWidth="960"
+        MinHeight="620"
+        FontFamily="Segoe UI, Tahoma"
+        FlowDirection="LeftToRight"
         WindowStartupLocation="CenterScreen"
-        FlowDirection="RightToLeft">
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
-    <Grid>
+    <!-- این پنجره مستقل است و تمام رنگ‌ها و استایل‌ها داخل خودش تعریف شده‌اند.
+         جهت کلی چپ‌به‌راست است (سایدبار چپ، محتوا راست) و فقط بخش‌های متنی راست‌به‌چپ هستند. -->
 
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <Window.Resources>
 
-        <!-- Navigation -->
-        <Border Grid.Column="0">
+        <!-- ===== رنگ‌ها (تم آبی هماهنگ با Login) ===== -->
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#D6E0F5"/>
+        <SolidColorBrush x:Key="HeaderTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#0D47A1"/>
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#0A3680"/>
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#14213D"/>
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5B6B8C"/>
+        <SolidColorBrush x:Key="IconBrush" Color="#3B5B99"/>
+        <SolidColorBrush x:Key="IconBoxBackgroundBrush" Color="#EAF1FF"/>
+        <SolidColorBrush x:Key="IconBoxBorderBrush" Color="#C9D9F7"/>
+        <SolidColorBrush x:Key="IconBoxHoverBrush" Color="#D9E6FD"/>
+        <SolidColorBrush x:Key="NavHoverBrush" Color="#1AFFFFFF"/>
+        <SolidColorBrush x:Key="NavActiveBrush" Color="#28FFFFFF"/>
+        <SolidColorBrush x:Key="ContentBackgroundBrush" Color="#F7F9FC"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#E53935"/>
+        <SolidColorBrush x:Key="DangerBackgroundBrush" Color="#FDECEC"/>
+        <SolidColorBrush x:Key="DangerBorderBrush" Color="#F5B5B5"/>
 
-            <StackPanel Margin="15">
+        <!-- پس‌زمینهٔ سایدبار -->
+        <LinearGradientBrush x:Key="SidebarBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0D47A1" Offset="0"/>
+            <GradientStop Color="#1565C0" Offset="0.6"/>
+            <GradientStop Color="#1E88E5" Offset="1"/>
+        </LinearGradientBrush>
 
-                <TextBlock Text="مدیریت لایسنس"
-                           FontSize="22"
-                           FontWeight="SemiBold"
-                           Margin="10,15,10,30"/>
+        <!-- ===== آیکن‌ها ===== -->
+        <Geometry x:Key="IconDashboard">M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z</Geometry>
+        <Geometry x:Key="IconCreateLicense">M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z</Geometry>
+        <Geometry x:Key="IconLicenseList">M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H13V18H8V16Z</Geometry>
+        <Geometry x:Key="IconCreateCustomer">M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z</Geometry>
+        <Geometry x:Key="IconCustomerList">M16,13C15.71,13 15.38,13 15,13.09C16.19,13.72 17,15 17,16.5V20H20V16.5C20,14.57 17.2,13 16,13M8,13C5.79,13 2,14.79 2,17V20H14V17C14,14.79 10.21,13 8,13M8,11A3.5,3.5 0 0,0 11.5,7.5A3.5,3.5 0 0,0 8,4A3.5,3.5 0 0,0 4.5,7.5A3.5,3.5 0 0,0 8,11M16,4A3,3 0 0,0 13,7A3,3 0 0,0 16,10A3,3 0 0,0 19,7A3,3 0 0,0 16,4Z</Geometry>
+        <Geometry x:Key="IconExit">M19,3H5C3.89,3 3,3.9 3,5V9H5V5H19V19H5V15H3V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.9 20.1,3 19,3M10.08,15.58L11.5,17L16.5,12L11.5,7L10.08,8.41L12.67,11H3V13H12.67L10.08,15.58Z</Geometry>
+        <Geometry x:Key="IconClose">M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z</Geometry>
+        <Geometry x:Key="IconMinimize">M20,14H4V10H20</Geometry>
+        <Geometry x:Key="IconLock">M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z</Geometry>
 
-                <Button Content="داشبورد"
-                        Height="40"
-                        Margin="0,0,0,10"
-                        Click="DashboardButton_Click"/>
+        <!-- آیکن داخل دکمه‌های ناوبری -->
+        <Style x:Key="NavIcon" TargetType="Path">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="Fill" Value="#E3F2FD"/>
+        </Style>
 
-                <Button Content="ایجاد لایسنس"
-                        Height="40"
-                        Margin="0,0,0,10"
-                        Click="CreateLicenseButton_Click"/>
+        <!-- دکمهٔ ناوبری -->
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="#E3F2FD"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                CornerRadius="12"
+                                Background="{TemplateBinding Background}"
+                                Padding="14,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource NavHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource NavActiveBrush}"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="Active">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource NavActiveBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                <Button Content="لیست لایسنس‌ها"
-                        Height="40"
-                        Margin="0,0,0,10"
-                        Click="LicenseListButton_Click"/>
+        <!-- دکمهٔ پنجره (بستن / کوچک کردن) -->
+        <Style x:Key="WindowButton" TargetType="Button">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                CornerRadius="10"
+                                Background="{StaticResource IconBoxBackgroundBrush}"
+                                BorderBrush="{StaticResource IconBoxBorderBrush}"
+                                BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                <Button Content="ایجاد مشتری"
-                        Height="40"
-                        Margin="0,0,0,10"
-                        Click="CreateCustomerButton_Click"/>
+        <Style x:Key="CloseWindowButton" TargetType="Button" BasedOn="{StaticResource WindowButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                CornerRadius="10"
+                                Background="{StaticResource IconBoxBackgroundBrush}"
+                                BorderBrush="{StaticResource IconBoxBorderBrush}"
+                                BorderThickness="1">
+                            <Path x:Name="ic"
+                                  Data="{StaticResource IconClose}"
+                                  Fill="{StaticResource IconBrush}"
+                                  Width="14" Height="14"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource DangerBackgroundBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource DangerBorderBrush}"/>
+                                <Setter TargetName="ic" Property="Fill" Value="{StaticResource DangerBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                <Button Content="لیست مشتریان"
-                        Height="40"
-                        Margin="0,0,0,10"
-                        Click="CustomerListButton_Click"/>
+    </Window.Resources>
 
-                <Button Content="خروج"
-                        Height="40"
-                        Margin="0,30,0,0"
-                        Click="ExitButton_Click"/>
+    <!-- حاشیه برای اینکه سایه بریده نشود -->
+    <Border Margin="10"
+            CornerRadius="20"
+            ClipToBounds="True"
+            SnapsToDevicePixels="True"
+            Background="{StaticResource CardBackgroundBrush}"
+            BorderBrush="{StaticResource CardBorderBrush}"
+            BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect Color="#1A2B5C" BlurRadius="22" ShadowDepth="3" Opacity="0.30"/>
+        </Border.Effect>
 
-            </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-        </Border>
+            <!-- ===== سایدبار ===== -->
+            <Border Grid.Column="0"
+                    CornerRadius="20,0,0,20"
+                    ClipToBounds="True"
+                    Background="{StaticResource SidebarBackgroundBrush}">
+                <Grid>
+                    <!-- دایره‌های تزئینی -->
+                    <Ellipse Width="180" Height="180" Fill="#18FFFFFF"
+                             HorizontalAlignment="Left" VerticalAlignment="Top"
+                             Margin="-50,-60,0,0"/>
+                    <Ellipse Width="130" Height="130" Fill="#12FFFFFF"
+                             HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                             Margin="0,0,-40,-50"/>
 
-        <!-- Main Content -->
-        <ContentControl x:Name="MainContent"
-                        Grid.Column="1"
-                        Margin="25"/>
+                    <Grid Margin="16,20,16,18">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-    </Grid>
+                        <!-- لوگو و عنوان -->
+                        <StackPanel Grid.Row="0" Margin="4,0,4,28">
+                            <Border Width="64" Height="64"
+                                    CornerRadius="18"
+                                    Background="#28FFFFFF"
+                                    BorderBrush="#40FFFFFF"
+                                    BorderThickness="1"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,0,0,14">
+                                <Path Data="{StaticResource IconLock}"
+                                      Fill="{StaticResource HeaderTextBrush}"
+                                      Width="32" Height="32"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                            </Border>
 
+                            <TextBlock Text="مدیریت لایسنس"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource HeaderTextBrush}"/>
+
+                            <TextBlock Text="پنل مدیریت و پشتیبانی"
+                                       FontSize="11.5"
+                                       Opacity="0.80"
+                                       Margin="0,3,0,0"
+                                       Foreground="{StaticResource HeaderTextBrush}"/>
+                        </StackPanel>
+
+                        <!-- منوی ناوبری -->
+                        <StackPanel Grid.Row="1">
+
+                            <Button x:Name="btnDashboard"
+                                    Style="{StaticResource NavButton}"
+                                    Tag="Active"
+                                    Click="DashboardButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource NavIcon}" Data="{StaticResource IconDashboard}"/>
+                                    <TextBlock Text="داشبورد" FontSize="13.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="btnCreateLicense"
+                                    Style="{StaticResource NavButton}"
+                                    Click="CreateLicenseButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource NavIcon}" Data="{StaticResource IconCreateLicense}"/>
+                                    <TextBlock Text="ایجاد لایسنس" FontSize="13.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="btnLicenseList"
+                                    Style="{StaticResource NavButton}"
+                                    Click="LicenseListButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource NavIcon}" Data="{StaticResource IconLicenseList}"/>
+                                    <TextBlock Text="لیست لایسنس‌ها" FontSize="13.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="btnCreateCustomer"
+                                    Style="{StaticResource NavButton}"
+                                    Click="CreateCustomerButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource NavIcon}" Data="{StaticResource IconCreateCustomer}"/>
+                                    <TextBlock Text="ایجاد مشتری" FontSize="13.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="btnCustomerList"
+                                    Style="{StaticResource NavButton}"
+                                    Click="CustomerListButton_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource NavIcon}" Data="{StaticResource IconCustomerList}"/>
+                                    <TextBlock Text="لیست مشتریان" FontSize="13.5" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                        </StackPanel>
+
+                        <!-- دکمه خروج -->
+                        <Button Grid.Row="2"
+                                x:Name="btnExit"
+                                Style="{StaticResource NavButton}"
+                                Margin="0,16,0,0"
+                                Click="ExitButton_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource NavIcon}" Data="{StaticResource IconExit}"/>
+                                <TextBlock Text="خروج" FontSize="13.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- ===== بخش محتوا ===== -->
+            <Grid Grid.Column="1" Background="{StaticResource ContentBackgroundBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- هدر بالای محتوا -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource CardBackgroundBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="0,0,0,1"
+                        Padding="22,14,18,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- عنوان صفحه فعلی -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
+                                    FlowDirection="RightToLeft">
+                            <TextBlock x:Name="txtPageTitle"
+                                       Text="داشبورد"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text=" / "
+                                       FontSize="14"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       VerticalAlignment="Center"
+                                       Margin="6,0"/>
+                            <TextBlock Text="مدیریت لایسنس"
+                                       FontSize="13"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- دکمه‌های پنجره -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Style="{StaticResource WindowButton}"
+                                    Margin="0,0,8,0"
+                                    Click="btnMinimize_Click"
+                                    ToolTip="کوچک کردن">
+                                <Path Data="{StaticResource IconMinimize}"
+                                      Fill="{StaticResource IconBrush}"
+                                      Width="14" Height="14"
+                                      Stretch="Uniform"/>
+                            </Button>
+
+                            <Button Style="{StaticResource CloseWindowButton}"
+                                    Click="btnClose_Click"
+                                    ToolTip="بستن"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- محتوای اصلی -->
+                <Border Grid.Row="1" Margin="18">
+                    <ContentControl x:Name="MainContent"/>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
 </Window>
