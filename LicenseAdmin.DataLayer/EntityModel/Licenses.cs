@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace LicenseAdmin.DataLayer.EntityModel
+namespace Accounting.DataLayer.EntityModel
 {
     using System;
     using System.Collections.Generic;
@@ -18,9 +18,11 @@ namespace LicenseAdmin.DataLayer.EntityModel
         public Licenses()
         {
             this.ActivationHistory = new HashSet<ActivationHistory>();
+            this.AnnouncementAnswers = new HashSet<AnnouncementAnswers>();
             this.Devices = new HashSet<Devices>();
             this.LicenseFeatures = new HashSet<LicenseFeatures>();
             this.LicenseSyncLogs = new HashSet<LicenseSyncLogs>();
+            this.RemoteSettings = new HashSet<RemoteSettings>();
         }
     
         public int LicenseId { get; set; }
@@ -36,9 +38,14 @@ namespace LicenseAdmin.DataLayer.EntityModel
         public bool IsActive { get; set; }
         public System.DateTime CreatedAt { get; set; }
         public Nullable<System.DateTime> UpdatedAt { get; set; }
+        public string SupportPlanName { get; set; }
+        public Nullable<System.DateTime> SupportStartDate { get; set; }
+        public Nullable<System.DateTime> SupportEndDate { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ActivationHistory> ActivationHistory { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<AnnouncementAnswers> AnnouncementAnswers { get; set; }
         public virtual Customers Customers { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Devices> Devices { get; set; }
@@ -46,5 +53,7 @@ namespace LicenseAdmin.DataLayer.EntityModel
         public virtual ICollection<LicenseFeatures> LicenseFeatures { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<LicenseSyncLogs> LicenseSyncLogs { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<RemoteSettings> RemoteSettings { get; set; }
     }
 }

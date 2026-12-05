@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace LicenseAdmin.DataLayer.EntityModel
+namespace Accounting.DataLayer.EntityModel
 {
     using System;
     using System.Collections.Generic;

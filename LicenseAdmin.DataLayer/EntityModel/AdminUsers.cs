@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace LicenseAdmin.DataLayer.EntityModel
+namespace Accounting.DataLayer.EntityModel
 {
     using System;
     using System.Collections.Generic;
@@ -21,5 +21,6 @@ namespace LicenseAdmin.DataLayer.EntityModel
         public bool IsActive { get; set; }
         public System.DateTime CreatedAt { get; set; }
         public Nullable<System.DateTime> LastLoginAt { get; set; }
+        public string Permissions { get; set; }
     }
 }

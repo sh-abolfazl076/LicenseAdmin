@@ -4,23 +4,30 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="669c9e28d6c34515a77933ca9f804570" Name="Diagram1">
-        <EntityTypeShape EntityType="LicenseServerDbModel.ActivationHistory" Width="1.5" PointX="7.5" PointY="7.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.AdminUsers" Width="1.5" PointX="5.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.Customers" Width="1.5" PointX="0.75" PointY="5" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.Devices" Width="1.5" PointX="5.25" PointY="8.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.Features" Width="1.5" PointX="3" PointY="0.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.LicenseFeatures" Width="1.5" PointX="5.25" PointY="4.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.Licenses" Width="1.5" PointX="3" PointY="4.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="LicenseServerDbModel.LicenseSyncLogs" Width="1.5" PointX="10.5" PointY="7.5" IsExpanded="true" />
+      <Diagram DiagramId="27c83cab95374db4adf285c8e454de3c" Name="Diagram1">
+        <EntityTypeShape EntityType="LicenseServerDbModel.ActivationHistory" Width="1.5" PointX="7.5" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.AdminUsers" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.AnnouncementAnswers" Width="1.5" PointX="5.25" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.Announcements" Width="1.5" PointX="3" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.Customers" Width="1.5" PointX="0.75" PointY="9.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.Devices" Width="1.5" PointX="5.25" PointY="13.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.Features" Width="1.5" PointX="6" PointY="6.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.LicenseFeatures" Width="1.5" PointX="8.25" PointY="8.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.Licenses" Width="1.5" PointX="3" PointY="10.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.LicenseSyncLogs" Width="1.5" PointX="10.5" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.RemoteSettings" Width="1.5" PointX="5.25" PointY="22" IsExpanded="true" />
         <AssociationConnector Association="LicenseServerDbModel.FK_ActivationHistory_Devices" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_ActivationHistory_Licenses" ManuallyRouted="false" />
+        <AssociationConnector Association="LicenseServerDbModel.FK_AnnouncementAnswers_Announcements" ManuallyRouted="false" />
+        <AssociationConnector Association="LicenseServerDbModel.FK_AnnouncementAnswers_Licenses" ManuallyRouted="false" />
+        <AssociationConnector Association="LicenseServerDbModel.FK_Announcements_Customers" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_Licenses_Customers" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_Devices_Licenses" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_LicenseSyncLogs_Devices" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_LicenseFeatures_Features" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_LicenseFeatures_Licenses" ManuallyRouted="false" />
         <AssociationConnector Association="LicenseServerDbModel.FK_LicenseSyncLogs_Licenses" ManuallyRouted="false" />
+        <AssociationConnector Association="LicenseServerDbModel.FK_RemoteSettings_Licenses" ManuallyRouted="false" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

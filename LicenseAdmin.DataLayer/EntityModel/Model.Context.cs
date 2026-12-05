@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace LicenseAdmin.DataLayer.EntityModel
+namespace Accounting.DataLayer.EntityModel
 {
     using System;
     using System.Data.Entity;
@@ -27,11 +27,14 @@ namespace LicenseAdmin.DataLayer.EntityModel
     
         public virtual DbSet<ActivationHistory> ActivationHistory { get; set; }
         public virtual DbSet<AdminUsers> AdminUsers { get; set; }
+        public virtual DbSet<AnnouncementAnswers> AnnouncementAnswers { get; set; }
+        public virtual DbSet<Announcements> Announcements { get; set; }
         public virtual DbSet<Customers> Customers { get; set; }
         public virtual DbSet<Devices> Devices { get; set; }
         public virtual DbSet<Features> Features { get; set; }
         public virtual DbSet<LicenseFeatures> LicenseFeatures { get; set; }
         public virtual DbSet<Licenses> Licenses { get; set; }
         public virtual DbSet<LicenseSyncLogs> LicenseSyncLogs { get; set; }
+        public virtual DbSet<RemoteSettings> RemoteSettings { get; set; }
     }
 }

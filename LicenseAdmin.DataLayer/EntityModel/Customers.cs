@@ -7,7 +7,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace LicenseAdmin.DataLayer.EntityModel
+namespace Accounting.DataLayer.EntityModel
 {
     using System;
     using System.Collections.Generic;
@@ -17,6 +17,7 @@ namespace LicenseAdmin.DataLayer.EntityModel
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public Customers()
         {
+            this.Announcements = new HashSet<Announcements>();
             this.Licenses = new HashSet<Licenses>();
         }
     
@@ -37,6 +38,8 @@ namespace LicenseAdmin.DataLayer.EntityModel
         public string Address { get; set; }
         public string PostalCode { get; set; }
     
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Announcements> Announcements { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Licenses> Licenses { get; set; }
     }

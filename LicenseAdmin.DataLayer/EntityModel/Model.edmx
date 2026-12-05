@@ -29,6 +29,33 @@
           <Property Name="IsActive" Type="bit" Nullable="false" />
           <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="LastLoginAt" Type="datetime2" Precision="7" />
+          <Property Name="Permissions" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="AnnouncementAnswers">
+          <Key>
+            <PropertyRef Name="AnswerId" />
+          </Key>
+          <Property Name="AnswerId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="AnnouncementId" Type="int" Nullable="false" />
+          <Property Name="LicenseId" Type="int" Nullable="false" />
+          <Property Name="Answer" Type="nvarchar" MaxLength="1000" />
+          <Property Name="ReadAt" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Announcements">
+          <Key>
+            <PropertyRef Name="AnnouncementId" />
+          </Key>
+          <Property Name="AnnouncementId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Title" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="Body" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="AnnouncementType" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="SurveyOptions" Type="nvarchar" MaxLength="1000" />
+          <Property Name="CustomerId" Type="int" />
+          <Property Name="StartDate" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="EndDate" Type="datetime2" Precision="7" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
         </EntityType>
         <EntityType Name="Customers">
           <Key>
@@ -47,7 +74,7 @@
           <Property Name="FirstName" Type="nvarchar" MaxLength="100" />
           <Property Name="LastName" Type="nvarchar" MaxLength="100" />
           <Property Name="NationalId" Type="nvarchar" MaxLength="20" />
-          <Property Name="Mobile" Type="nvarchar" MaxLength="20" />
+          <Property Name="Mobile" Type="nvarchar" MaxLength="30" />
           <Property Name="Address" Type="nvarchar" MaxLength="500" />
           <Property Name="PostalCode" Type="nvarchar" MaxLength="20" />
         </EntityType>
@@ -111,6 +138,9 @@
           <Property Name="IsActive" Type="bit" Nullable="false" />
           <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+          <Property Name="SupportPlanName" Type="nvarchar" MaxLength="100" />
+          <Property Name="SupportStartDate" Type="datetime2" Precision="7" />
+          <Property Name="SupportEndDate" Type="datetime2" Precision="7" />
         </EntityType>
         <EntityType Name="LicenseSyncLogs">
           <Key>
@@ -123,6 +153,19 @@
           <Property Name="ClientVersion" Type="nvarchar" MaxLength="50" />
           <Property Name="Succeeded" Type="bit" Nullable="false" />
           <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <EntityType Name="RemoteSettings">
+          <Key>
+            <PropertyRef Name="SettingId" />
+          </Key>
+          <Property Name="SettingId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LicenseId" Type="int" />
+          <Property Name="SettingKey" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="SettingValue" Type="nvarchar(max)" />
+          <Property Name="Description" Type="nvarchar" MaxLength="300" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+          <Property Name="UpdatedBy" Type="nvarchar" MaxLength="100" />
         </EntityType>
         <Association Name="FK_ActivationHistory_Devices">
           <End Role="Devices" Type="Self.Devices" Multiplicity="0..1" />
@@ -145,6 +188,42 @@
             </Principal>
             <Dependent Role="ActivationHistory">
               <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_AnnouncementAnswers_Announcements">
+          <End Role="Announcements" Type="Self.Announcements" Multiplicity="1" />
+          <End Role="AnnouncementAnswers" Type="Self.AnnouncementAnswers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Announcements">
+              <PropertyRef Name="AnnouncementId" />
+            </Principal>
+            <Dependent Role="AnnouncementAnswers">
+              <PropertyRef Name="AnnouncementId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_AnnouncementAnswers_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="AnnouncementAnswers" Type="Self.AnnouncementAnswers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="AnnouncementAnswers">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Announcements_Customers">
+          <End Role="Customers" Type="Self.Customers" Multiplicity="0..1" />
+          <End Role="Announcements" Type="Self.Announcements" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customers">
+              <PropertyRef Name="CustomerId" />
+            </Principal>
+            <Dependent Role="Announcements">
+              <PropertyRef Name="CustomerId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -220,15 +299,30 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_RemoteSettings_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="0..1" />
+          <End Role="RemoteSettings" Type="Self.RemoteSettings" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="RemoteSettings">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="LicenseServerDbModelStoreContainer">
           <EntitySet Name="ActivationHistory" EntityType="Self.ActivationHistory" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="AdminUsers" EntityType="Self.AdminUsers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="AnnouncementAnswers" EntityType="Self.AnnouncementAnswers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Announcements" EntityType="Self.Announcements" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Customers" EntityType="Self.Customers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Devices" EntityType="Self.Devices" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Features" EntityType="Self.Features" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="LicenseFeatures" EntityType="Self.LicenseFeatures" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Licenses" EntityType="Self.Licenses" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="LicenseSyncLogs" EntityType="Self.LicenseSyncLogs" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RemoteSettings" EntityType="Self.RemoteSettings" Schema="dbo" store:Type="Tables" />
           <AssociationSet Name="FK_ActivationHistory_Devices" Association="Self.FK_ActivationHistory_Devices">
             <End Role="Devices" EntitySet="Devices" />
             <End Role="ActivationHistory" EntitySet="ActivationHistory" />
@@ -236,6 +330,18 @@
           <AssociationSet Name="FK_ActivationHistory_Licenses" Association="Self.FK_ActivationHistory_Licenses">
             <End Role="Licenses" EntitySet="Licenses" />
             <End Role="ActivationHistory" EntitySet="ActivationHistory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_AnnouncementAnswers_Announcements" Association="Self.FK_AnnouncementAnswers_Announcements">
+            <End Role="Announcements" EntitySet="Announcements" />
+            <End Role="AnnouncementAnswers" EntitySet="AnnouncementAnswers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_AnnouncementAnswers_Licenses" Association="Self.FK_AnnouncementAnswers_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="AnnouncementAnswers" EntitySet="AnnouncementAnswers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Announcements_Customers" Association="Self.FK_Announcements_Customers">
+            <End Role="Customers" EntitySet="Customers" />
+            <End Role="Announcements" EntitySet="Announcements" />
           </AssociationSet>
           <AssociationSet Name="FK_Devices_Licenses" Association="Self.FK_Devices_Licenses">
             <End Role="Licenses" EntitySet="Licenses" />
@@ -260,6 +366,10 @@
           <AssociationSet Name="FK_LicenseSyncLogs_Licenses" Association="Self.FK_LicenseSyncLogs_Licenses">
             <End Role="Licenses" EntitySet="Licenses" />
             <End Role="LicenseSyncLogs" EntitySet="LicenseSyncLogs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RemoteSettings_Licenses" Association="Self.FK_RemoteSettings_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="RemoteSettings" EntitySet="RemoteSettings" />
           </AssociationSet>
         </EntityContainer>
       </Schema>
@@ -293,6 +403,37 @@
           <Property Name="IsActive" Type="Boolean" Nullable="false" />
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
           <Property Name="LastLoginAt" Type="DateTime" Precision="7" />
+          <Property Name="Permissions" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="AnnouncementAnswers">
+          <Key>
+            <PropertyRef Name="AnswerId" />
+          </Key>
+          <Property Name="AnswerId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="AnnouncementId" Type="Int32" Nullable="false" />
+          <Property Name="LicenseId" Type="Int32" Nullable="false" />
+          <Property Name="Answer" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="ReadAt" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="Announcements" Relationship="Self.FK_AnnouncementAnswers_Announcements" FromRole="AnnouncementAnswers" ToRole="Announcements" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_AnnouncementAnswers_Licenses" FromRole="AnnouncementAnswers" ToRole="Licenses" />
+        </EntityType>
+        <EntityType Name="Announcements">
+          <Key>
+            <PropertyRef Name="AnnouncementId" />
+          </Key>
+          <Property Name="AnnouncementId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Title" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Body" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="AnnouncementType" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="SurveyOptions" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="CustomerId" Type="Int32" />
+          <Property Name="StartDate" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="EndDate" Type="DateTime" Precision="7" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="AnnouncementAnswers" Relationship="Self.FK_AnnouncementAnswers_Announcements" FromRole="Announcements" ToRole="AnnouncementAnswers" />
+          <NavigationProperty Name="Customers" Relationship="Self.FK_Announcements_Customers" FromRole="Announcements" ToRole="Customers" />
         </EntityType>
         <EntityType Name="Customers">
           <Key>
@@ -311,9 +452,10 @@
           <Property Name="FirstName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="LastName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="NationalId" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
-          <Property Name="Mobile" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Mobile" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
           <Property Name="Address" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
           <Property Name="PostalCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Announcements" Relationship="Self.FK_Announcements_Customers" FromRole="Customers" ToRole="Announcements" />
           <NavigationProperty Name="Licenses" Relationship="Self.FK_Licenses_Customers" FromRole="Customers" ToRole="Licenses" />
         </EntityType>
         <EntityType Name="Devices">
@@ -382,11 +524,16 @@
           <Property Name="IsActive" Type="Boolean" Nullable="false" />
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
           <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <Property Name="SupportPlanName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="SupportStartDate" Type="DateTime" Precision="7" />
+          <Property Name="SupportEndDate" Type="DateTime" Precision="7" />
           <NavigationProperty Name="ActivationHistory" Relationship="Self.FK_ActivationHistory_Licenses" FromRole="Licenses" ToRole="ActivationHistory" />
+          <NavigationProperty Name="AnnouncementAnswers" Relationship="Self.FK_AnnouncementAnswers_Licenses" FromRole="Licenses" ToRole="AnnouncementAnswers" />
           <NavigationProperty Name="Customers" Relationship="Self.FK_Licenses_Customers" FromRole="Licenses" ToRole="Customers" />
           <NavigationProperty Name="Devices" Relationship="Self.FK_Devices_Licenses" FromRole="Licenses" ToRole="Devices" />
           <NavigationProperty Name="LicenseFeatures" Relationship="Self.FK_LicenseFeatures_Licenses" FromRole="Licenses" ToRole="LicenseFeatures" />
           <NavigationProperty Name="LicenseSyncLogs" Relationship="Self.FK_LicenseSyncLogs_Licenses" FromRole="Licenses" ToRole="LicenseSyncLogs" />
+          <NavigationProperty Name="RemoteSettings" Relationship="Self.FK_RemoteSettings_Licenses" FromRole="Licenses" ToRole="RemoteSettings" />
         </EntityType>
         <EntityType Name="LicenseSyncLogs">
           <Key>
@@ -401,6 +548,20 @@
           <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
           <NavigationProperty Name="Devices" Relationship="Self.FK_LicenseSyncLogs_Devices" FromRole="LicenseSyncLogs" ToRole="Devices" />
           <NavigationProperty Name="Licenses" Relationship="Self.FK_LicenseSyncLogs_Licenses" FromRole="LicenseSyncLogs" ToRole="Licenses" />
+        </EntityType>
+        <EntityType Name="RemoteSettings">
+          <Key>
+            <PropertyRef Name="SettingId" />
+          </Key>
+          <Property Name="SettingId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LicenseId" Type="Int32" />
+          <Property Name="SettingKey" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="SettingValue" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Description" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <Property Name="UpdatedBy" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_RemoteSettings_Licenses" FromRole="RemoteSettings" ToRole="Licenses" />
         </EntityType>
         <Association Name="FK_ActivationHistory_Devices">
           <End Role="Devices" Type="Self.Devices" Multiplicity="0..1" />
@@ -423,6 +584,42 @@
             </Principal>
             <Dependent Role="ActivationHistory">
               <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_AnnouncementAnswers_Announcements">
+          <End Role="Announcements" Type="Self.Announcements" Multiplicity="1" />
+          <End Role="AnnouncementAnswers" Type="Self.AnnouncementAnswers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Announcements">
+              <PropertyRef Name="AnnouncementId" />
+            </Principal>
+            <Dependent Role="AnnouncementAnswers">
+              <PropertyRef Name="AnnouncementId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_AnnouncementAnswers_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="AnnouncementAnswers" Type="Self.AnnouncementAnswers" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="AnnouncementAnswers">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Announcements_Customers">
+          <End Role="Customers" Type="Self.Customers" Multiplicity="0..1" />
+          <End Role="Announcements" Type="Self.Announcements" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customers">
+              <PropertyRef Name="CustomerId" />
+            </Principal>
+            <Dependent Role="Announcements">
+              <PropertyRef Name="CustomerId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -498,15 +695,30 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_RemoteSettings_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="0..1" />
+          <End Role="RemoteSettings" Type="Self.RemoteSettings" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="RemoteSettings">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <EntityContainer Name="LicenseServerDbEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="ActivationHistory" EntityType="Self.ActivationHistory" />
           <EntitySet Name="AdminUsers" EntityType="Self.AdminUsers" />
+          <EntitySet Name="AnnouncementAnswers" EntityType="Self.AnnouncementAnswers" />
+          <EntitySet Name="Announcements" EntityType="Self.Announcements" />
           <EntitySet Name="Customers" EntityType="Self.Customers" />
           <EntitySet Name="Devices" EntityType="Self.Devices" />
           <EntitySet Name="Features" EntityType="Self.Features" />
           <EntitySet Name="LicenseFeatures" EntityType="Self.LicenseFeatures" />
           <EntitySet Name="Licenses" EntityType="Self.Licenses" />
           <EntitySet Name="LicenseSyncLogs" EntityType="Self.LicenseSyncLogs" />
+          <EntitySet Name="RemoteSettings" EntityType="Self.RemoteSettings" />
           <AssociationSet Name="FK_ActivationHistory_Devices" Association="Self.FK_ActivationHistory_Devices">
             <End Role="Devices" EntitySet="Devices" />
             <End Role="ActivationHistory" EntitySet="ActivationHistory" />
@@ -514,6 +726,18 @@
           <AssociationSet Name="FK_ActivationHistory_Licenses" Association="Self.FK_ActivationHistory_Licenses">
             <End Role="Licenses" EntitySet="Licenses" />
             <End Role="ActivationHistory" EntitySet="ActivationHistory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_AnnouncementAnswers_Announcements" Association="Self.FK_AnnouncementAnswers_Announcements">
+            <End Role="Announcements" EntitySet="Announcements" />
+            <End Role="AnnouncementAnswers" EntitySet="AnnouncementAnswers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_AnnouncementAnswers_Licenses" Association="Self.FK_AnnouncementAnswers_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="AnnouncementAnswers" EntitySet="AnnouncementAnswers" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Announcements_Customers" Association="Self.FK_Announcements_Customers">
+            <End Role="Customers" EntitySet="Customers" />
+            <End Role="Announcements" EntitySet="Announcements" />
           </AssociationSet>
           <AssociationSet Name="FK_Licenses_Customers" Association="Self.FK_Licenses_Customers">
             <End Role="Customers" EntitySet="Customers" />
@@ -538,6 +762,10 @@
           <AssociationSet Name="FK_LicenseSyncLogs_Licenses" Association="Self.FK_LicenseSyncLogs_Licenses">
             <End Role="Licenses" EntitySet="Licenses" />
             <End Role="LicenseSyncLogs" EntitySet="LicenseSyncLogs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RemoteSettings_Licenses" Association="Self.FK_RemoteSettings_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="RemoteSettings" EntitySet="RemoteSettings" />
           </AssociationSet>
         </EntityContainer>
       </Schema>
@@ -570,6 +798,35 @@
                 <ScalarProperty Name="IsActive" ColumnName="IsActive" />
                 <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
                 <ScalarProperty Name="LastLoginAt" ColumnName="LastLoginAt" />
+                <ScalarProperty Name="Permissions" ColumnName="Permissions" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="AnnouncementAnswers">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.AnnouncementAnswers">
+              <MappingFragment StoreEntitySet="AnnouncementAnswers">
+                <ScalarProperty Name="AnswerId" ColumnName="AnswerId" />
+                <ScalarProperty Name="AnnouncementId" ColumnName="AnnouncementId" />
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="Answer" ColumnName="Answer" />
+                <ScalarProperty Name="ReadAt" ColumnName="ReadAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Announcements">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.Announcements">
+              <MappingFragment StoreEntitySet="Announcements">
+                <ScalarProperty Name="AnnouncementId" ColumnName="AnnouncementId" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="Body" ColumnName="Body" />
+                <ScalarProperty Name="AnnouncementType" ColumnName="AnnouncementType" />
+                <ScalarProperty Name="SurveyOptions" ColumnName="SurveyOptions" />
+                <ScalarProperty Name="CustomerId" ColumnName="CustomerId" />
+                <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+                <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -657,6 +914,9 @@
                 <ScalarProperty Name="IsActive" ColumnName="IsActive" />
                 <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
                 <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="SupportPlanName" ColumnName="SupportPlanName" />
+                <ScalarProperty Name="SupportStartDate" ColumnName="SupportStartDate" />
+                <ScalarProperty Name="SupportEndDate" ColumnName="SupportEndDate" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -670,6 +930,20 @@
                 <ScalarProperty Name="ClientVersion" ColumnName="ClientVersion" />
                 <ScalarProperty Name="Succeeded" ColumnName="Succeeded" />
                 <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RemoteSettings">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.RemoteSettings">
+              <MappingFragment StoreEntitySet="RemoteSettings">
+                <ScalarProperty Name="SettingId" ColumnName="SettingId" />
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="SettingKey" ColumnName="SettingKey" />
+                <ScalarProperty Name="SettingValue" ColumnName="SettingValue" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="UpdatedBy" ColumnName="UpdatedBy" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

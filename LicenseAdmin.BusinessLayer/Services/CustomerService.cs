@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
-using LicenseAdmin.DataLayer.EntityModel;
 using LicenseAdmin.DataLayer.Services;
 
 namespace LicenseAdmin.BusinessLayer.Services
