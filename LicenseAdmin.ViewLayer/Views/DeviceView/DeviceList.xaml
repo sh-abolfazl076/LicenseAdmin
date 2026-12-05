@@ -1,0 +1,111 @@
+﻿<UserControl x:Class="LicenseAdmin.ViewLayer.Views.DeviceView.DeviceList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0"
+                   Text="لیست دستگاه‌ها"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,20"/>
+
+        <!-- Actions -->
+        <Grid Grid.Row="1"
+              Margin="0,0,0,20">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="بروزرسانی"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="RefreshButton_Click"/>
+
+            <Button Grid.Column="2"
+                    Content="جزئیات"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="DetailsButton_Click"/>
+
+            <Button Grid.Column="3"
+                    Content="تغییر وضعیت"
+                    Width="120"
+                    Height="35"
+                    Click="ChangeStatusButton_Click"/>
+
+        </Grid>
+
+        <!-- Device List -->
+        <DataGrid Grid.Row="2"
+                  x:Name="DevicesGrid"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeRows="False"
+                  HeadersVisibility="Column"
+                  RowHeaderWidth="0">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="شناسه دستگاه"
+                                    Binding="{Binding DeviceId}"
+                                    Width="90"/>
+
+                <DataGridTextColumn Header="شناسه سخت‌افزاری"
+                                    Binding="{Binding DeviceFingerprint}"
+                                    Width="250"/>
+
+                <DataGridTextColumn Header="نام سیستم"
+                                    Binding="{Binding ComputerName}"
+                                    Width="160"/>
+
+                <DataGridTextColumn Header="سیستم‌عامل"
+                                    Binding="{Binding OperatingSystem}"
+                                    Width="150"/>
+
+                <DataGridTextColumn Header="نسخه برنامه"
+                                    Binding="{Binding ClientVersion}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="وضعیت"
+                                    Binding="{Binding Status}"
+                                    Width="100"/>
+
+                <DataGridTextColumn Header="تاریخ فعال‌سازی"
+                                    Binding="{Binding ActivatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                    Width="150"/>
+
+                <DataGridTextColumn Header="آخرین مشاهده"
+                                    Binding="{Binding LastSeenAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                    Width="150"/>
+
+                <DataGridTextColumn Header="آخرین همگام‌سازی"
+                                    Binding="{Binding LastSyncAt, StringFormat={}{0:yyyy-MM-dd HH:mm}}"
+                                    Width="150"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,83 @@
+﻿<UserControl x:Class="LicenseAdmin.ViewLayer.Views.LicenseView.LicenseSyncLog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0"
+                   Text="گزارش همگام‌سازی لایسنس"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,20"/>
+
+        <!-- Actions -->
+        <Grid Grid.Row="1"
+              Margin="0,0,0,20">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="بروزرسانی"
+                    Width="100"
+                    Height="35"
+                    Click="RefreshButton_Click"/>
+
+        </Grid>
+
+        <!-- Sync Log List -->
+        <DataGrid Grid.Row="2"
+                  x:Name="SyncLogsGrid"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeRows="False"
+                  HeadersVisibility="Column"
+                  RowHeaderWidth="0">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="شناسه گزارش"
+                                    Binding="{Binding SyncLogId}"
+                                    Width="110"/>
+
+                <DataGridTextColumn Header="شناسه دستگاه"
+                                    Binding="{Binding DeviceId}"
+                                    Width="100"/>
+
+                <DataGridTextColumn Header="نوع همگام‌سازی"
+                                    Binding="{Binding SyncType}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="نسخه برنامه"
+                                    Binding="{Binding ClientVersion}"
+                                    Width="140"/>
+
+                <DataGridTextColumn Header="نتیجه"
+                                    Binding="{Binding Result}"
+                                    Width="100"/>
+
+                <DataGridTextColumn Header="تاریخ ایجاد"
+                                    Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                                    Width="180"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+    </Grid>
+
+</UserControl>

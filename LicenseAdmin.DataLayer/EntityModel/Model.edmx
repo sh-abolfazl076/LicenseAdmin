@@ -1,0 +1,699 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="LicenseServerDbModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="ActivationHistory">
+          <Key>
+            <PropertyRef Name="HistoryId" />
+          </Key>
+          <Property Name="HistoryId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LicenseId" Type="int" Nullable="false" />
+          <Property Name="DeviceId" Type="int" />
+          <Property Name="Action" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="Reason" Type="nvarchar" MaxLength="500" />
+          <Property Name="PerformedBy" Type="nvarchar" MaxLength="200" />
+          <Property Name="IpAddress" Type="nvarchar" MaxLength="50" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <EntityType Name="AdminUsers">
+          <Key>
+            <PropertyRef Name="AdminUserId" />
+          </Key>
+          <Property Name="AdminUserId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Username" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="PasswordHash" Type="nvarchar" MaxLength="256" Nullable="false" />
+          <Property Name="Role" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="LastLoginAt" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="Customers">
+          <Key>
+            <PropertyRef Name="CustomerId" />
+          </Key>
+          <Property Name="CustomerId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CustomerCode" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="CompanyName" Type="nvarchar" MaxLength="200" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="30" />
+          <Property Name="Email" Type="nvarchar" MaxLength="200" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+          <Property Name="PackageNumber" Type="bigint" />
+          <Property Name="FirstName" Type="nvarchar" MaxLength="100" />
+          <Property Name="LastName" Type="nvarchar" MaxLength="100" />
+          <Property Name="NationalId" Type="nvarchar" MaxLength="20" />
+          <Property Name="Mobile" Type="nvarchar" MaxLength="20" />
+          <Property Name="Address" Type="nvarchar" MaxLength="500" />
+          <Property Name="PostalCode" Type="nvarchar" MaxLength="20" />
+        </EntityType>
+        <EntityType Name="Devices">
+          <Key>
+            <PropertyRef Name="DeviceId" />
+          </Key>
+          <Property Name="DeviceId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LicenseId" Type="int" Nullable="false" />
+          <Property Name="DeviceFingerprint" Type="nvarchar" MaxLength="128" Nullable="false" />
+          <Property Name="ComputerName" Type="nvarchar" MaxLength="200" />
+          <Property Name="OperatingSystem" Type="nvarchar" MaxLength="100" />
+          <Property Name="ClientVersion" Type="nvarchar" MaxLength="50" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="ActivatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="DeactivatedAt" Type="datetime2" Precision="7" />
+          <Property Name="LastSeenAt" Type="datetime2" Precision="7" />
+          <Property Name="LastSyncAt" Type="datetime2" Precision="7" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="Features">
+          <Key>
+            <PropertyRef Name="FeatureId" />
+          </Key>
+          <Property Name="FeatureId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Code" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Name" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="Description" Type="nvarchar" MaxLength="500" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="LicenseFeatures">
+          <Key>
+            <PropertyRef Name="LicenseFeatureId" />
+          </Key>
+          <Property Name="LicenseFeatureId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LicenseId" Type="int" Nullable="false" />
+          <Property Name="FeatureId" Type="int" Nullable="false" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="StartDate" Type="datetime2" Precision="7" />
+          <Property Name="ExpirationDate" Type="datetime2" Precision="7" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="Licenses">
+          <Key>
+            <PropertyRef Name="LicenseId" />
+          </Key>
+          <Property Name="LicenseId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CustomerId" Type="int" Nullable="false" />
+          <Property Name="LicenseKey" Type="nvarchar" MaxLength="64" Nullable="false" />
+          <Property Name="Status" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="IssuedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="StartDate" Type="datetime2" Precision="7" />
+          <Property Name="ExpirationDate" Type="datetime2" Precision="7" />
+          <Property Name="MaxDevices" Type="int" />
+          <Property Name="IsUnlimitedDevices" Type="bit" Nullable="false" />
+          <Property Name="TransferLimit" Type="int" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" />
+        </EntityType>
+        <EntityType Name="LicenseSyncLogs">
+          <Key>
+            <PropertyRef Name="SyncLogId" />
+          </Key>
+          <Property Name="SyncLogId" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="LicenseId" Type="int" Nullable="false" />
+          <Property Name="DeviceId" Type="int" />
+          <Property Name="SyncType" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="ClientVersion" Type="nvarchar" MaxLength="50" />
+          <Property Name="Succeeded" Type="bit" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime2" Precision="7" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_ActivationHistory_Devices">
+          <End Role="Devices" Type="Self.Devices" Multiplicity="0..1" />
+          <End Role="ActivationHistory" Type="Self.ActivationHistory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Devices">
+              <PropertyRef Name="DeviceId" />
+            </Principal>
+            <Dependent Role="ActivationHistory">
+              <PropertyRef Name="DeviceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ActivationHistory_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="ActivationHistory" Type="Self.ActivationHistory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="ActivationHistory">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Devices_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="Devices" Type="Self.Devices" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="Devices">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseFeatures_Features">
+          <End Role="Features" Type="Self.Features" Multiplicity="1" />
+          <End Role="LicenseFeatures" Type="Self.LicenseFeatures" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Features">
+              <PropertyRef Name="FeatureId" />
+            </Principal>
+            <Dependent Role="LicenseFeatures">
+              <PropertyRef Name="FeatureId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseFeatures_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="LicenseFeatures" Type="Self.LicenseFeatures" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="LicenseFeatures">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Licenses_Customers">
+          <End Role="Customers" Type="Self.Customers" Multiplicity="1" />
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customers">
+              <PropertyRef Name="CustomerId" />
+            </Principal>
+            <Dependent Role="Licenses">
+              <PropertyRef Name="CustomerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseSyncLogs_Devices">
+          <End Role="Devices" Type="Self.Devices" Multiplicity="0..1" />
+          <End Role="LicenseSyncLogs" Type="Self.LicenseSyncLogs" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Devices">
+              <PropertyRef Name="DeviceId" />
+            </Principal>
+            <Dependent Role="LicenseSyncLogs">
+              <PropertyRef Name="DeviceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseSyncLogs_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="LicenseSyncLogs" Type="Self.LicenseSyncLogs" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="LicenseSyncLogs">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="LicenseServerDbModelStoreContainer">
+          <EntitySet Name="ActivationHistory" EntityType="Self.ActivationHistory" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="AdminUsers" EntityType="Self.AdminUsers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Customers" EntityType="Self.Customers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Devices" EntityType="Self.Devices" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Features" EntityType="Self.Features" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LicenseFeatures" EntityType="Self.LicenseFeatures" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Licenses" EntityType="Self.Licenses" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LicenseSyncLogs" EntityType="Self.LicenseSyncLogs" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_ActivationHistory_Devices" Association="Self.FK_ActivationHistory_Devices">
+            <End Role="Devices" EntitySet="Devices" />
+            <End Role="ActivationHistory" EntitySet="ActivationHistory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ActivationHistory_Licenses" Association="Self.FK_ActivationHistory_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="ActivationHistory" EntitySet="ActivationHistory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Devices_Licenses" Association="Self.FK_Devices_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="Devices" EntitySet="Devices" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseFeatures_Features" Association="Self.FK_LicenseFeatures_Features">
+            <End Role="Features" EntitySet="Features" />
+            <End Role="LicenseFeatures" EntitySet="LicenseFeatures" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseFeatures_Licenses" Association="Self.FK_LicenseFeatures_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="LicenseFeatures" EntitySet="LicenseFeatures" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Licenses_Customers" Association="Self.FK_Licenses_Customers">
+            <End Role="Customers" EntitySet="Customers" />
+            <End Role="Licenses" EntitySet="Licenses" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseSyncLogs_Devices" Association="Self.FK_LicenseSyncLogs_Devices">
+            <End Role="Devices" EntitySet="Devices" />
+            <End Role="LicenseSyncLogs" EntitySet="LicenseSyncLogs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseSyncLogs_Licenses" Association="Self.FK_LicenseSyncLogs_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="LicenseSyncLogs" EntitySet="LicenseSyncLogs" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="LicenseServerDbModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="ActivationHistory">
+          <Key>
+            <PropertyRef Name="HistoryId" />
+          </Key>
+          <Property Name="HistoryId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LicenseId" Type="Int32" Nullable="false" />
+          <Property Name="DeviceId" Type="Int32" />
+          <Property Name="Action" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Reason" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="PerformedBy" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="IpAddress" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="Devices" Relationship="Self.FK_ActivationHistory_Devices" FromRole="ActivationHistory" ToRole="Devices" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_ActivationHistory_Licenses" FromRole="ActivationHistory" ToRole="Licenses" />
+        </EntityType>
+        <EntityType Name="AdminUsers">
+          <Key>
+            <PropertyRef Name="AdminUserId" />
+          </Key>
+          <Property Name="AdminUserId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Username" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PasswordHash" Type="String" MaxLength="256" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Role" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="LastLoginAt" Type="DateTime" Precision="7" />
+        </EntityType>
+        <EntityType Name="Customers">
+          <Key>
+            <PropertyRef Name="CustomerId" />
+          </Key>
+          <Property Name="CustomerId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CustomerCode" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="CompanyName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Phone" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="Email" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <Property Name="PackageNumber" Type="Int64" />
+          <Property Name="FirstName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="LastName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="NationalId" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Mobile" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Address" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="PostalCode" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_Licenses_Customers" FromRole="Customers" ToRole="Licenses" />
+        </EntityType>
+        <EntityType Name="Devices">
+          <Key>
+            <PropertyRef Name="DeviceId" />
+          </Key>
+          <Property Name="DeviceId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LicenseId" Type="Int32" Nullable="false" />
+          <Property Name="DeviceFingerprint" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ComputerName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="OperatingSystem" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="ClientVersion" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ActivatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="DeactivatedAt" Type="DateTime" Precision="7" />
+          <Property Name="LastSeenAt" Type="DateTime" Precision="7" />
+          <Property Name="LastSyncAt" Type="DateTime" Precision="7" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="ActivationHistory" Relationship="Self.FK_ActivationHistory_Devices" FromRole="Devices" ToRole="ActivationHistory" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_Devices_Licenses" FromRole="Devices" ToRole="Licenses" />
+          <NavigationProperty Name="LicenseSyncLogs" Relationship="Self.FK_LicenseSyncLogs_Devices" FromRole="Devices" ToRole="LicenseSyncLogs" />
+        </EntityType>
+        <EntityType Name="Features">
+          <Key>
+            <PropertyRef Name="FeatureId" />
+          </Key>
+          <Property Name="FeatureId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Code" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Description" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="LicenseFeatures" Relationship="Self.FK_LicenseFeatures_Features" FromRole="Features" ToRole="LicenseFeatures" />
+        </EntityType>
+        <EntityType Name="LicenseFeatures">
+          <Key>
+            <PropertyRef Name="LicenseFeatureId" />
+          </Key>
+          <Property Name="LicenseFeatureId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LicenseId" Type="Int32" Nullable="false" />
+          <Property Name="FeatureId" Type="Int32" Nullable="false" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="StartDate" Type="DateTime" Precision="7" />
+          <Property Name="ExpirationDate" Type="DateTime" Precision="7" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="Features" Relationship="Self.FK_LicenseFeatures_Features" FromRole="LicenseFeatures" ToRole="Features" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_LicenseFeatures_Licenses" FromRole="LicenseFeatures" ToRole="Licenses" />
+        </EntityType>
+        <EntityType Name="Licenses">
+          <Key>
+            <PropertyRef Name="LicenseId" />
+          </Key>
+          <Property Name="LicenseId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CustomerId" Type="Int32" Nullable="false" />
+          <Property Name="LicenseKey" Type="String" MaxLength="64" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="IssuedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="StartDate" Type="DateTime" Precision="7" />
+          <Property Name="ExpirationDate" Type="DateTime" Precision="7" />
+          <Property Name="MaxDevices" Type="Int32" />
+          <Property Name="IsUnlimitedDevices" Type="Boolean" Nullable="false" />
+          <Property Name="TransferLimit" Type="Int32" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="7" />
+          <NavigationProperty Name="ActivationHistory" Relationship="Self.FK_ActivationHistory_Licenses" FromRole="Licenses" ToRole="ActivationHistory" />
+          <NavigationProperty Name="Customers" Relationship="Self.FK_Licenses_Customers" FromRole="Licenses" ToRole="Customers" />
+          <NavigationProperty Name="Devices" Relationship="Self.FK_Devices_Licenses" FromRole="Licenses" ToRole="Devices" />
+          <NavigationProperty Name="LicenseFeatures" Relationship="Self.FK_LicenseFeatures_Licenses" FromRole="Licenses" ToRole="LicenseFeatures" />
+          <NavigationProperty Name="LicenseSyncLogs" Relationship="Self.FK_LicenseSyncLogs_Licenses" FromRole="Licenses" ToRole="LicenseSyncLogs" />
+        </EntityType>
+        <EntityType Name="LicenseSyncLogs">
+          <Key>
+            <PropertyRef Name="SyncLogId" />
+          </Key>
+          <Property Name="SyncLogId" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LicenseId" Type="Int32" Nullable="false" />
+          <Property Name="DeviceId" Type="Int32" />
+          <Property Name="SyncType" Type="String" MaxLength="30" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ClientVersion" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Succeeded" Type="Boolean" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="Devices" Relationship="Self.FK_LicenseSyncLogs_Devices" FromRole="LicenseSyncLogs" ToRole="Devices" />
+          <NavigationProperty Name="Licenses" Relationship="Self.FK_LicenseSyncLogs_Licenses" FromRole="LicenseSyncLogs" ToRole="Licenses" />
+        </EntityType>
+        <Association Name="FK_ActivationHistory_Devices">
+          <End Role="Devices" Type="Self.Devices" Multiplicity="0..1" />
+          <End Role="ActivationHistory" Type="Self.ActivationHistory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Devices">
+              <PropertyRef Name="DeviceId" />
+            </Principal>
+            <Dependent Role="ActivationHistory">
+              <PropertyRef Name="DeviceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ActivationHistory_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="ActivationHistory" Type="Self.ActivationHistory" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="ActivationHistory">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Licenses_Customers">
+          <End Role="Customers" Type="Self.Customers" Multiplicity="1" />
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Customers">
+              <PropertyRef Name="CustomerId" />
+            </Principal>
+            <Dependent Role="Licenses">
+              <PropertyRef Name="CustomerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Devices_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="Devices" Type="Self.Devices" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="Devices">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseSyncLogs_Devices">
+          <End Role="Devices" Type="Self.Devices" Multiplicity="0..1" />
+          <End Role="LicenseSyncLogs" Type="Self.LicenseSyncLogs" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Devices">
+              <PropertyRef Name="DeviceId" />
+            </Principal>
+            <Dependent Role="LicenseSyncLogs">
+              <PropertyRef Name="DeviceId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseFeatures_Features">
+          <End Role="Features" Type="Self.Features" Multiplicity="1" />
+          <End Role="LicenseFeatures" Type="Self.LicenseFeatures" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Features">
+              <PropertyRef Name="FeatureId" />
+            </Principal>
+            <Dependent Role="LicenseFeatures">
+              <PropertyRef Name="FeatureId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseFeatures_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="LicenseFeatures" Type="Self.LicenseFeatures" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="LicenseFeatures">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LicenseSyncLogs_Licenses">
+          <End Role="Licenses" Type="Self.Licenses" Multiplicity="1" />
+          <End Role="LicenseSyncLogs" Type="Self.LicenseSyncLogs" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Licenses">
+              <PropertyRef Name="LicenseId" />
+            </Principal>
+            <Dependent Role="LicenseSyncLogs">
+              <PropertyRef Name="LicenseId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="LicenseServerDbEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="ActivationHistory" EntityType="Self.ActivationHistory" />
+          <EntitySet Name="AdminUsers" EntityType="Self.AdminUsers" />
+          <EntitySet Name="Customers" EntityType="Self.Customers" />
+          <EntitySet Name="Devices" EntityType="Self.Devices" />
+          <EntitySet Name="Features" EntityType="Self.Features" />
+          <EntitySet Name="LicenseFeatures" EntityType="Self.LicenseFeatures" />
+          <EntitySet Name="Licenses" EntityType="Self.Licenses" />
+          <EntitySet Name="LicenseSyncLogs" EntityType="Self.LicenseSyncLogs" />
+          <AssociationSet Name="FK_ActivationHistory_Devices" Association="Self.FK_ActivationHistory_Devices">
+            <End Role="Devices" EntitySet="Devices" />
+            <End Role="ActivationHistory" EntitySet="ActivationHistory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ActivationHistory_Licenses" Association="Self.FK_ActivationHistory_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="ActivationHistory" EntitySet="ActivationHistory" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Licenses_Customers" Association="Self.FK_Licenses_Customers">
+            <End Role="Customers" EntitySet="Customers" />
+            <End Role="Licenses" EntitySet="Licenses" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Devices_Licenses" Association="Self.FK_Devices_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="Devices" EntitySet="Devices" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseSyncLogs_Devices" Association="Self.FK_LicenseSyncLogs_Devices">
+            <End Role="Devices" EntitySet="Devices" />
+            <End Role="LicenseSyncLogs" EntitySet="LicenseSyncLogs" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseFeatures_Features" Association="Self.FK_LicenseFeatures_Features">
+            <End Role="Features" EntitySet="Features" />
+            <End Role="LicenseFeatures" EntitySet="LicenseFeatures" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseFeatures_Licenses" Association="Self.FK_LicenseFeatures_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="LicenseFeatures" EntitySet="LicenseFeatures" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LicenseSyncLogs_Licenses" Association="Self.FK_LicenseSyncLogs_Licenses">
+            <End Role="Licenses" EntitySet="Licenses" />
+            <End Role="LicenseSyncLogs" EntitySet="LicenseSyncLogs" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="LicenseServerDbModelStoreContainer" CdmEntityContainer="LicenseServerDbEntities">
+          <EntitySetMapping Name="ActivationHistory">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.ActivationHistory">
+              <MappingFragment StoreEntitySet="ActivationHistory">
+                <ScalarProperty Name="HistoryId" ColumnName="HistoryId" />
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="DeviceId" ColumnName="DeviceId" />
+                <ScalarProperty Name="Action" ColumnName="Action" />
+                <ScalarProperty Name="Reason" ColumnName="Reason" />
+                <ScalarProperty Name="PerformedBy" ColumnName="PerformedBy" />
+                <ScalarProperty Name="IpAddress" ColumnName="IpAddress" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="AdminUsers">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.AdminUsers">
+              <MappingFragment StoreEntitySet="AdminUsers">
+                <ScalarProperty Name="AdminUserId" ColumnName="AdminUserId" />
+                <ScalarProperty Name="Username" ColumnName="Username" />
+                <ScalarProperty Name="PasswordHash" ColumnName="PasswordHash" />
+                <ScalarProperty Name="Role" ColumnName="Role" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="LastLoginAt" ColumnName="LastLoginAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Customers">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.Customers">
+              <MappingFragment StoreEntitySet="Customers">
+                <ScalarProperty Name="CustomerId" ColumnName="CustomerId" />
+                <ScalarProperty Name="CustomerCode" ColumnName="CustomerCode" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="CompanyName" ColumnName="CompanyName" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="PackageNumber" ColumnName="PackageNumber" />
+                <ScalarProperty Name="FirstName" ColumnName="FirstName" />
+                <ScalarProperty Name="LastName" ColumnName="LastName" />
+                <ScalarProperty Name="NationalId" ColumnName="NationalId" />
+                <ScalarProperty Name="Mobile" ColumnName="Mobile" />
+                <ScalarProperty Name="Address" ColumnName="Address" />
+                <ScalarProperty Name="PostalCode" ColumnName="PostalCode" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Devices">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.Devices">
+              <MappingFragment StoreEntitySet="Devices">
+                <ScalarProperty Name="DeviceId" ColumnName="DeviceId" />
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="DeviceFingerprint" ColumnName="DeviceFingerprint" />
+                <ScalarProperty Name="ComputerName" ColumnName="ComputerName" />
+                <ScalarProperty Name="OperatingSystem" ColumnName="OperatingSystem" />
+                <ScalarProperty Name="ClientVersion" ColumnName="ClientVersion" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="ActivatedAt" ColumnName="ActivatedAt" />
+                <ScalarProperty Name="DeactivatedAt" ColumnName="DeactivatedAt" />
+                <ScalarProperty Name="LastSeenAt" ColumnName="LastSeenAt" />
+                <ScalarProperty Name="LastSyncAt" ColumnName="LastSyncAt" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Features">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.Features">
+              <MappingFragment StoreEntitySet="Features">
+                <ScalarProperty Name="FeatureId" ColumnName="FeatureId" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LicenseFeatures">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.LicenseFeatures">
+              <MappingFragment StoreEntitySet="LicenseFeatures">
+                <ScalarProperty Name="LicenseFeatureId" ColumnName="LicenseFeatureId" />
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="FeatureId" ColumnName="FeatureId" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+                <ScalarProperty Name="ExpirationDate" ColumnName="ExpirationDate" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Licenses">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.Licenses">
+              <MappingFragment StoreEntitySet="Licenses">
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="CustomerId" ColumnName="CustomerId" />
+                <ScalarProperty Name="LicenseKey" ColumnName="LicenseKey" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="IssuedAt" ColumnName="IssuedAt" />
+                <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+                <ScalarProperty Name="ExpirationDate" ColumnName="ExpirationDate" />
+                <ScalarProperty Name="MaxDevices" ColumnName="MaxDevices" />
+                <ScalarProperty Name="IsUnlimitedDevices" ColumnName="IsUnlimitedDevices" />
+                <ScalarProperty Name="TransferLimit" ColumnName="TransferLimit" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LicenseSyncLogs">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.LicenseSyncLogs">
+              <MappingFragment StoreEntitySet="LicenseSyncLogs">
+                <ScalarProperty Name="SyncLogId" ColumnName="SyncLogId" />
+                <ScalarProperty Name="LicenseId" ColumnName="LicenseId" />
+                <ScalarProperty Name="DeviceId" ColumnName="DeviceId" />
+                <ScalarProperty Name="SyncType" ColumnName="SyncType" />
+                <ScalarProperty Name="ClientVersion" ColumnName="ClientVersion" />
+                <ScalarProperty Name="Succeeded" ColumnName="Succeeded" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

@@ -1,0 +1,327 @@
+﻿using System;
+using LicenseAdmin.BusinessLayer.Models;
+using LicenseAdmin.DataLayer.EntityModel;
+using LicenseAdmin.DataLayer.Services;
+
+namespace LicenseAdmin.BusinessLayer.Services
+{
+    /// <summary>
+    /// Handles license activation for a device.
+    /// </summary>
+    public class ActivationService
+    {
+        private readonly LicenseRepository _licenseRepository;
+
+        private readonly DeviceRepository _deviceRepository;
+
+        private readonly ActivationHistoryRepository
+            _activationHistoryRepository;
+
+        public ActivationService()
+        {
+            _licenseRepository =
+                new LicenseRepository();
+
+            _deviceRepository =
+                new DeviceRepository();
+
+            _activationHistoryRepository =
+                new ActivationHistoryRepository();
+        }
+
+        /// <summary>
+        /// Activates the license for the specified device.
+        /// </summary>
+        public ActivationResult Activate(
+            string licenseKey,
+            string deviceFingerprint,
+            string computerName,
+            string operatingSystem,
+            string clientVersion,
+            string ipAddress)
+        {
+            if (string.IsNullOrWhiteSpace(
+                licenseKey))
+            {
+                return ActivationResult.CreateFailure(
+                    "کلید لایسنس الزامی است.");
+            }
+
+            if (string.IsNullOrWhiteSpace(
+                deviceFingerprint))
+            {
+                return ActivationResult.CreateFailure(
+                    "شناسه دستگاه الزامی است.");
+            }
+
+            string normalizedLicenseKey =
+                licenseKey.Trim();
+
+            string normalizedFingerprint =
+                deviceFingerprint.Trim();
+
+            Licenses license =
+                _licenseRepository.GetByLicenseKey(
+                    normalizedLicenseKey);
+
+            if (license == null)
+            {
+                return ActivationResult.CreateFailure(
+                    "لایسنس مورد نظر پیدا نشد.");
+            }
+
+            // License usage is controlled by the admin panel.
+            if (!license.IsActive)
+            {
+                return ActivationResult.CreateFailure(
+                    "این لایسنس توسط مدیر غیرفعال شده است.");
+            }
+
+            DateTime now =
+                DateTime.Now;
+
+            if (license.StartDate.HasValue &&
+                now < license.StartDate.Value)
+            {
+                return ActivationResult.CreateFailure(
+                    "تاریخ شروع لایسنس هنوز فرا نرسیده است.");
+            }
+
+            if (license.ExpirationDate.HasValue &&
+                now > license.ExpirationDate.Value)
+            {
+                return ActivationResult.CreateFailure(
+                    "اعتبار این لایسنس به پایان رسیده است.");
+            }
+
+            Devices existingDevice =
+                _deviceRepository.GetByFingerprint(
+                    license.LicenseId,
+                    normalizedFingerprint);
+
+            if (existingDevice != null)
+            {
+                if (string.Equals(
+                    existingDevice.Status,
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    _deviceRepository.UpdateLastSeen(
+                        existingDevice.DeviceId,
+                        now);
+
+                    AddHistory(
+                        license.LicenseId,
+                        existingDevice.DeviceId,
+                        "Activated",
+                        "دستگاه فعال برای لایسنس استفاده شد.",
+                        ipAddress);
+
+                    return ActivationResult.CreateSuccess(
+                        license.LicenseId,
+                        existingDevice.DeviceId,
+                        false,
+                        "این دستگاه قبلاً برای این لایسنس فعال شده است.",
+                        GetCustomerName(license),
+                        license.LicenseKey,
+                        license.ExpirationDate);
+                }
+
+                _deviceRepository.Reactivate(
+                    existingDevice.DeviceId,
+                    now);
+
+                AddHistory(
+                    license.LicenseId,
+                    existingDevice.DeviceId,
+                    "Activated",
+                    "دستگاه غیرفعال دوباره فعال شد.",
+                    ipAddress);
+
+                return ActivationResult.CreateSuccess(
+                    license.LicenseId,
+                    existingDevice.DeviceId,
+                    false,
+                    "دستگاه با موفقیت دوباره فعال شد.",
+                    GetCustomerName(license),
+                    license.LicenseKey,
+                    license.ExpirationDate);
+            }
+
+            if (!license.IsUnlimitedDevices)
+            {
+                int activeDeviceCount =
+                    _deviceRepository
+                        .GetActiveCountByLicenseId(
+                            license.LicenseId);
+
+                int maxDevices =
+                    license.MaxDevices
+                        .GetValueOrDefault();
+
+                if (activeDeviceCount >= maxDevices)
+                {
+                    return ActivationResult.CreateFailure(
+                        "تعداد دستگاه‌های مجاز برای این لایسنس تکمیل شده است.");
+                }
+            }
+
+            Devices device =
+                new Devices
+                {
+                    LicenseId =
+                        license.LicenseId,
+
+                    DeviceFingerprint =
+                        normalizedFingerprint,
+
+                    ComputerName =
+                        NormalizeValue(
+                            computerName),
+
+                    OperatingSystem =
+                        NormalizeValue(
+                            operatingSystem),
+
+                    ClientVersion =
+                        NormalizeValue(
+                            clientVersion),
+
+                    Status =
+                        "Active",
+
+                    ActivatedAt =
+                        now,
+
+                    LastSeenAt =
+                        now,
+
+                    CreatedAt =
+                        now
+                };
+
+            _deviceRepository.Add(
+                device);
+
+            AddHistory(
+                license.LicenseId,
+                device.DeviceId,
+                "Activated",
+                "دستگاه جدید برای لایسنس فعال شد.",
+                ipAddress);
+
+            return ActivationResult.CreateSuccess(
+                license.LicenseId,
+                device.DeviceId,
+                true,
+                "لایسنس با موفقیت روی این دستگاه فعال شد.",
+                GetCustomerName(license),
+                license.LicenseKey,
+                license.ExpirationDate);
+        }
+
+        /// <summary>
+        /// Returns the customer display name.
+        /// </summary>
+        private string GetCustomerName(
+            Licenses license)
+        {
+            if (license == null ||
+                license.Customers == null)
+            {
+                return null;
+            }
+
+            string firstName =
+                NormalizeValue(
+                    license.Customers.FirstName);
+
+            string lastName =
+                NormalizeValue(
+                    license.Customers.LastName);
+
+            string fullName =
+                string.Join(
+                    " ",
+                    new[]
+                    {
+                        firstName,
+                        lastName
+                    });
+
+            if (!string.IsNullOrWhiteSpace(
+                fullName))
+            {
+                return fullName;
+            }
+
+            string companyName =
+                NormalizeValue(
+                    license.Customers.CompanyName);
+
+            if (!string.IsNullOrWhiteSpace(
+                companyName))
+            {
+                return companyName;
+            }
+
+            return NormalizeValue(
+                license.Customers.Name);
+        }
+
+        /// <summary>
+        /// Adds a valid activation history record.
+        /// </summary>
+        private void AddHistory(
+            int licenseId,
+            int? deviceId,
+            string action,
+            string reason,
+            string ipAddress)
+        {
+            ActivationHistory history =
+                new ActivationHistory
+                {
+                    LicenseId =
+                        licenseId,
+
+                    DeviceId =
+                        deviceId,
+
+                    Action =
+                        action,
+
+                    Reason =
+                        reason,
+
+                    PerformedBy =
+                        "Client",
+
+                    IpAddress =
+                        NormalizeValue(
+                            ipAddress),
+
+                    CreatedAt =
+                        DateTime.Now
+                };
+
+            _activationHistoryRepository.Add(
+                history);
+        }
+
+        /// <summary>
+        /// Returns a trimmed value or null.
+        /// </summary>
+        private string NormalizeValue(
+            string value)
+        {
+            if (string.IsNullOrWhiteSpace(
+                value))
+            {
+                return null;
+            }
+
+            return value.Trim();
+        }
+    }
+}

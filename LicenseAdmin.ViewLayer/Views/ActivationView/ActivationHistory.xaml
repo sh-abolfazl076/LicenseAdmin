@@ -1,0 +1,87 @@
+﻿<UserControl x:Class="LicenseAdmin.ViewLayer.Views.ActivationView.ActivationHistory"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0"
+                   Text="تاریخچه فعال‌سازی"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,20"/>
+
+        <!-- Actions -->
+        <Grid Grid.Row="1"
+              Margin="0,0,0,20">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="بروزرسانی"
+                    Width="100"
+                    Height="35"
+                    Click="RefreshButton_Click"/>
+
+        </Grid>
+
+        <!-- History List -->
+        <DataGrid Grid.Row="2"
+                  x:Name="HistoryGrid"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeRows="False"
+                  HeadersVisibility="Column"
+                  RowHeaderWidth="0">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="شناسه تاریخچه"
+                                    Binding="{Binding HistoryId}"
+                                    Width="100"/>
+
+                <DataGridTextColumn Header="شناسه دستگاه"
+                                    Binding="{Binding DeviceId}"
+                                    Width="100"/>
+
+                <DataGridTextColumn Header="عملیات"
+                                    Binding="{Binding Action}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="دلیل"
+                                    Binding="{Binding Reason}"
+                                    Width="300"/>
+
+                <DataGridTextColumn Header="انجام‌دهنده"
+                                    Binding="{Binding PerformedBy}"
+                                    Width="130"/>
+
+                <DataGridTextColumn Header="آدرس IP"
+                                    Binding="{Binding IpAddress}"
+                                    Width="140"/>
+
+                <DataGridTextColumn Header="تاریخ ایجاد"
+                                    Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                                    Width="170"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,135 @@
+﻿<UserControl x:Class="LicenseAdmin.ViewLayer.Views.CustomerView.CustomerList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+
+    <Grid Margin="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0"
+                   Text="لیست مشتریان"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,20"/>
+
+        <!-- Search and Actions -->
+        <Grid Grid.Row="1"
+              Margin="0,0,0,20">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox Grid.Column="0"
+                     x:Name="SearchTextBox"
+                     Height="35"
+                     VerticalContentAlignment="Center"
+                     Margin="0,0,10,0"
+                     ToolTip="جستجو بر اساس کد مشتری، شماره پکیج، نام یا نام خانوادگی"
+                     TextChanged="SearchTextBox_TextChanged"/>
+
+            <Button Grid.Column="1"
+                    Content="جستجو"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="SearchButton_Click"/>
+
+            <Button Grid.Column="2"
+                    Content="بروزرسانی"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="RefreshButton_Click"/>
+
+            <Button Grid.Column="3"
+                    Content="جزئیات"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="DetailsButton_Click"/>
+
+            <Button Grid.Column="4"
+                    Content="ویرایش"
+                    Width="100"
+                    Height="35"
+                    Margin="0,0,10,0"
+                    Click="EditButton_Click"/>
+
+            <Button Grid.Column="5"
+                    Content="تغییر وضعیت"
+                    Width="120"
+                    Height="35"
+                    Click="ChangeStatusButton_Click"/>
+
+        </Grid>
+
+        <!-- Customer List -->
+        <DataGrid Grid.Row="2"
+                  x:Name="CustomersGrid"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeRows="False"
+                  HeadersVisibility="Column"
+                  RowHeaderWidth="0">
+
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="کد مشتری"
+                                    Binding="{Binding CustomerCode}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="شماره پکیج"
+                                    Binding="{Binding PackageNumber}"
+                                    Width="130"/>
+
+                <DataGridTextColumn Header="نام"
+                                    Binding="{Binding FirstName}"
+                                    Width="140"/>
+
+                <DataGridTextColumn Header="نام خانوادگی"
+                                    Binding="{Binding LastName}"
+                                    Width="140"/>
+
+                <DataGridTextColumn Header="کد ملی"
+                                    Binding="{Binding NationalId}"
+                                    Width="130"/>
+
+                <DataGridTextColumn Header="تلفن"
+                                    Binding="{Binding Phone}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="موبایل"
+                                    Binding="{Binding Mobile}"
+                                    Width="120"/>
+
+                <DataGridTextColumn Header="ایمیل"
+                                    Binding="{Binding Email}"
+                                    Width="200"/>
+
+                <DataGridTextColumn Header="وضعیت"
+                                    Binding="{Binding Status}"
+                                    Width="100"/>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+    </Grid>
+
+</UserControl>
