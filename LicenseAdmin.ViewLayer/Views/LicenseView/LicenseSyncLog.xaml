@@ -1,223 +1,83 @@
 ﻿<UserControl x:Class="LicenseAdmin.ViewLayer.Views.LicenseView.LicenseSyncLog"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             FontFamily="Segoe UI, Tahoma"
              FlowDirection="RightToLeft">
 
-    <UserControl.Resources>
+    <Grid Margin="20">
 
-        <!-- رنگ‌ها -->
-        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#D6E0F5"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#0D47A1"/>
-        <SolidColorBrush x:Key="AccentPressedBrush" Color="#0A3680"/>
-        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#14213D"/>
-        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5B6B8C"/>
-        <SolidColorBrush x:Key="IconBrush" Color="#3B5B99"/>
-        <SolidColorBrush x:Key="IconBoxBackgroundBrush" Color="#EAF1FF"/>
-        <SolidColorBrush x:Key="IconBoxBorderBrush" Color="#C9D9F7"/>
-        <SolidColorBrush x:Key="IconBoxHoverBrush" Color="#D9E6FD"/>
-        <SolidColorBrush x:Key="GridHeaderBackground" Color="#F0F4FC"/>
-        <SolidColorBrush x:Key="GridRowHover" Color="#F5F8FF"/>
-        <SolidColorBrush x:Key="GridSelected" Color="#E3EEFF"/>
-
-        <!-- آیکن -->
-        <Geometry x:Key="IconRefresh">M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z</Geometry>
-        <Geometry x:Key="IconSync">M12,18A6,6 0 0,1 6,12C6,11 6.25,10.03 6.7,9.2L5.24,7.74C4.46,8.97 4,10.43 4,12A8,8 0 0,0 12,20V23L16,19L12,15M12,4V1L8,5L12,9V6A6,6 0 0,1 18,12C18,13 17.75,13.97 17.3,14.8L18.76,16.26C19.54,15.03 20,13.57 20,12A8,8 0 0,0 12,4Z</Geometry>
-
-        <!-- دکمه اصلی -->
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" CornerRadius="10" Background="{TemplateBinding Background}" Padding="14,0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="ButtonIcon" TargetType="Path">
-            <Setter Property="Width" Value="15"/>
-            <Setter Property="Height" Value="15"/>
-            <Setter Property="Stretch" Value="Uniform"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,7,0"/>
-            <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-        </Style>
-
-        <!-- استایل DataGrid -->
-        <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="RowBackground" Value="White"/>
-            <Setter Property="AlternatingRowBackground" Value="#FAFBFE"/>
-            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#E8EEF8"/>
-            <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="HeadersVisibility" Value="Column"/>
-            <Setter Property="RowHeaderWidth" Value="0"/>
-            <Setter Property="CanUserAddRows" Value="False"/>
-            <Setter Property="CanUserDeleteRows" Value="False"/>
-            <Setter Property="CanUserResizeRows" Value="False"/>
-            <Setter Property="IsReadOnly" Value="True"/>
-            <Setter Property="SelectionMode" Value="Single"/>
-            <Setter Property="SelectionUnit" Value="FullRow"/>
-            <Setter Property="AutoGenerateColumns" Value="False"/>
-        </Style>
-
-        <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{StaticResource GridHeaderBackground}"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Padding" Value="12,10"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="HorizontalContentAlignment" Value="Right"/>
-        </Style>
-
-        <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{StaticResource GridSelected}"/>
-                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style TargetType="DataGridRow">
-            <Setter Property="Background" Value="Transparent"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource GridRowHover}"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{StaticResource GridSelected}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-    </UserControl.Resources>
-
-    <Grid Margin="4,0,4,4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- هدر -->
-        <Grid Grid.Row="0" Margin="0,0,0,16">
+        <!-- Title -->
+        <TextBlock Grid.Row="0"
+                   Text="گزارش همگام‌سازی لایسنس"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,20"/>
+
+        <!-- Actions -->
+        <Grid Grid.Row="1"
+              Margin="0,0,0,20">
+
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Border Width="36" Height="36" CornerRadius="10"
-                            Background="{StaticResource IconBoxBackgroundBrush}"
-                            BorderBrush="{StaticResource IconBoxBorderBrush}"
-                            BorderThickness="1"
-                            Margin="0,0,12,0"
-                            VerticalAlignment="Center">
-                        <Path Data="{StaticResource IconSync}"
-                              Fill="{StaticResource AccentBrush}"
-                              Width="18" Height="18"
-                              Stretch="Uniform"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"/>
-                    </Border>
-
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="گزارش همگام‌سازی لایسنس"
-                                   FontSize="20"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource PrimaryTextBrush}"/>
-                        <TextBlock Text="تاریخچه درخواست‌های همگام‌سازی این لایسنس"
-                                   FontSize="12.5"
-                                   Margin="0,2,0,0"
-                                   Foreground="{StaticResource SecondaryTextBrush}"/>
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
-
-            <!-- دکمه بروزرسانی -->
             <Button Grid.Column="1"
-                    Height="40"
-                    Style="{StaticResource PrimaryButton}"
-                    Click="RefreshButton_Click"
-                    ToolTip="بروزرسانی گزارش">
-                <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconRefresh}"/>
-                    <TextBlock Text="بروزرسانی" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Button>
+                    Content="بروزرسانی"
+                    Width="100"
+                    Height="35"
+                    Click="RefreshButton_Click"/>
+
         </Grid>
 
-        <!-- جدول گزارش‌ها -->
-        <Border Grid.Row="2"
-                Background="{StaticResource CardBackgroundBrush}"
-                BorderBrush="{StaticResource CardBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="14"
-                ClipToBounds="True">
-            <Border.Effect>
-                <DropShadowEffect Color="#1A2B5C" BlurRadius="12" ShadowDepth="2" Opacity="0.07"/>
-            </Border.Effect>
+        <!-- Sync Log List -->
+        <DataGrid Grid.Row="2"
+                  x:Name="SyncLogsGrid"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserResizeRows="False"
+                  HeadersVisibility="Column"
+                  RowHeaderWidth="0">
 
-            <DataGrid x:Name="SyncLogsGrid">
-                <DataGrid.Columns>
+            <DataGrid.Columns>
 
-                    <DataGridTextColumn Header="شناسه گزارش"
-                                        Binding="{Binding SyncLogId}"
-                                        Width="110"/>
+                <DataGridTextColumn Header="شناسه گزارش"
+                                    Binding="{Binding SyncLogId}"
+                                    Width="110"/>
 
-                    <DataGridTextColumn Header="شناسه دستگاه"
-                                        Binding="{Binding DeviceId}"
-                                        Width="110"/>
+                <DataGridTextColumn Header="شناسه دستگاه"
+                                    Binding="{Binding DeviceId}"
+                                    Width="100"/>
 
-                    <DataGridTextColumn Header="نوع همگام‌سازی"
-                                        Binding="{Binding SyncType}"
-                                        Width="140"/>
+                <DataGridTextColumn Header="نوع همگام‌سازی"
+                                    Binding="{Binding SyncType}"
+                                    Width="120"/>
 
-                    <DataGridTextColumn Header="نسخه برنامه"
-                                        Binding="{Binding ClientVersion}"
-                                        Width="140"/>
+                <DataGridTextColumn Header="نسخه برنامه"
+                                    Binding="{Binding ClientVersion}"
+                                    Width="140"/>
 
-                    <DataGridTextColumn Header="نتیجه"
-                                        Binding="{Binding Result}"
-                                        Width="120"/>
+                <DataGridTextColumn Header="نتیجه"
+                                    Binding="{Binding Result}"
+                                    Width="100"/>
 
-                    <DataGridTextColumn Header="تاریخ ایجاد"
-                                        Binding="{Binding CreatedAt, StringFormat={}{0:yyyy/MM/dd HH:mm:ss}}"
-                                        Width="180"/>
+                <DataGridTextColumn Header="تاریخ ایجاد"
+                                    Binding="{Binding CreatedAt, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                                    Width="180"/>
 
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
+            </DataGrid.Columns>
+
+        </DataGrid>
+
     </Grid>
+
 </UserControl>

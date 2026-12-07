@@ -1,10 +1,7 @@
-﻿// System
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-
-// Internal
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.BusinessLayer.Services;
 using LicenseAdmin.BusinessLayer.Utilities;
@@ -12,243 +9,380 @@ using LicenseAdmin.ViewLayer.Views.CustomerView;
 
 namespace LicenseAdmin.ViewLayer.Views.LicenseView
 {
-    /// <summary>
-    /// © 2025-2026 Abolfazl SH.M - All Rights Reserved
-    /// صفحه ایجاد لایسنس جدید
-    /// </summary>
     public partial class CreateLicense : UserControl
     {
-        #region Fields
-
         private readonly CustomerService _customerService;
         private readonly LicenseService _licenseService;
+
         private CustomerInfo _selectedCustomer;
-
-        #endregion
-
-
-        #region Constructor
 
         public CreateLicense()
         {
             InitializeComponent();
 
-            _customerService = new CustomerService();
-            _licenseService = new LicenseService();
+            _customerService =
+                new CustomerService();
 
-            StartDatePicker.SelectedDate = DateTime.Today;
+            _licenseService =
+                new LicenseService();
+
+            StartDatePicker.SelectedDate =
+                DateTime.Today;
+
             GenerateLicenseKey();
         }
 
-        #endregion
-
-
-        #region Event Handlers
-
-        private void SearchCustomerButton_Click(object sender, RoutedEventArgs e)
+        private void SearchCustomerButton_Click(
+            object sender,
+            RoutedEventArgs e)
         {
-            string searchText = CustomerSearchTextBox.Text.Trim();
+            string searchText =
+                CustomerSearchTextBox.Text.Trim();
 
-            if (string.IsNullOrWhiteSpace(searchText))
+            if (string.IsNullOrWhiteSpace(
+                searchText))
             {
-                ShowWarning("کد مشتری، شماره پکیج یا نام را وارد کنید.", "جستجوی مشتری");
+                MessageBox.Show(
+                    "Please enter a customer code, package number, first name, or last name.",
+                    "Customer Search",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 return;
             }
 
-            List<CustomerInfo> customers = _customerService.SearchActive(searchText);
+            // Search only active customers.
+            List<CustomerInfo> customers =
+                _customerService.SearchActive(
+                    searchText);
 
             if (customers.Count == 0)
             {
-                ShowWarning("هیچ مشتری فعالی یافت نشد.", "جستجوی مشتری");
+                MessageBox.Show(
+                    "No active customer was found.",
+                    "Customer Search",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
                 ClearSelectedCustomer();
+
                 return;
             }
 
             if (customers.Count == 1)
             {
-                SetSelectedCustomer(customers[0]);
+                SetSelectedCustomer(
+                    customers[0]);
+
                 return;
             }
 
-            CustomerSelection selection = new CustomerSelection(customers);
+            CustomerSelection selection =
+                new CustomerSelection(
+                    customers);
 
             Window window = new Window
             {
-                Title = "انتخاب مشتری",
-                Content = selection,
-                Width = 850,
-                Height = 500,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                ResizeMode = ResizeMode.CanResize,
-                FlowDirection = FlowDirection.RightToLeft
+                Title =
+                    "Select Customer",
+
+                Content =
+                    selection,
+
+                Width =
+                    850,
+
+                Height =
+                    500,
+
+                WindowStartupLocation =
+                    WindowStartupLocation.CenterScreen,
+
+                ResizeMode =
+                    ResizeMode.CanResize
             };
 
-            bool? result = window.ShowDialog();
+            bool? result =
+                window.ShowDialog();
 
-            if (result == true && selection.SelectedCustomer != null)
+            if (result == true &&
+                selection.SelectedCustomer != null)
             {
-                SetSelectedCustomer(selection.SelectedCustomer);
+                SetSelectedCustomer(
+                    selection.SelectedCustomer);
             }
         }
 
-        private void GenerateLicenseKeyButton_Click(object sender, RoutedEventArgs e)
+        private void SetSelectedCustomer(
+            CustomerInfo customer)
         {
-            GenerateLicenseKey();
-        }
-
-        private void UnlimitedDevicesCheckBox_Changed(object sender, RoutedEventArgs e)
-        {
-            if (MaxDevicesTextBox == null) return;
-
-            MaxDevicesTextBox.IsEnabled = !UnlimitedDevicesCheckBox.IsChecked.GetValueOrDefault();
-
-            if (UnlimitedDevicesCheckBox.IsChecked == true)
-                MaxDevicesTextBox.Clear();
-        }
-
-        private void CreateLicenseButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (!ValidateInput()) return;
-
-            DateTime? startDate = StartDatePicker.SelectedDate;
-            DateTime? expirationDate = ExpirationDatePicker.SelectedDate;
-            bool isUnlimitedDevices = UnlimitedDevicesCheckBox.IsChecked == true;
-
-            int? maxDevices = null;
-            if (!isUnlimitedDevices)
+            if (customer == null)
             {
-                int parsed;
-                if (int.TryParse(MaxDevicesTextBox.Text.Trim(), out parsed))
-                    maxDevices = parsed;
-            }
-
-            int? transferLimit = null;
-            if (!string.IsNullOrWhiteSpace(TransferLimitTextBox.Text))
-            {
-                int parsed;
-                if (int.TryParse(TransferLimitTextBox.Text.Trim(), out parsed))
-                    transferLimit = parsed;
-            }
-
-            LicenseInfo license = _licenseService.CreateLicense(
-                _selectedCustomer.CustomerId,
-                LicenseKeyTextBox.Text.Trim(),
-                startDate,
-                expirationDate,
-                maxDevices,
-                isUnlimitedDevices,
-                transferLimit);
-
-            if (license == null)
-            {
-                ShowWarning("لایسنس ایجاد نشد. ممکن است مشتری غیرفعال باشد یا سریال تکراری باشد.", "ایجاد لایسنس");
                 return;
             }
 
-            MessageBox.Show(
-                Window.GetWindow(this),
-                "لایسنس با موفقیت ایجاد شد.",
-                "ایجاد لایسنس",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information,
-                MessageBoxResult.OK,
-                MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
+            _selectedCustomer =
+                customer;
 
-            ClearForm();
-        }
+            CustomerSearchTextBox.Text =
+                customer.FullName;
 
-        #endregion
+            CustomerCodeTextBox.Text =
+                customer.CustomerCode;
 
+            PackageNumberTextBox.Text =
+                customer.PackageNumber.HasValue
+                    ? customer.PackageNumber.Value.ToString()
+                    : string.Empty;
 
-        #region Helper Methods
-
-        private void SetSelectedCustomer(CustomerInfo customer)
-        {
-            if (customer == null) return;
-
-            _selectedCustomer = customer;
-            CustomerSearchTextBox.Text = customer.FullName;
-            CustomerCodeTextBox.Text = customer.CustomerCode;
-            PackageNumberTextBox.Text = customer.PackageNumber.HasValue
-                ? customer.PackageNumber.Value.ToString()
-                : string.Empty;
-            CustomerNameTextBox.Text = customer.FullName;
+            CustomerNameTextBox.Text =
+                customer.FullName;
         }
 
         private void ClearSelectedCustomer()
         {
             _selectedCustomer = null;
+
             CustomerSearchTextBox.Clear();
             CustomerCodeTextBox.Clear();
             PackageNumberTextBox.Clear();
             CustomerNameTextBox.Clear();
         }
 
+        private void GenerateLicenseKeyButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            GenerateLicenseKey();
+        }
+
         private void GenerateLicenseKey()
         {
-            LicenseKeyTextBox.Text = LicenseKeyGenerator.Generate();
+            LicenseKeyTextBox.Text =
+                LicenseKeyGenerator.Generate();
+        }
+
+        private void UnlimitedDevicesCheckBox_Changed(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (MaxDevicesTextBox == null)
+            {
+                return;
+            }
+
+            MaxDevicesTextBox.IsEnabled =
+                !UnlimitedDevicesCheckBox.IsChecked
+                    .GetValueOrDefault();
+
+            if (UnlimitedDevicesCheckBox.IsChecked == true)
+            {
+                MaxDevicesTextBox.Clear();
+            }
+        }
+
+        private void CreateLicenseButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (!ValidateInput())
+            {
+                return;
+            }
+
+            DateTime? startDate =
+                StartDatePicker.SelectedDate;
+
+            DateTime? expirationDate =
+                ExpirationDatePicker.SelectedDate;
+
+            bool isUnlimitedDevices =
+                UnlimitedDevicesCheckBox.IsChecked == true;
+
+            int? maxDevices = null;
+
+            if (!isUnlimitedDevices)
+            {
+                int parsedMaxDevices;
+
+                if (int.TryParse(
+                    MaxDevicesTextBox.Text.Trim(),
+                    out parsedMaxDevices))
+                {
+                    maxDevices =
+                        parsedMaxDevices;
+                }
+            }
+
+            int? transferLimit = null;
+
+            if (!string.IsNullOrWhiteSpace(
+                TransferLimitTextBox.Text))
+            {
+                int parsedTransferLimit;
+
+                if (int.TryParse(
+                    TransferLimitTextBox.Text.Trim(),
+                    out parsedTransferLimit))
+                {
+                    transferLimit =
+                        parsedTransferLimit;
+                }
+            }
+
+            LicenseInfo license =
+                _licenseService.CreateLicense(
+                    _selectedCustomer.CustomerId,
+                    LicenseKeyTextBox.Text.Trim(),
+                    startDate,
+                    expirationDate,
+                    maxDevices,
+                    isUnlimitedDevices,
+                    transferLimit);
+
+            if (license == null)
+            {
+                MessageBox.Show(
+                    "License could not be created. The customer may be inactive or the license key may already exist.",
+                    "Create License",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                return;
+            }
+
+            MessageBox.Show(
+                "License created successfully.",
+                "Create License",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            ClearForm();
         }
 
         private bool ValidateInput()
         {
             if (_selectedCustomer == null)
             {
-                ShowWarning("ابتدا یک مشتری انتخاب کنید.", "ایجاد لایسنس");
+                MessageBox.Show(
+                    "Please select a customer first.",
+                    "Create License",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(LicenseKeyTextBox.Text))
+            if (string.IsNullOrWhiteSpace(
+                LicenseKeyTextBox.Text))
             {
-                ShowWarning("سریال لایسنس را تولید کنید.", "ایجاد لایسنس");
+                MessageBox.Show(
+                    "Please generate a license key.",
+                    "Create License",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 return false;
             }
 
             if (!StartDatePicker.SelectedDate.HasValue)
             {
-                ShowWarning("تاریخ شروع را انتخاب کنید.", "ایجاد لایسنس");
+                MessageBox.Show(
+                    "Please select a start date.",
+                    "Create License",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 StartDatePicker.Focus();
+
                 return false;
             }
 
             if (!ExpirationDatePicker.SelectedDate.HasValue)
             {
-                ShowWarning("تاریخ انقضا را انتخاب کنید.", "ایجاد لایسنس");
+                MessageBox.Show(
+                    "Please select an expiration date.",
+                    "Create License",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 ExpirationDatePicker.Focus();
+
                 return false;
             }
 
-            if (ExpirationDatePicker.SelectedDate.Value < StartDatePicker.SelectedDate.Value)
+            DateTime startDate =
+                StartDatePicker.SelectedDate.Value;
+
+            DateTime expirationDate =
+                ExpirationDatePicker.SelectedDate.Value;
+
+            if (expirationDate < startDate)
             {
-                ShowWarning("تاریخ انقضا نمی‌تواند قبل از تاریخ شروع باشد.", "ایجاد لایسنس");
+                MessageBox.Show(
+                    "Expiration date cannot be earlier than the start date.",
+                    "Create License",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 ExpirationDatePicker.Focus();
+
                 return false;
             }
 
             if (UnlimitedDevicesCheckBox.IsChecked != true)
             {
-                if (string.IsNullOrWhiteSpace(MaxDevicesTextBox.Text))
+                if (string.IsNullOrWhiteSpace(
+                    MaxDevicesTextBox.Text))
                 {
-                    ShowWarning("حداکثر تعداد دستگاه را وارد کنید.", "ایجاد لایسنس");
+                    MessageBox.Show(
+                        "Please enter the maximum number of devices.",
+                        "Create License",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
                     MaxDevicesTextBox.Focus();
+
                     return false;
                 }
 
                 int maxDevices;
-                if (!int.TryParse(MaxDevicesTextBox.Text.Trim(), out maxDevices) || maxDevices <= 0)
+
+                if (!int.TryParse(
+                    MaxDevicesTextBox.Text.Trim(),
+                    out maxDevices) ||
+                    maxDevices <= 0)
                 {
-                    ShowWarning("حداکثر دستگاه باید عدد معتبر بزرگ‌تر از صفر باشد.", "ایجاد لایسنس");
+                    MessageBox.Show(
+                        "Maximum devices must be a valid number greater than zero.",
+                        "Create License",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
                     MaxDevicesTextBox.Focus();
+
                     return false;
                 }
             }
 
-            if (!string.IsNullOrWhiteSpace(TransferLimitTextBox.Text))
+            if (!string.IsNullOrWhiteSpace(
+                TransferLimitTextBox.Text))
             {
                 int transferLimit;
-                if (!int.TryParse(TransferLimitTextBox.Text.Trim(), out transferLimit) || transferLimit < 0)
+
+                if (!int.TryParse(
+                    TransferLimitTextBox.Text.Trim(),
+                    out transferLimit) ||
+                    transferLimit < 0)
                 {
-                    ShowWarning("سقف انتقال باید عدد معتبر باشد.", "ایجاد لایسنس");
+                    MessageBox.Show(
+                        "Transfer limit must be a valid number.",
+                        "Create License",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
                     TransferLimitTextBox.Focus();
+
                     return false;
                 }
             }
@@ -259,31 +393,28 @@ namespace LicenseAdmin.ViewLayer.Views.LicenseView
         private void ClearForm()
         {
             _selectedCustomer = null;
+
             CustomerSearchTextBox.Clear();
             CustomerCodeTextBox.Clear();
             PackageNumberTextBox.Clear();
             CustomerNameTextBox.Clear();
+
             GenerateLicenseKey();
-            StartDatePicker.SelectedDate = DateTime.Today;
-            ExpirationDatePicker.SelectedDate = null;
+
+            StartDatePicker.SelectedDate =
+                DateTime.Today;
+
+            ExpirationDatePicker.SelectedDate =
+                null;
+
             MaxDevicesTextBox.Clear();
-            UnlimitedDevicesCheckBox.IsChecked = false;
+
+            UnlimitedDevicesCheckBox.IsChecked =
+                false;
+
             TransferLimitTextBox.Clear();
+
             CustomerSearchTextBox.Focus();
         }
-
-        private void ShowWarning(string message, string title)
-        {
-            MessageBox.Show(
-                Window.GetWindow(this),
-                message,
-                title,
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning,
-                MessageBoxResult.OK,
-                MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
-        }
-
-        #endregion
     }
 }
