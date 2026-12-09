@@ -1,66 +1,125 @@
 ﻿// System
+using System;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 
 // Internal
-using LicenseAdmin.ViewLayer.Views.CustomerView;
-using LicenseAdmin.ViewLayer.Views.LicenseView;
+using LicenseAdmin.BusinessLayer.Models;
+using LicenseAdmin.BusinessLayer.Services;
+using LicenseAdmin.ViewLayer.Container;
+using LicenseAdmin.ViewLayer.Views.LoginView;
 
 namespace LicenseAdmin.ViewLayer.Views.MainView
 {
     /// <summary>
-    /// © 2025-2026 Abolfazl SH.M - All Rights Reserved | Unauthorized sale or distribution prohibited
+    /// صفحه اصلی نرم‌افزار مدیریت لایسنس.
     ///
-    /// پنجرهٔ اصلی نرم‌افزار مدیریت لایسنس (LicenseAdmin).
+    /// بعد از ورود موفق باز می‌شود و دو بخش دارد:
+    ///   - منوی کناری (سمت راست): دکمه‌هایی برای رفتن به مشتریان، لایسنس‌ها،
+    ///     تنظیمات و افزونه‌ها، پیام‌ها و پنل پشتیبان، به‌علاوه نام کاربر،
+    ///     «خروج از حساب» و «خروج از برنامه».
+    ///   - داشبورد: شش کارت آمار (مشتری‌ها، لایسنس‌ها، پشتیبانی تمام‌شده) و
+    ///     دکمه‌های میان‌بر برای ساخت مشتری، لایسنس و پیام.
     ///
-    /// این پنجره بعد از ورود موفق کاربر باز می‌شود و مرکز کنترل کل برنامه است.
-    /// ظاهر آن با پنجرهٔ ورود هماهنگ است: بدون کادر ویندوز، گوشه‌های گرد،
-    /// سایدبار آبی در سمت چپ و ناحیهٔ محتوا در سمت راست.
+    /// هر دکمه فقط وقتی دیده می‌شود که کاربر واردشده دسترسی آن را داشته باشد
+    /// (AuthenticationService.HasPermission). مثلاً کاربر «support» فقط دکمه
+    /// «پنل پشتیبان» را می‌بیند.
     ///
-    /// مسئولیت این کلاس:
-    ///   - مدیریت ناوبری بین صفحات مختلف (داشبورد، لایسنس، مشتری)
-    ///   - نمایش صفحهٔ انتخاب‌شده داخل ContentControl
-    ///   - به‌روزرسانی عنوان صفحه و وضعیت فعال دکمه‌های منو
-    ///   - مدیریت جابه‌جایی، کوچک‌کردن و بستن پنجره
-    ///
-    /// صفحات واقعی (Dashboard، CreateLicense و ...) به‌صورت جداگانه
-    /// در پروژه‌های View مربوطه تعریف شده‌اند و اینجا فقط بارگذاری می‌شوند.
-    ///
-    /// نقشهٔ کلاس (Regions):
-    ///   Fields         -> دکمه‌های ناوبری فعلی
-    ///   Constructor    -> آماده‌سازی اولیه و نمایش داشبورد
-    ///   Event Handlers -> رویدادهای ناوبری، کلیدها و دکمه‌های پنجره
-    ///   Helper Methods -> تعویض صفحه و به‌روزرسانی ظاهر منو
+    /// توجه: پنجره‌های مشتری، لایسنس، تنظیمات، پیام و پشتیبان در مراحل بعد داده
+    /// می‌شوند. تا آن موقع دکمه‌هایشان فقط پیام «در مرحله بعد اضافه می‌شود» نشان
+    /// می‌دهند (متد ShowNotReady). با رسیدن هر پنجره، همان خط عوض می‌شود.
     /// </summary>
     public partial class MainWindow : Window
     {
         #region Fields
 
-        // دکمه‌ای که در حال حاضر فعال است (برای مدیریت استایل)
-        private Button _activeNavButton;
+        private readonly DashboardService _dashboardService = new DashboardService();
 
         #endregion
 
 
         #region Constructor
 
-        // پنجره را می‌سازد، داشبورد را به‌صورت پیش‌فرض نمایش می‌دهد
-        // و دکمهٔ داشبورد را به‌عنوان آیتم فعال تنظیم می‌کند.
+        // پنجره را می‌سازد، دسترسی دکمه‌ها را اعمال می‌کند و آمار را می‌خواند
         public MainWindow()
         {
             InitializeComponent();
 
-            _activeNavButton = btnDashboard;
-            ShowDashboard();
+            ApplyPermissions();
+
+            Loaded += (s, e) => LoadDashboard();
         }// End Constructor
+
+        #endregion
+
+
+        #region Initialization
+
+        // نام و نقش کاربر را نشان می‌دهد و دکمه‌هایی را که دسترسی‌شان را ندارد پنهان می‌کند
+        private void ApplyPermissions()
+        {
+            txtUserName.Text = AuthenticationService.CurrentUsername;
+
+            if (AuthenticationService.CurrentRole == "SuperAdmin")
+                txtUserRole.Text = "مدیر کل";
+            else if (AuthenticationService.CurrentRole == "Admin")
+                txtUserRole.Text = "مدیر";
+            else
+                txtUserRole.Text = "پشتیبان";
+
+            bool canCustomer = AuthenticationService.HasPermission("customer.manage");
+            bool canLicense = AuthenticationService.HasPermission("license.manage");
+            bool canAnnouncement = AuthenticationService.HasPermission("announcement.manage");
+
+            btnNavCustomers.Visibility = canCustomer ? Visibility.Visible : Visibility.Collapsed;
+            btnNavLicenses.Visibility = canLicense ? Visibility.Visible : Visibility.Collapsed;
+            btnNavSettings.Visibility = AuthenticationService.HasPermission("settings.manage") ? Visibility.Visible : Visibility.Collapsed;
+            btnNavAnnouncements.Visibility = canAnnouncement ? Visibility.Visible : Visibility.Collapsed;
+            btnNavSupport.Visibility = AuthenticationService.HasPermission("support.view") ? Visibility.Visible : Visibility.Collapsed;
+
+            btnQuickCustomer.Visibility = canCustomer ? Visibility.Visible : Visibility.Collapsed;
+            btnQuickLicense.Visibility = canLicense ? Visibility.Visible : Visibility.Collapsed;
+            btnQuickAnnouncement.Visibility = canAnnouncement ? Visibility.Visible : Visibility.Collapsed;
+
+            // آمار فقط برای کسی که به مشتری یا لایسنس دسترسی دارد
+            panelDashboard.Visibility = (canCustomer || canLicense) ? Visibility.Visible : Visibility.Collapsed;
+        }// End Method
+
+        #endregion
+
+
+        #region Loading Method
+
+        // آمار داشبورد را از دیتابیس می‌خواند و در کارت‌ها می‌گذارد
+        private void LoadDashboard()
+        {
+            if (panelDashboard.Visibility != Visibility.Visible)
+                return;
+
+            try
+            {
+                DashboardInfo info = _dashboardService.GetDashboardInfo();
+
+                txtTotalCustomers.Text = info.TotalCustomers.ToString();
+                txtActiveCustomers.Text = info.ActiveCustomers.ToString();
+                txtInactiveCustomers.Text = info.InactiveCustomers.ToString();
+                txtActiveLicenses.Text = info.ActiveLicenses.ToString();
+                txtInactiveLicenses.Text = info.InactiveLicenses.ToString();
+                txtExpiredSupport.Text = info.ExpiredSupportLicenses.ToString();
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("خواندن آمار انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+            }
+        }// End Method
 
         #endregion
 
 
         #region Event Handlers
 
-        // با کشیدن هدر یا ناحیهٔ خالی، پنجره جابه‌جا می‌شود (چون کادر ویندوز ندارد).
+        // با کشیدن پنجره آن را جابه‌جا می‌کند
         private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
@@ -68,75 +127,77 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         }// End Event
 
 
-        // Esc = بستن پنجره (خروج از برنامه)
-        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        private void btnNavDashboard_Click(object sender, RoutedEventArgs e)
         {
-            if (e.Key == Key.Escape)
-            {
-                e.Handled = true;
-                Close();
-            }
+            LoadDashboard();
         }// End Event
 
 
-        // نمایش داشبورد
-        private void DashboardButton_Click(object sender, RoutedEventArgs e)
+        private void btnNavCustomers_Click(object sender, RoutedEventArgs e)
         {
-            SetActiveNavButton(btnDashboard);
-            ShowDashboard();
+            ShowNotReady(); // مرحله بعد: CustomerList
         }// End Event
 
 
-        // نمایش فرم ایجاد لایسنس
-        private void CreateLicenseButton_Click(object sender, RoutedEventArgs e)
+        private void btnNavLicenses_Click(object sender, RoutedEventArgs e)
         {
-            SetActiveNavButton(btnCreateLicense);
-            ShowCreateLicense();
+            ShowNotReady(); // مرحله بعد: LicenseList
         }// End Event
 
 
-        // نمایش لیست لایسنس‌ها
-        private void LicenseListButton_Click(object sender, RoutedEventArgs e)
+        private void btnNavSettings_Click(object sender, RoutedEventArgs e)
         {
-            SetActiveNavButton(btnLicenseList);
-            ShowLicenseList();
+            ShowNotReady(); // مرحله بعد: SettingList
         }// End Event
 
 
-        // نمایش فرم ایجاد مشتری
-        private void CreateCustomerButton_Click(object sender, RoutedEventArgs e)
+        private void btnNavAnnouncements_Click(object sender, RoutedEventArgs e)
         {
-            SetActiveNavButton(btnCreateCustomer);
-            ShowCreateCustomer();
+            ShowNotReady(); // مرحله بعد: AnnouncementList
         }// End Event
 
 
-        // نمایش لیست مشتریان
-        private void CustomerListButton_Click(object sender, RoutedEventArgs e)
+        private void btnNavSupport_Click(object sender, RoutedEventArgs e)
         {
-            SetActiveNavButton(btnCustomerList);
-            ShowCustomerList();
+            ShowNotReady(); // مرحله بعد: SupportPanel
         }// End Event
 
 
-        // خروج از برنامه
-        private void ExitButton_Click(object sender, RoutedEventArgs e)
+        private void btnQuickCustomer_Click(object sender, RoutedEventArgs e)
+        {
+            ShowNotReady(); // مرحله بعد: AddOrEditCustomer
+        }// End Event
+
+
+        private void btnQuickLicense_Click(object sender, RoutedEventArgs e)
+        {
+            ShowNotReady(); // مرحله بعد: AddOrEditLicense
+        }// End Event
+
+
+        private void btnQuickAnnouncement_Click(object sender, RoutedEventArgs e)
+        {
+            ShowNotReady(); // مرحله بعد: AddOrEditAnnouncement
+        }// End Event
+
+
+        // از حساب خارج می‌شود و پنجره ورود را دوباره باز می‌کند
+        private void btnLogout_Click(object sender, RoutedEventArgs e)
+        {
+            AuthenticationService.Logout();
+
+            Login login = new Login();
+            Application.Current.MainWindow = login;
+            login.Show();
+
+            Close();
+        }// End Event
+
+
+        // از کل برنامه خارج می‌شود
+        private void btnExit_Click(object sender, RoutedEventArgs e)
         {
             Application.Current.Shutdown();
-        }// End Event
-
-
-        // کوچک کردن پنجره
-        private void btnMinimize_Click(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState.Minimized;
-        }// End Event
-
-
-        // بستن پنجره
-        private void btnClose_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
         }// End Event
 
         #endregion
@@ -144,54 +205,11 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
 
         #region Helper Methods
 
-        // صفحهٔ داشبورد را بارگذاری می‌کند.
-        private void ShowDashboard()
+        // جایگزین موقت دکمه‌هایی که پنجره‌شان هنوز داده نشده است
+        private void ShowNotReady()
         {
-            MainContent.Content = new Dashboard();
-            txtPageTitle.Text = "داشبورد";
-        }// End Method
-
-
-        // فرم ایجاد لایسنس را بارگذاری می‌کند.
-        private void ShowCreateLicense()
-        {
-            MainContent.Content = new CreateLicense();
-            txtPageTitle.Text = "ایجاد لایسنس";
-        }// End Method
-
-
-        // لیست لایسنس‌ها را بارگذاری می‌کند.
-        private void ShowLicenseList()
-        {
-            MainContent.Content = new LicenseList();
-            txtPageTitle.Text = "لیست لایسنس‌ها";
-        }// End Method
-
-
-        // فرم ایجاد مشتری را بارگذاری می‌کند.
-        private void ShowCreateCustomer()
-        {
-            MainContent.Content = new CreateCustomer();
-            txtPageTitle.Text = "ایجاد مشتری";
-        }// End Method
-
-
-        // لیست مشتریان را بارگذاری می‌کند.
-        private void ShowCustomerList()
-        {
-            MainContent.Content = new CustomerList();
-            txtPageTitle.Text = "لیست مشتریان";
-        }// End Method
-
-
-        // دکمهٔ فعال منو را تغییر می‌دهد و ظاهر قبلی را پاک می‌کند.
-        private void SetActiveNavButton(Button button)
-        {
-            if (_activeNavButton != null)
-                _activeNavButton.Tag = null;
-
-            _activeNavButton = button;
-            _activeNavButton.Tag = "Active";
+            CustomMessageBox.Show("این بخش در مرحله بعد اضافه می‌شود.", "اطلاعات",
+                CustomMessageType.Information, CustomMessageButtons.OK);
         }// End Method
 
         #endregion

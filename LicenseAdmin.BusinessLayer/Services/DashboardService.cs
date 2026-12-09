@@ -1,41 +1,35 @@
-﻿using LicenseAdmin.BusinessLayer.Models;
+﻿// Internal
+using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.DataLayer.Services;
 
 namespace LicenseAdmin.BusinessLayer.Services
 {
+    /// <summary>
+    /// آمار صفحه اصلی (داشبورد) را از دیتابیس جمع می‌کند.
+    ///
+    /// فقط تعدادها را می‌خواند: مشتری‌ها (کل، فعال، غیرفعال) ، لایسنس‌ها (فعال،
+    /// قفل‌شده) و لایسنس‌هایی که پشتیبانی‌شان تمام شده است.
+    ///
+    /// متد GetDashboardInfo یک DashboardInfo پر شده برمی‌گرداند.
+    /// </summary>
     public class DashboardService
     {
-        private readonly CustomerRepository _customerRepository;
-        private readonly LicenseRepository _licenseRepository;
+        private readonly CustomerRepository _customerRepository = new CustomerRepository();
+        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
 
-        public DashboardService()
-        {
-            _customerRepository =
-                new CustomerRepository();
-
-            _licenseRepository =
-                new LicenseRepository();
-        }
-
+        // آمار داشبورد را می‌سازد
         public DashboardInfo GetDashboardInfo()
         {
             return new DashboardInfo
             {
-                TotalCustomers =
-                    _customerRepository.GetCount(),
-
-                ActiveCustomers =
-                    _customerRepository.GetActiveCount(),
-
-                InactiveCustomers =
-                    _customerRepository.GetInactiveCount(),
-
-                ActiveLicenses =
-                    _licenseRepository.GetActiveCount(),
-
-                InactiveLicenses =
-                    _licenseRepository.GetInactiveCount()
+                TotalCustomers = _customerRepository.GetCount(),
+                ActiveCustomers = _customerRepository.GetActiveCount(),
+                InactiveCustomers = _customerRepository.GetInactiveCount(),
+                ActiveLicenses = _licenseRepository.GetActiveCount(),
+                InactiveLicenses = _licenseRepository.GetInactiveCount(),
+                ExpiredSupportLicenses = _licenseRepository.GetExpiredSupportCount()
             };
-        }
-    }
+        }// End Method
+
+    }// A.End Class
 }

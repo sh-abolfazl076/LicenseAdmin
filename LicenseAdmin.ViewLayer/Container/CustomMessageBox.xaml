@@ -1,0 +1,151 @@
+﻿<Window x:Class="LicenseAdmin.ViewLayer.Container.CustomMessageBox"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="پیام"
+        Width="480"
+        SizeToContent="Height"
+        FontFamily="Segoe UI, Tahoma"
+        FlowDirection="RightToLeft"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+
+    <!-- پنجره پیام: مستقل است و همه رنگ‌ها و استایل‌هایش داخل همین فایل است (مثل Login).
+         رنگ نوار بالا و کادر از کد (بر اساس نوع پیام) تنظیم می‌شود. -->
+
+    <Window.Resources>
+
+        <!-- ===== رنگ‌ها ===== -->
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="HeaderTextBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#0D47A1"/>
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#0A3680"/>
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#14213D"/>
+        <SolidColorBrush x:Key="IconBoxBackgroundBrush" Color="#EAF1FF"/>
+        <SolidColorBrush x:Key="IconBoxBorderBrush" Color="#C9D9F7"/>
+        <SolidColorBrush x:Key="IconBoxHoverBrush" Color="#D9E6FD"/>
+
+        <!-- ===== آیکن کپی ===== -->
+        <Geometry x:Key="IconCopy">M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z</Geometry>
+
+        <!-- ===== دکمهٔ اصلی (آبی پر) ===== -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="12" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===== دکمهٔ ثانویه (آبی روشن با حاشیه) ===== -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="12" BorderThickness="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource IconBoxBorderBrush}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <!-- حاشیهٔ ۱۲ برای این است که سایه بریده نشود -->
+    <Border x:Name="MainBorder" Margin="12" CornerRadius="16" BorderThickness="2"
+            Background="{StaticResource CardBackgroundBrush}"
+            BorderBrush="{StaticResource AccentBrush}">
+        <Border.Effect>
+            <DropShadowEffect Color="#1A2B5C" BlurRadius="24" ShadowDepth="4" Opacity="0.35"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ===== نوار عنوان: عنوان و دکمه کپی ===== -->
+            <Border x:Name="HeaderBar" Grid.Row="0" CornerRadius="13,13,0,0"
+                    Background="{StaticResource AccentBrush}">
+                <Grid Margin="16,0">
+                    <TextBlock x:Name="txtTitle" FontSize="15" FontWeight="SemiBold"
+                               Foreground="{StaticResource HeaderTextBrush}"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Width="30" Height="30" Cursor="Hand" ToolTip="کپی متن پیام"
+                            FocusVisualStyle="{x:Null}" Click="BtnCopy_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bd" CornerRadius="8" Background="#26FFFFFF">
+                                    <Path Data="{StaticResource IconCopy}" Fill="#FFFFFF"
+                                          Width="14" Height="14" Stretch="Uniform"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bd" Property="Background" Value="#40FFFFFF"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ===== متن پیام ===== -->
+            <ScrollViewer Grid.Row="1" MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="txtMessage" TextWrapping="Wrap" FontSize="14" LineHeight="24"
+                           Margin="22,18" Foreground="{StaticResource PrimaryTextBrush}"/>
+            </ScrollViewer>
+
+            <!-- ===== دکمه‌ها (فقط دکمه‌های لازم از کد نشان داده می‌شوند) ===== -->
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,18">
+                <Button x:Name="btnYes" Content="بله" Width="100" Height="38" Margin="6,0"
+                        Style="{StaticResource PrimaryButton}" Click="BtnYes_Click"/>
+                <Button x:Name="btnNo" Content="خیر" Width="100" Height="38" Margin="6,0"
+                        Style="{StaticResource SecondaryButton}" Click="BtnNo_Click"/>
+                <Button x:Name="btnOk" Content="تأیید" Width="110" Height="38" Margin="6,0"
+                        Style="{StaticResource PrimaryButton}" Click="BtnOk_Click"/>
+                <Button x:Name="btnCancel" Content="انصراف" Width="100" Height="38" Margin="6,0"
+                        Style="{StaticResource SecondaryButton}" Click="BtnCancel_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

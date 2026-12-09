@@ -1,56 +1,112 @@
 ﻿// System
 using System;
+using System.Security.Cryptography;
+using System.Text;
+
+// Internal
+using Accounting.DataLayer.EntityModel;
+using LicenseAdmin.DataLayer.Services;
 
 namespace LicenseAdmin.BusinessLayer.Services
 {
     /// <summary>
-    /// © 2025-2026 Abolfazl SH.M - All Rights Reserved | Unauthorized sale or distribution prohibited
+    /// ورود به پنل مدیریت و نگه‌داری کاربری که وارد شده است.
     ///
-    /// سرویس احراز هویت کاربر در نرم‌افزار مدیریت لایسنس (LicenseAdmin).
+    /// ورود از جدول AdminUsers انجام می‌شود. رمز در دیتابیس به‌صورت هش SHA256 است
+    /// (متن hex با حروف بزرگ، مثلاً هش رمز «1» برابر 6B86B273FF34...875B4B است)؛ برای
+    /// ورود، رمزی که کاربر نوشته هش می‌شود و با ستون PasswordHash مقایسه می‌شود.
     ///
-    /// این کلاس فقط یک کار می‌کند: تشخیص اینکه نام کاربری و رمز عبور واردشده
-    /// درست است یا نه. فرم ورود (Login) اطلاعات را از کاربر می‌گیرد و برای
-    /// بررسی به این کلاس می‌دهد؛ منطق ورود هیچ‌وقت داخل فرم نوشته نمی‌شود.
+    /// Login به‌جای true/false یک متن برمی‌گرداند: null یعنی ورود موفق بود، در غیر
+    /// این صورت دلیل رد شدن (کاربر پیدا نشد / کاربر غیرفعال است / رمز اشتباه است).
     ///
-    /// وضعیت فعلی (موقت):
-    ///   نام کاربری و رمز به‌صورت ثابت داخل همین کلاس نوشته شده‌اند تا فرم ورود
-    ///   و مسیر ورود به برنامه تست شود. این روش برای نسخهٔ نهایی مناسب نیست.
+    /// بعد از ورود موفق، نام کاربری، نقش و دسترسی‌ها در سه پروپرتی static می‌مانند
+    /// تا هر فرم با HasPermission بپرسد «این کاربر این کار را می‌تواند بکند؟».
+    /// دسترسی‌ها در ستون Permissions با ; جدا شده‌اند (مثل customer.manage;license.manage)
+    /// و نقش SuperAdmin همه دسترسی‌ها را دارد.
     ///
-    /// برنامهٔ بعدی (قدم ۲ داکیومنت پروژه):
-    ///   ورود از جدول AdminUsers در دیتابیس انجام شود. رمز در دیتابیس به‌صورت
-    ///   هش SHA256 ذخیره می‌شود (نه متن ساده)، پس رمز واردشده باید با همان روش
-    ///   هش و با ستون PasswordHash مقایسه شود. دسترسی‌های کاربر (Permissions) هم
-    ///   همان‌جا خوانده می‌شود. خواندن از دیتابیس فقط در DataLayer انجام می‌شود
-    ///   و این سرویس از طریق Repository با آن کار می‌کند.
-    ///
-    /// این کلاس هیچ پیام یا نمایشی ندارد؛ فقط true یا false برمی‌گرداند و
-    /// نمایش پیام با فرم است.
+    /// متدها:
+    ///   Login         -> بررسی نام کاربری و رمز؛ null = موفق ، وگرنه متن خطا.
+    ///   Logout        -> اطلاعات کاربر فعلی را پاک می‌کند.
+    ///   HasPermission -> آیا کاربر فعلی این دسترسی را دارد.
+    ///   HashPassword  -> رمز را به SHA256 (hex بزرگ) تبدیل می‌کند.
     /// </summary>
     public class AuthenticationService
     {
-        #region Fields
+        private readonly AdminUserRepo _adminUserRepo = new AdminUserRepo();
 
-        // نام کاربری و رمز موقت (بعد از اتصال به جدول AdminUsers حذف می‌شوند)
-        private const string Username = "a";
-        private const string Password = "1234";
+        // اطلاعات کاربری که الان وارد شده (قبل از ورود خالی است)
+        public static string CurrentUsername { get; private set; }
+        public static string CurrentRole { get; private set; }
+        public static string CurrentPermissions { get; private set; }
 
-        #endregion
-
-
-        #region Login
-
-        // اگر نام کاربری و رمز درست باشند true، در غیر این صورت false برمی‌گرداند.
-        // مقایسه حساس به حروف بزرگ و کوچک است و ورودی خالی همیشه رد می‌شود.
-        public bool Login(string username, string password)
+        // نام کاربری و رمز را بررسی می‌کند؛ null یعنی ورود موفق بود
+        public string Login(string username, string password)
         {
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
-                return false;
+            AdminUsers user = _adminUserRepo.GetByUsername((username ?? string.Empty).Trim());
 
-            return string.Equals(username, Username, StringComparison.Ordinal)
-                && string.Equals(password, Password, StringComparison.Ordinal);
+            if (user == null)
+                return "نام کاربری پیدا نشد.";
+
+            if (!user.IsActive)
+                return "این کاربر غیرفعال است.";
+
+            string savedHash = (user.PasswordHash ?? string.Empty).Trim();
+
+            if (!string.Equals(savedHash, HashPassword(password), StringComparison.OrdinalIgnoreCase))
+                return "رمز عبور اشتباه است.";
+
+            _adminUserRepo.UpdateLastLogin(user.AdminUserId);
+
+            CurrentUsername = user.Username;
+            CurrentRole = user.Role;
+            CurrentPermissions = user.Permissions;
+
+            return null;
         }// End Method
 
-        #endregion
+
+        // خروج از حساب
+        public static void Logout()
+        {
+            CurrentUsername = null;
+            CurrentRole = null;
+            CurrentPermissions = null;
+        }// End Method
+
+
+        // آیا کاربر فعلی این دسترسی را دارد (مثلاً "license.manage")
+        public static bool HasPermission(string permission)
+        {
+            if (CurrentRole == "SuperAdmin")
+                return true;
+
+            if (string.IsNullOrWhiteSpace(CurrentPermissions))
+                return false;
+
+            foreach (string item in CurrentPermissions.Split(';'))
+            {
+                if (string.Equals(item.Trim(), permission, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }// End Method
+
+
+        // رمز را با SHA256 هش می‌کند (همان هشی که در جدول AdminUsers ذخیره شده)
+        public static string HashPassword(string password)
+        {
+            using (SHA256 sha = SHA256.Create())
+            {
+                byte[] bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password ?? string.Empty));
+                StringBuilder builder = new StringBuilder(bytes.Length * 2);
+
+                foreach (byte b in bytes)
+                    builder.Append(b.ToString("X2"));
+
+                return builder.ToString();
+            }
+        }// End Method
 
     }// A.End Class
 }

@@ -109,7 +109,7 @@
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\ActivationHistoryRepository.cs" />
-    <Compile Include="Services\AdminUserRepository.cs" />
+    <Compile Include="Services\AdminUserRepo.cs" />
     <Compile Include="Services\CustomerRepository.cs" />
     <Compile Include="Services\DeviceRepository.cs" />
     <Compile Include="Services\LicenseRepository.cs" />
