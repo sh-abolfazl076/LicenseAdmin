@@ -1,317 +1,204 @@
-﻿using Accounting.DataLayer.EntityModel;
+﻿// System
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
+// Internal
+using Accounting.DataLayer.EntityModel;
 
 namespace LicenseAdmin.DataLayer.Services
 {
+    /// <summary>
+    /// دسترسی به جدول مشتری‌ها (Customers).
+    ///
+    /// فقط خواندن و نوشتن ساده با EF؛ قانون‌های کسب‌وکار (مثل لازم بودن نام) در
+    /// CustomerService هستند. زمان‌ها به وقت UTC در دیتابیس ذخیره می‌شوند.
+    ///
+    /// متدها:
+    ///   GetById            -> یک مشتری با شناسه (اگر نبود null).
+    ///   GetByPackageNumber -> مشتری با شماره بسته (برای پنل پشتیبان؛ اگر نبود null).
+    ///   Search             -> لیست مشتری‌ها؛ متن جستجو خالی باشد همه را می‌دهد.
+    ///                         onlyActive = true فقط مشتری‌های فعال را می‌دهد.
+    ///   GetNextCustomerCode-> کد بعدی مشتری (بیشترین کد + 1 ؛ شروع از 1000).
+    ///   PackageNumberExists-> آیا این شماره بسته برای مشتری دیگری ثبت شده است.
+    ///   Create             -> مشتری جدید را با کد خودکار ذخیره می‌کند.
+    ///   Update             -> اطلاعات یک مشتری را ویرایش می‌کند (کد و وضعیت عوض نمی‌شوند).
+    ///   UpdateStatus       -> مشتری را فعال یا غیرفعال می‌کند.
+    ///   GetCount / GetActiveCount / GetInactiveCount -> تعدادها برای داشبورد.
+    /// </summary>
     public class CustomerRepository
     {
-        public List<Customers> GetAll()
+        // یک مشتری با شناسه
+        public Customers GetById(int customerId)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Customers
-                    .OrderBy(x => x.CustomerCode)
-                    .ToList();
+                return context.Customers.FirstOrDefault(x => x.CustomerId == customerId);
             }
-        }
+        }// End Method
 
-        public List<Customers> GetActive()
+
+        // مشتری با شماره بسته (شماره بسته یکتاست)
+        public Customers GetByPackageNumber(long packageNumber)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Customers
-                    .Where(x => x.IsActive)
-                    .OrderBy(x => x.CustomerCode)
-                    .ToList();
+                return context.Customers.FirstOrDefault(x => x.PackageNumber == packageNumber);
             }
-        }
+        }// End Method
 
-        public Customers GetById(
-            int customerId)
+
+        // جستجو در کد مشتری، شماره بسته، نام، نام خانوادگی، موبایل و تلفن
+        public List<Customers> Search(string searchText, bool onlyActive)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Customers
-                    .FirstOrDefault(x =>
-                        x.CustomerId == customerId);
-            }
-        }
+                IQueryable<Customers> query = context.Customers;
 
-        public int GetMaxCustomerCode()
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                List<string> customerCodes =
-                    context.Customers
-                        .Select(x => x.CustomerCode)
-                        .ToList();
+                if (onlyActive)
+                    query = query.Where(x => x.IsActive);
 
-                int maxCode = 999;
+                string value = (searchText ?? string.Empty).Trim();
 
-                foreach (string customerCode
-                    in customerCodes)
+                if (value.Length > 0)
                 {
-                    int code;
+                    // اگر متن عدد باشد با شماره بسته هم مقایسه می‌شود
+                    long packageNumber;
+                    bool isNumber = long.TryParse(value, out packageNumber);
 
-                    if (int.TryParse(
-                        customerCode,
-                        out code) &&
-                        code > maxCode)
-                    {
-                        maxCode = code;
-                    }
-                }
-
-                return maxCode;
-            }
-        }
-
-        // Create customer with a safe customer code.
-        // Create customer with the next customer code.
-        public Customers Create(
-            Customers customer)
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                List<string> customerCodes =
-                    context.Customers
-                        .Select(x => x.CustomerCode)
-                        .ToList();
-
-                int maxCode = 999;
-
-                foreach (string customerCode
-                    in customerCodes)
-                {
-                    int code;
-
-                    if (int.TryParse(
-                        customerCode,
-                        out code) &&
-                        code > maxCode)
-                    {
-                        maxCode = code;
-                    }
-                }
-
-                int nextCustomerCode =
-                    maxCode + 1;
-
-                customer.CustomerCode =
-                    nextCustomerCode.ToString();
-
-                context.Customers.Add(customer);
-
-                context.SaveChanges();
-
-                return customer;
-            }
-        }
-
-        public void Add(
-            Customers customer)
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                context.Customers.Add(customer);
-                context.SaveChanges();
-            }
-        }
-
-        public void Update(
-            Customers customer)
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                Customers existingCustomer =
-                    context.Customers
-                        .FirstOrDefault(x =>
-                            x.CustomerId ==
-                            customer.CustomerId);
-
-                if (existingCustomer == null)
-                {
-                    return;
-                }
-
-                existingCustomer.PackageNumber =
-                    customer.PackageNumber;
-
-                existingCustomer.FirstName =
-                    customer.FirstName;
-
-                existingCustomer.LastName =
-                    customer.LastName;
-
-                existingCustomer.NationalId =
-                    customer.NationalId;
-
-                existingCustomer.Phone =
-                    customer.Phone;
-
-                existingCustomer.Mobile =
-                    customer.Mobile;
-
-                existingCustomer.Email =
-                    customer.Email;
-
-                existingCustomer.Address =
-                    customer.Address;
-
-                existingCustomer.PostalCode =
-                    customer.PostalCode;
-
-                existingCustomer.UpdatedAt =
-                    DateTime.Now;
-
-                context.SaveChanges();
-            }
-        }
-
-        public void UpdateStatus(
-            int customerId,
-            bool isActive)
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                Customers customer =
-                    context.Customers
-                        .FirstOrDefault(x =>
-                            x.CustomerId ==
-                            customerId);
-
-                if (customer == null)
-                {
-                    return;
-                }
-
-                customer.IsActive =
-                    isActive;
-
-                customer.UpdatedAt =
-                    DateTime.Now;
-
-                context.SaveChanges();
-            }
-        }
-
-        public List<Customers> Search(
-            string searchText)
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                string value =
-                    searchText.Trim();
-
-                long packageNumber;
-
-                bool isPackageNumber =
-                    long.TryParse(
-                        value,
-                        out packageNumber);
-
-                int customerCode;
-
-                bool isCustomerCode =
-                    int.TryParse(
-                        value,
-                        out customerCode);
-
-                return context.Customers
-                    .Where(x =>
+                    query = query.Where(x =>
+                        x.CustomerCode == value ||
+                        (isNumber && x.PackageNumber == packageNumber) ||
                         x.FirstName.Contains(value) ||
                         x.LastName.Contains(value) ||
-                        (isCustomerCode &&
-                         x.CustomerCode ==
-                         customerCode.ToString()) ||
-                        (isPackageNumber &&
-                         x.PackageNumber ==
-                         packageNumber))
-                    .OrderBy(x => x.CustomerCode)
-                    .ToList();
-            }
-        }
+                        x.Mobile.Contains(value) ||
+                        x.Phone.Contains(value));
+                }
 
-        public List<Customers> SearchActive(
-            string searchText)
+                return query.OrderBy(x => x.CustomerCode).ToList();
+            }
+        }// End Method
+
+
+        // کد بعدی مشتری: بزرگ‌ترین کد عددی + 1 (اگر مشتری‌ای نبود 1000)
+        public int GetNextCustomerCode()
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                string value =
-                    searchText.Trim();
+                int maxCode = 999;
 
-                long packageNumber;
+                foreach (string text in context.Customers.Select(x => x.CustomerCode).ToList())
+                {
+                    int code;
 
-                bool isPackageNumber =
-                    long.TryParse(
-                        value,
-                        out packageNumber);
+                    if (int.TryParse(text, out code) && code > maxCode)
+                        maxCode = code;
+                }
 
-                int customerCode;
-
-                bool isCustomerCode =
-                    int.TryParse(
-                        value,
-                        out customerCode);
-
-                return context.Customers
-                    .Where(x =>
-                        x.IsActive &&
-                        (
-                            x.FirstName.Contains(value) ||
-                            x.LastName.Contains(value) ||
-                            (isCustomerCode &&
-                             x.CustomerCode ==
-                             customerCode.ToString()) ||
-                            (isPackageNumber &&
-                             x.PackageNumber ==
-                             packageNumber)
-                        ))
-                    .OrderBy(x => x.CustomerCode)
-                    .ToList();
+                return maxCode + 1;
             }
-        }
+        }// End Method
 
+
+        // آیا این شماره بسته برای مشتری دیگری ثبت شده؟ (customerId = مشتری فعلی؛ در افزودن 0)
+        public bool PackageNumberExists(long packageNumber, int customerId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                return context.Customers.Any(x =>
+                    x.PackageNumber == packageNumber && x.CustomerId != customerId);
+            }
+        }// End Method
+
+
+        // مشتری جدید را ذخیره می‌کند و کد بعدی را به آن می‌دهد
+        public Customers Create(Customers customer)
+        {
+            customer.CustomerCode = GetNextCustomerCode().ToString();
+
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                context.Customers.Add(customer);
+                context.SaveChanges();
+            }
+
+            return customer;
+        }// End Method
+
+
+        // اطلاعات مشتری را ویرایش می‌کند (کد مشتری، وضعیت و تاریخ ساخت دست نمی‌خورند)
+        public void Update(Customers customer)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                Customers existing = context.Customers.FirstOrDefault(x => x.CustomerId == customer.CustomerId);
+
+                if (existing == null)
+                    return;
+
+                existing.Name = customer.Name;
+                existing.PackageNumber = customer.PackageNumber;
+                existing.FirstName = customer.FirstName;
+                existing.LastName = customer.LastName;
+                existing.NationalId = customer.NationalId;
+                existing.Phone = customer.Phone;
+                existing.Mobile = customer.Mobile;
+                existing.Email = customer.Email;
+                existing.Address = customer.Address;
+                existing.PostalCode = customer.PostalCode;
+                existing.UpdatedAt = DateTime.UtcNow;
+
+                context.SaveChanges();
+            }
+        }// End Method
+
+
+        // مشتری را فعال یا غیرفعال می‌کند
+        public void UpdateStatus(int customerId, bool isActive)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                Customers customer = context.Customers.FirstOrDefault(x => x.CustomerId == customerId);
+
+                if (customer == null)
+                    return;
+
+                customer.IsActive = isActive;
+                customer.UpdatedAt = DateTime.UtcNow;
+
+                context.SaveChanges();
+            }
+        }// End Method
+
+
+        // تعداد همه مشتری‌ها
         public int GetCount()
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
                 return context.Customers.Count();
             }
-        }
+        }// End Method
 
+
+        // تعداد مشتری‌های فعال
         public int GetActiveCount()
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Customers.Count(
-                    x => x.IsActive);
+                return context.Customers.Count(x => x.IsActive);
             }
-        }
+        }// End Method
 
+
+        // تعداد مشتری‌های غیرفعال
         public int GetInactiveCount()
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Customers.Count(
-                    x => !x.IsActive);
+                return context.Customers.Count(x => !x.IsActive);
             }
-        }
-    }
+        }// End Method
+
+    }// A.End Class
 }

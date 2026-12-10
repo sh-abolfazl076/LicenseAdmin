@@ -1,269 +1,205 @@
-﻿using System;
-using System.Collections.Generic;
+﻿// System
+using System;
 using System.Linq;
+using System.Collections.Generic;
+
+// Internal
+using Accounting.DataLayer.Context;
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.DataLayer.Services;
 
 namespace LicenseAdmin.BusinessLayer.Services
 {
+    /// <summary>
+    /// منطق کار با لایسنس‌ها؛ بین فرم‌ها (LicenseList و AddOrEditLicense) و دیتابیس.
+    ///
+    /// Save مثل Login و CustomerService.Save یک متن برمی‌گرداند:
+    /// null یعنی ذخیره شد، در غیر این صورت دلیل ذخیره نشدن.
+    /// قانون‌ها:
+    ///   - افزودن: مشتری باید فعال باشد؛ سریال خالی یا تکراری نباشد.
+    ///   - تاریخ شروع و انقضا لازم‌اند و انقضا قبل از شروع نباشد.
+    ///   - دستگاه نامحدود نیست = سقف دستگاه لازم و بزرگ‌تر از صفر؛ نامحدود = سقف خالی.
+    ///   - سقف انتقال (اختیاری) منفی نباشد.
+    ///   - پشتیبانی (اختیاری): اگر هر دو تاریخ هست پایان قبل از شروع نباشد.
+    ///     پایان خالی یعنی مشتری پشتیبانی ندارد.
+    ///
+    /// متدها:
+    ///   Search       -> لیست لایسنس‌ها (متن خالی = همه).
+    ///   GetByPackageNumber -> لایسنس‌های یک مشتری با شماره بسته (برای پنل پشتیبان).
+    ///   Save         -> افزودن (LicenseId = 0) یا ویرایش؛ null = موفق.
+    ///   UpdateStatus -> قفل کردن (Suspended) یا فعال کردن (Active) لایسنس.
+    /// </summary>
     public class LicenseService
     {
-        private readonly LicenseRepository _licenseRepository;
-        private readonly CustomerRepository _customerRepository;
+        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
+        private readonly CustomerRepository _customerRepository = new CustomerRepository();
 
-        public LicenseService()
+        // لیست لایسنس‌ها؛ متن جستجو خالی باشد همه را می‌دهد
+        public List<LicenseInfo> Search(string searchText)
         {
-            _licenseRepository =
-                new LicenseRepository();
+            return _licenseRepository.Search(searchText).Select(MapToInfo).ToList();
+        }// End Method
 
-            _customerRepository =
-                new CustomerRepository();
-        }
 
-        public LicenseInfo CreateLicense(
-            int customerId,
-            string licenseKey,
-            DateTime? startDate,
-            DateTime? expirationDate,
-            int? maxDevices,
-            bool isUnlimitedDevices,
-            int? transferLimit)
+        // لایسنس‌های مشتری با شماره بسته؛ لایسنس‌های قابل‌استفاده و جدیدتر اول می‌آیند
+        public List<LicenseInfo> GetByPackageNumber(long packageNumber)
         {
-            Customers customer =
-                _customerRepository.GetById(
-                    customerId);
+            return _licenseRepository.GetByPackageNumber(packageNumber)
+                .Select(MapToInfo)
+                .OrderByDescending(x => x.IsUsable)
+                .ThenByDescending(x => x.ExpirationDate)
+                .ToList();
+        }// End Method
 
-            if (customer == null ||
-                !customer.IsActive)
+
+        // لایسنس را اضافه یا ویرایش می‌کند؛ null یعنی موفق ، وگرنه متن خطا
+        public string Save(LicenseInfo info)
+        {
+            bool isAdd = info.LicenseId == 0;
+            string licenseKey = (info.LicenseKey ?? string.Empty).Trim();
+
+            if (isAdd)
             {
-                return null;
+                Customers customer = _customerRepository.GetById(info.CustomerId);
+
+                if (customer == null)
+                    return "ابتدا یک مشتری انتخاب کنید.";
+
+                if (!customer.IsActive)
+                    return "این مشتری غیرفعال است.";
+
+                if (licenseKey.Length == 0)
+                    return "سریال لایسنس را بسازید.";
+
+                if (_licenseRepository.ExistsByLicenseKey(licenseKey))
+                    return "این سریال قبلاً ثبت شده است.";
             }
 
-            if (string.IsNullOrWhiteSpace(
-                licenseKey))
-            {
-                return null;
-            }
+            if (!info.StartDate.HasValue)
+                return "تاریخ شروع لایسنس را انتخاب کنید.";
 
-            string normalizedLicenseKey =
-                licenseKey.Trim();
+            if (!info.ExpirationDate.HasValue)
+                return "تاریخ انقضای لایسنس را انتخاب کنید.";
 
-            if (_licenseRepository
-                .ExistsByLicenseKey(
-                    normalizedLicenseKey))
-            {
-                return null;
-            }
+            if (info.ExpirationDate.Value < info.StartDate.Value)
+                return "تاریخ انقضا نمی‌تواند قبل از تاریخ شروع باشد.";
 
-            if (!startDate.HasValue ||
-                !expirationDate.HasValue)
-            {
-                return null;
-            }
+            // سقف دستگاه: نامحدود = خالی ، وگرنه باید بزرگ‌تر از صفر باشد
+            int? maxDevices = info.MaxDevices;
 
-            if (expirationDate.Value <
-                startDate.Value)
-            {
-                return null;
-            }
-
-            if (!isUnlimitedDevices)
-            {
-                if (!maxDevices.HasValue ||
-                    maxDevices.Value <= 0)
-                {
-                    return null;
-                }
-            }
-            else
-            {
+            if (info.IsUnlimitedDevices)
                 maxDevices = null;
-            }
+            else if (!maxDevices.HasValue || maxDevices.Value <= 0)
+                return "سقف دستگاه باید عددی بزرگ‌تر از صفر باشد.";
 
-            if (transferLimit.HasValue &&
-                transferLimit.Value < 0)
-            {
-                return null;
-            }
+            if (info.TransferLimit.HasValue && info.TransferLimit.Value < 0)
+                return "سقف انتقال نمی‌تواند منفی باشد.";
+
+            if (info.SupportStartDate.HasValue && info.SupportEndDate.HasValue &&
+                info.SupportEndDate.Value < info.SupportStartDate.Value)
+                return "پایان پشتیبانی نمی‌تواند قبل از شروع آن باشد.";
+
+            string planName = (info.SupportPlanName ?? string.Empty).Trim();
 
             Licenses license = new Licenses
             {
-                CustomerId =
-                    customerId,
-
-                LicenseKey =
-                    normalizedLicenseKey,
-
-                Status =
-                    "Active",
-
-                IssuedAt =
-                    DateTime.Now,
-
-                StartDate =
-                    startDate,
-
-                ExpirationDate =
-                    expirationDate,
-
-                MaxDevices =
-                    maxDevices,
-
-                IsUnlimitedDevices =
-                    isUnlimitedDevices,
-
-                TransferLimit =
-                    transferLimit,
-
-                IsActive =
-                    true,
-
-                CreatedAt =
-                    DateTime.Now
+                LicenseId = info.LicenseId,
+                StartDate = info.StartDate,
+                ExpirationDate = info.ExpirationDate,
+                MaxDevices = maxDevices,
+                IsUnlimitedDevices = info.IsUnlimitedDevices,
+                TransferLimit = info.TransferLimit,
+                SupportPlanName = planName.Length == 0 ? null : planName,
+                SupportStartDate = info.SupportStartDate,
+                SupportEndDate = info.SupportEndDate
             };
 
-            _licenseRepository.Add(
-                license);
-
-            Licenses createdLicense =
-                _licenseRepository.GetById(
-                    license.LicenseId);
-
-            if (createdLicense == null)
+            if (isAdd)
             {
-                return null;
+                license.CustomerId = info.CustomerId;
+                license.LicenseKey = licenseKey;
+                license.Status = AppConstant.LicenseActive;
+                license.IsActive = true;
+                license.IssuedAt = DateTime.UtcNow;
+                license.CreatedAt = DateTime.UtcNow;
+
+                _licenseRepository.Add(license);
+            }
+            else
+            {
+                _licenseRepository.Update(license);
             }
 
-            return MapToLicenseInfo(
-                createdLicense);
-        }
+            return null;
+        }// End Method
 
-        public List<LicenseInfo> GetAll()
+
+        // لایسنس را قفل (Suspended) یا فعال (Active) می‌کند؛ ستون Status و IsActive با هم عوض می‌شوند
+        public void UpdateStatus(int licenseId, bool isActive)
         {
-            List<Licenses> licenses =
-                _licenseRepository.GetAll();
+            string status = isActive ? AppConstant.LicenseActive : AppConstant.LicenseSuspended;
 
-            return licenses
-                .Select(MapToLicenseInfo)
-                .ToList();
-        }
+            _licenseRepository.UpdateStatus(licenseId, status, isActive);
+        }// End Method
 
-        public LicenseInfo GetById(
-            int licenseId)
+
+        // یک ردیف دیتابیس را به LicenseInfo تبدیل می‌کند
+        private LicenseInfo MapToInfo(Licenses license)
         {
-            Licenses license =
-                _licenseRepository.GetById(
-                    licenseId);
+            Customers customer = license.Customers;
 
-            if (license == null)
+            // وضعیت پشتیبانی از روی تاریخ پایان (فقط روز مهم است)
+            string supportStatus = AppConstant.SupportNone;
+            bool isSupportExpired = false;
+
+            if (license.SupportEndDate.HasValue)
             {
-                return null;
+                isSupportExpired = license.SupportEndDate.Value.Date < DateTime.Today;
+                supportStatus = isSupportExpired ? AppConstant.SupportExpired : AppConstant.SupportActive;
             }
 
-            return MapToLicenseInfo(
-                license);
-        }
+            // اعتبار لایسنس همین امروز (فقط روز مهم است): قفل نباشد و امروز بین شروع و انقضا باشد
+            DateTime today = DateTime.Today;
+            string validityText = AppConstant.ValidityOk;
 
-        public List<LicenseInfo> Search(
-            string searchText)
-        {
-            if (string.IsNullOrWhiteSpace(
-                searchText))
-            {
-                return GetAll();
-            }
-
-            List<Licenses> licenses =
-                _licenseRepository.Search(
-                    searchText);
-
-            return licenses
-                .Select(MapToLicenseInfo)
-                .ToList();
-        }
-
-        public void UpdateStatus(
-            int licenseId,
-            bool isActive)
-        {
-            string status =
-                isActive
-                    ? "Active"
-                    : "Inactive";
-
-            _licenseRepository.UpdateStatus(
-                licenseId,
-                status,
-                isActive);
-        }
-
-        private LicenseInfo MapToLicenseInfo(
-            Licenses license)
-        {
-            string customerName =
-                string.Empty;
-
-            if (license.Customers != null)
-            {
-                customerName =
-                    (license.Customers.FirstName +
-                     " " +
-                     license.Customers.LastName)
-                    .Trim();
-            }
+            if (!license.IsActive)
+                validityText = AppConstant.ValidityLocked;
+            else if (license.StartDate.HasValue && license.StartDate.Value.Date > today)
+                validityText = AppConstant.ValidityNotStarted;
+            else if (license.ExpirationDate.HasValue && license.ExpirationDate.Value.Date < today)
+                validityText = AppConstant.ValidityExpired;
 
             return new LicenseInfo
             {
-                LicenseId =
-                    license.LicenseId,
+                LicenseId = license.LicenseId,
+                CustomerId = license.CustomerId,
+                CustomerCode = customer == null ? string.Empty : customer.CustomerCode,
+                PackageNumber = customer == null ? null : customer.PackageNumber,
+                CustomerName = customer == null ? string.Empty : (customer.FirstName + " " + customer.LastName).Trim(),
 
-                CustomerId =
-                    license.CustomerId,
+                LicenseKey = license.LicenseKey,
+                Status = license.Status,
+                IsActive = license.IsActive,
+                IsUsable = validityText == AppConstant.ValidityOk,
+                ValidityText = validityText,
 
-                CustomerCode =
-                    license.Customers != null
-                        ? license.Customers.CustomerCode
-                        : string.Empty,
+                StartDate = license.StartDate,
+                ExpirationDate = license.ExpirationDate,
+                MaxDevices = license.MaxDevices,
+                IsUnlimitedDevices = license.IsUnlimitedDevices,
+                TransferLimit = license.TransferLimit,
 
-                PackageNumber =
-                    license.Customers != null
-                        ? license.Customers.PackageNumber
-                        : null,
+                SupportPlanName = license.SupportPlanName,
+                SupportStartDate = license.SupportStartDate,
+                SupportEndDate = license.SupportEndDate,
+                SupportStatus = supportStatus,
+                IsSupportExpired = isSupportExpired,
 
-                CustomerName =
-                    customerName,
-
-                LicenseKey =
-                    license.LicenseKey,
-
-                Status =
-                    license.Status,
-
-                IssuedAt =
-                    license.IssuedAt,
-
-                StartDate =
-                    license.StartDate,
-
-                ExpirationDate =
-                    license.ExpirationDate,
-
-                MaxDevices =
-                    license.MaxDevices,
-
-                IsUnlimitedDevices =
-                    license.IsUnlimitedDevices,
-
-                TransferLimit =
-                    license.TransferLimit,
-
-                IsActive =
-                    license.IsActive,
-
-                CreatedAt =
-                    license.CreatedAt
+                IssuedAt = license.IssuedAt,
+                CreatedAt = license.CreatedAt
             };
-        }
-    }
+        }// End Method
+
+    }// A.End Class
 }

@@ -1,269 +1,143 @@
-﻿using System;
+﻿// System
+using System;
 using System.Collections.Generic;
 using System.Linq;
+
+// Internal
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.DataLayer.Services;
 
 namespace LicenseAdmin.BusinessLayer.Services
 {
+    /// <summary>
+    /// منطق کار با مشتری‌ها؛ بین فرم‌ها (CustomerList و AddOrEditCustomer) و CustomerRepository.
+    ///
+    /// Save به‌جای true/false یک متن برمی‌گرداند (مثل Login در AuthenticationService):
+    /// null یعنی ذخیره شد، در غیر این صورت دلیلِ ذخیره نشدن که فرم همان را نشان می‌دهد.
+    /// قانون‌ها: دست‌کم یکی از نام یا نام خانوادگی لازم است؛ شماره بسته (اگر نوشته شده)
+    /// باید بزرگ‌تر از صفر و برای مشتری دیگری ثبت نشده باشد.
+    ///
+    /// متدها:
+    ///   Search                -> لیست مشتری‌ها (متن خالی = همه).
+    ///   GetByPackageNumber    -> مشتری با شماره بسته (برای پنل پشتیبان؛ اگر نبود null).
+    ///   SearchActive          -> مثل Search ولی فقط مشتری‌های فعال (برای انتخاب مشتری در ساخت لایسنس).
+    ///   GetNextCustomerCode   -> کدی که مشتری جدید می‌گیرد (برای نمایش در فرم).
+    ///   Save                  -> افزودن (CustomerId = 0) یا ویرایش؛ null = موفق.
+    ///   UpdateStatus          -> فعال یا غیرفعال کردن مشتری.
+    /// </summary>
     public class CustomerService
     {
-        private readonly CustomerRepository _customerRepository;
+        private readonly CustomerRepository _customerRepository = new CustomerRepository();
 
-        public CustomerService()
+        // لیست مشتری‌ها؛ متن جستجو خالی باشد همه را می‌دهد
+        public List<CustomerInfo> Search(string searchText)
         {
-            _customerRepository =
-                new CustomerRepository();
-        }
+            return _customerRepository.Search(searchText, false).Select(MapToInfo).ToList();
+        }// End Method
 
-        public List<CustomerInfo> GetAll()
+
+        // فقط مشتری‌های فعال
+        public List<CustomerInfo> SearchActive(string searchText)
         {
-            List<Customers> customers =
-                _customerRepository.GetAll();
+            return _customerRepository.Search(searchText, true).Select(MapToInfo).ToList();
+        }// End Method
 
-            return customers
-                .Select(MapToCustomerInfo)
-                .ToList();
-        }
 
-        public List<CustomerInfo> GetActive()
+        // مشتری با شماره بسته؛ اگر پیدا نشد null
+        public CustomerInfo GetByPackageNumber(long packageNumber)
         {
-            List<Customers> customers =
-                _customerRepository.GetActive();
+            Customers customer = _customerRepository.GetByPackageNumber(packageNumber);
 
-            return customers
-                .Select(MapToCustomerInfo)
-                .ToList();
-        }
+            return customer == null ? null : MapToInfo(customer);
+        }// End Method
 
-        public CustomerInfo GetById(
-            int customerId)
-        {
-            Customers customer =
-                _customerRepository.GetById(
-                    customerId);
 
-            if (customer == null)
-            {
-                return null;
-            }
-
-            return MapToCustomerInfo(
-                customer);
-        }
-
-        public List<CustomerInfo> Search(
-            string searchText)
-        {
-            if (string.IsNullOrWhiteSpace(
-                searchText))
-            {
-                return GetAll();
-            }
-
-            List<Customers> customers =
-                _customerRepository.Search(
-                    searchText);
-
-            return customers
-                .Select(MapToCustomerInfo)
-                .ToList();
-        }
-
-        public List<CustomerInfo> SearchActive(
-            string searchText)
-        {
-            if (string.IsNullOrWhiteSpace(
-                searchText))
-            {
-                return GetActive();
-            }
-
-            List<Customers> customers =
-                _customerRepository.SearchActive(
-                    searchText);
-
-            return customers
-                .Select(MapToCustomerInfo)
-                .ToList();
-        }
-
+        // کد مشتری بعدی
         public int GetNextCustomerCode()
         {
-            return _customerRepository
-                .GetMaxCustomerCode() + 1;
-        }
+            return _customerRepository.GetNextCustomerCode();
+        }// End Method
 
-        public CustomerInfo Create(
-            long? packageNumber,
-            string firstName,
-            string lastName,
-            string nationalId,
-            string phone,
-            string mobile,
-            string email,
-            string address,
-            string postalCode)
+
+        // مشتری را اضافه یا ویرایش می‌کند؛ null یعنی موفق ، وگرنه متن خطا
+        public string Save(CustomerInfo info)
         {
-            Customers customer =
-                new Customers
-                {
-                    // Keep the required legacy database field populated.
-                    Name =
-                        (firstName + " " + lastName).Trim(),
+            string firstName = (info.FirstName ?? string.Empty).Trim();
+            string lastName = (info.LastName ?? string.Empty).Trim();
 
-                    PackageNumber =
-                        packageNumber,
+            if (firstName.Length == 0 && lastName.Length == 0)
+                return "نام یا نام خانوادگی را وارد کنید.";
 
-                    FirstName =
-                        firstName,
+            if (info.PackageNumber.HasValue)
+            {
+                if (info.PackageNumber.Value <= 0)
+                    return "شماره بسته باید یک عدد بزرگ‌تر از صفر باشد.";
 
-                    LastName =
-                        lastName,
+                if (_customerRepository.PackageNumberExists(info.PackageNumber.Value, info.CustomerId))
+                    return "این شماره بسته برای مشتری دیگری ثبت شده است.";
+            }
 
-                    NationalId =
-                        nationalId,
+            Customers customer = new Customers
+            {
+                CustomerId = info.CustomerId,
 
-                    Phone =
-                        phone,
+                // ستون Name در دیتابیس اجباری است؛ همان نام کامل را می‌گذاریم
+                Name = (firstName + " " + lastName).Trim(),
+                FirstName = firstName,
+                LastName = lastName,
+                PackageNumber = info.PackageNumber,
+                NationalId = info.NationalId,
+                Phone = info.Phone,
+                Mobile = info.Mobile,
+                Email = info.Email,
+                Address = info.Address,
+                PostalCode = info.PostalCode
+            };
 
-                    Mobile =
-                        mobile,
+            if (info.CustomerId == 0)
+            {
+                customer.IsActive = true;
+                customer.CreatedAt = DateTime.UtcNow;
+                _customerRepository.Create(customer);
+            }
+            else
+            {
+                _customerRepository.Update(customer);
+            }
 
-                    Email =
-                        email,
+            return null;
+        }// End Method
 
-                    Address =
-                        address,
 
-                    PostalCode =
-                        postalCode,
-
-                    IsActive =
-                        true,
-
-                    CreatedAt =
-                        DateTime.Now
-                };
-
-            Customers createdCustomer =
-                _customerRepository.Create(
-                    customer);
-
-            return MapToCustomerInfo(
-                createdCustomer);
-        }
-
-        public void Update(
-            int customerId,
-            long? packageNumber,
-            string firstName,
-            string lastName,
-            string nationalId,
-            string phone,
-            string mobile,
-            string email,
-            string address,
-            string postalCode)
+        // مشتری را فعال یا غیرفعال می‌کند
+        public void UpdateStatus(int customerId, bool isActive)
         {
-            Customers customer =
-                new Customers
-                {
-                    CustomerId =
-                        customerId,
+            _customerRepository.UpdateStatus(customerId, isActive);
+        }// End Method
 
-                    Name =
-                        (firstName + " " + lastName).Trim(),
 
-                    PackageNumber =
-                        packageNumber,
-
-                    FirstName =
-                        firstName,
-
-                    LastName =
-                        lastName,
-
-                    NationalId =
-                        nationalId,
-
-                    Phone =
-                        phone,
-
-                    Mobile =
-                        mobile,
-
-                    Email =
-                        email,
-
-                    Address =
-                        address,
-
-                    PostalCode =
-                        postalCode
-                };
-
-            _customerRepository.Update(
-                customer);
-        }
-
-        public void UpdateStatus(
-            int customerId,
-            bool isActive)
-        {
-            _customerRepository.UpdateStatus(
-                customerId,
-                isActive);
-        }
-
-        private CustomerInfo MapToCustomerInfo(
-            Customers customer)
+        // یک ردیف دیتابیس را به CustomerInfo تبدیل می‌کند
+        private CustomerInfo MapToInfo(Customers customer)
         {
             return new CustomerInfo
             {
-                CustomerId =
-                    customer.CustomerId,
-
-                CustomerCode =
-                    customer.CustomerCode,
-
-                PackageNumber =
-                    customer.PackageNumber,
-
-                FirstName =
-                    customer.FirstName,
-
-                LastName =
-                    customer.LastName,
-
-                NationalId =
-                    customer.NationalId,
-
-                Phone =
-                    customer.Phone,
-
-                Mobile =
-                    customer.Mobile,
-
-                Email =
-                    customer.Email,
-
-                Address =
-                    customer.Address,
-
-                PostalCode =
-                    customer.PostalCode,
-
-                IsActive =
-                    customer.IsActive,
-
-                CreatedAt =
-                    customer.CreatedAt,
-
-                UpdatedAt =
-                    customer.UpdatedAt
+                CustomerId = customer.CustomerId,
+                CustomerCode = customer.CustomerCode,
+                PackageNumber = customer.PackageNumber,
+                FirstName = customer.FirstName,
+                LastName = customer.LastName,
+                NationalId = customer.NationalId,
+                Phone = customer.Phone,
+                Mobile = customer.Mobile,
+                Email = customer.Email,
+                Address = customer.Address,
+                PostalCode = customer.PostalCode,
+                IsActive = customer.IsActive,
+                CreatedAt = customer.CreatedAt,
+                UpdatedAt = customer.UpdatedAt
             };
-        }
-    }
+        }// End Method
+
+    }// A.End Class
 }

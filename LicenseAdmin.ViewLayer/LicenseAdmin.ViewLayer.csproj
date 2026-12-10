@@ -148,11 +148,8 @@
     <Compile Include="Views\ActivationView\ActivationHistory.xaml.cs">
       <DependentUpon>ActivationHistory.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\CustomerView\CreateCustomer.xaml.cs">
-      <DependentUpon>CreateCustomer.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\CustomerView\CustomerDetails.xaml.cs">
-      <DependentUpon>CustomerDetails.xaml</DependentUpon>
+    <Compile Include="Views\CustomerView\AddOrEditCustomer.xaml.cs">
+      <DependentUpon>AddOrEditCustomer.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\CustomerView\CustomerList.xaml.cs">
       <DependentUpon>CustomerList.xaml</DependentUpon>
@@ -160,29 +157,26 @@
     <Compile Include="Views\CustomerView\CustomerSelection.xaml.cs">
       <DependentUpon>CustomerSelection.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\CustomerView\EditCustomer.xaml.cs">
-      <DependentUpon>EditCustomer.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\DeviceView\DeviceList.xaml.cs">
       <DependentUpon>DeviceList.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\LicenseView\CreateLicense.xaml.cs">
-      <DependentUpon>CreateLicense.xaml</DependentUpon>
+    <Compile Include="Views\LicenseView\AddOrEditLicense.xaml.cs">
+      <DependentUpon>AddOrEditLicense.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\LicenseView\LicenseDetails.xaml.cs">
-      <DependentUpon>LicenseDetails.xaml</DependentUpon>
+    <Compile Include="Views\LicenseView\LicenseHistory.xaml.cs">
+      <DependentUpon>LicenseHistory.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\LicenseView\LicenseList.xaml.cs">
       <DependentUpon>LicenseList.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\LicenseView\LicenseSyncLog.xaml.cs">
-      <DependentUpon>LicenseSyncLog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainView\Dashboard.xaml.cs">
       <DependentUpon>Dashboard.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainView\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SupportView\SupportPanel.xaml.cs">
+      <DependentUpon>SupportPanel.xaml</DependentUpon>
     </Compile>
     <Page Include="Container\CustomMessageBox.xaml">
       <SubType>Designer</SubType>
@@ -212,11 +206,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\CustomerView\CreateCustomer.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\CustomerView\CustomerDetails.xaml">
+    <Page Include="Views\CustomerView\AddOrEditCustomer.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -228,27 +218,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\CustomerView\EditCustomer.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\DeviceView\DeviceList.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\LicenseView\CreateLicense.xaml">
+    <Page Include="Views\LicenseView\AddOrEditLicense.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="Views\LicenseView\LicenseDetails.xaml">
+    <Page Include="Views\LicenseView\LicenseHistory.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\LicenseView\LicenseList.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\LicenseView\LicenseSyncLog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -268,6 +250,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\MainView\MainWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SupportView\SupportPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

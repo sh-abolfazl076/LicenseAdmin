@@ -10,16 +10,18 @@ using LicenseAdmin.ViewLayer.Container;
 namespace LicenseAdmin.ViewLayer.Views.CustomerView
 {
     /// <summary>
-    /// فرم افزودن یا ویرایش یک مشتری.
+    /// فرم افزودن یا ویرایش یک مشتری (فایل AddOrEditCustomer.xaml بدون تغییر مانده است).
     ///
-    /// این فرم جایگزین دو فرم قبلی (CreateCustomer و EditCustomer) است:
+    /// یک فرم برای دو کار:
     ///   - new AddOrEditCustomer()          -> مشتری جدید (کد مشتری خودکار نشان داده می‌شود).
     ///   - new AddOrEditCustomer(customer)  -> ویرایش مشتری موجود.
     ///
-    /// «شماره بسته» همان کد پشتیبانی مشتری است که پشتیبان در پنل پشتیبان می‌زند؛
-    /// باید عدد و یکتا باشد. دست‌کم یکی از «نام» یا «نام خانوادگی» لازم است.
+    /// «شماره بسته» همان کد پشتیبانی مشتری است که پشتیبان در پنل پشتیبان می‌زند.
+    /// این فرم فقط متن‌ها را می‌خواند و به CustomerService.Save می‌دهد؛ قانون‌ها
+    /// (نام لازم است، شماره بسته یکتا باشد) آنجا بررسی می‌شوند و اگر مشکلی باشد همان
+    /// متن را نشان می‌دهیم.
     ///
-    /// بعد از ذخیره موفق، DialogResult = true می‌شود تا لیست دوباره خوانده شود.
+    /// بعد از ذخیره موفق DialogResult = true می‌شود تا لیست دوباره خوانده شود.
     /// پیام موفقیت نشان داده نمی‌شود؛ فقط مشکل‌ها گفته می‌شوند.
     /// </summary>
     public partial class AddOrEditCustomer : Window
@@ -49,7 +51,8 @@ namespace LicenseAdmin.ViewLayer.Views.CustomerView
             }
             catch (Exception ex)
             {
-                CustomMessageBox.ShowError("خواندن اطلاعات انجام نشد." + Environment.NewLine + ex.GetBaseException().Message);
+                CustomMessageBox.Show("خواندن اطلاعات انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Constructor
 
@@ -79,19 +82,9 @@ namespace LicenseAdmin.ViewLayer.Views.CustomerView
 
         #region Event Handlers
 
-        // ورودی‌ها را بررسی می‌کند و مشتری را ذخیره می‌کند
+        // اطلاعات فرم را برمی‌دارد و ذخیره می‌کند
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
-            string firstName = txtFirstName.Text.Trim();
-            string lastName = txtLastName.Text.Trim();
-
-            if (firstName.Length == 0 && lastName.Length == 0)
-            {
-                CustomMessageBox.ShowWarning("نام یا نام خانوادگی را وارد کنید.");
-                txtFirstName.Focus();
-                return;
-            }
-
             // شماره بسته اختیاری است، ولی اگر نوشته شده باید عدد باشد
             long? packageNumber = null;
             string packageText = txtPackageNumber.Text.Trim();
@@ -100,9 +93,10 @@ namespace LicenseAdmin.ViewLayer.Views.CustomerView
             {
                 long parsed;
 
-                if (!long.TryParse(packageText, out parsed) || parsed <= 0)
+                if (!long.TryParse(packageText, out parsed))
                 {
-                    CustomMessageBox.ShowWarning("شماره بسته باید یک عدد بزرگ‌تر از صفر باشد.");
+                    CustomMessageBox.Show("شماره بسته باید فقط عدد باشد.", "هشدار",
+                        CustomMessageType.Warning, CustomMessageButtons.OK);
                     txtPackageNumber.Focus();
                     return;
                 }
@@ -110,32 +104,37 @@ namespace LicenseAdmin.ViewLayer.Views.CustomerView
                 packageNumber = parsed;
             }
 
-            string nationalId = txtNationalId.Text.Trim();
-            string mobile = txtMobile.Text.Trim();
-            string phone = txtPhone.Text.Trim();
-            string postalCode = txtPostalCode.Text.Trim();
-            string email = txtEmail.Text.Trim();
-            string address = txtAddress.Text.Trim();
+            CustomerInfo info = new CustomerInfo
+            {
+                CustomerId = _customer == null ? 0 : _customer.CustomerId,
+                PackageNumber = packageNumber,
+                FirstName = txtFirstName.Text.Trim(),
+                LastName = txtLastName.Text.Trim(),
+                NationalId = txtNationalId.Text.Trim(),
+                Mobile = txtMobile.Text.Trim(),
+                Phone = txtPhone.Text.Trim(),
+                Email = txtEmail.Text.Trim(),
+                PostalCode = txtPostalCode.Text.Trim(),
+                Address = txtAddress.Text.Trim()
+            };
 
             try
             {
-                if (_customer == null)
+                // null یعنی ذخیره شد ، وگرنه دلیل ذخیره نشدن
+                string error = _customerService.Save(info);
+
+                if (error != null)
                 {
-                    _customerService.Create(packageNumber, firstName, lastName, nationalId,
-                        phone, mobile, email, address, postalCode);
-                }
-                else
-                {
-                    _customerService.Update(_customer.CustomerId, packageNumber, firstName, lastName,
-                        nationalId, phone, mobile, email, address, postalCode);
+                    CustomMessageBox.Show(error, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
+                    return;
                 }
 
                 DialogResult = true;
             }
             catch (Exception ex)
             {
-                // معمولاً شماره بسته تکراری است
-                CustomMessageBox.ShowError("ذخیره‌سازی انجام نشد." + Environment.NewLine + ex.GetBaseException().Message);
+                CustomMessageBox.Show("ذخیره‌سازی انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event
 

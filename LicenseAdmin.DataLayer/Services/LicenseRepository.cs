@@ -13,13 +13,17 @@ namespace LicenseAdmin.DataLayer.Services
     /// دسترسی به جدول لایسنس‌ها (Licenses).
     ///
     /// فقط خواندن و نوشتن ساده با EF؛ هیچ قانون کسب‌وکاری در این کلاس نیست
-    /// (قوانین در LicenseService هستند).
+    /// (قوانین در LicenseService هستند). زمان‌های ثبت‌شده به وقت UTC هستند.
     ///
-    /// تغییرها نسبت به نسخه قبل:
-    ///   - Update: ویرایش تاریخ‌ها، سقف دستگاه و اطلاعات پشتیبانی.
-    ///   - UpdateStatus: حالا ستون Status و IsActive هر دو را عوض می‌کند.
-    ///   - GetByPackageNumber: لایسنس‌های مشتری با «شماره بسته» (برای پنل پشتیبان).
-    ///   - GetExpiredSupportCount: تعداد لایسنس‌هایی که پشتیبانی‌شان تمام شده (داشبورد).
+    /// متدها:
+    ///   Add                    -> لایسنس جدید.
+    ///   Search                 -> لیست لایسنس‌ها با اطلاعات مشتری؛ متن خالی = همه (جدیدترین اول).
+    ///   GetById / GetByLicenseKey -> یک لایسنس (اگر نبود null).
+    ///   GetByPackageNumber     -> لایسنس‌های یک مشتری با شماره بسته (برای پنل پشتیبان).
+    ///   ExistsByLicenseKey     -> آیا این سریال قبلاً ثبت شده.
+    ///   Update                 -> ویرایش تاریخ‌ها، سقف دستگاه و اطلاعات پشتیبانی (سریال و مشتری عوض نمی‌شوند).
+    ///   UpdateStatus           -> قفل یا فعال کردن؛ ستون Status و IsActive با هم عوض می‌شوند.
+    ///   GetActiveCount / GetInactiveCount / GetExpiredSupportCount -> تعدادها برای داشبورد.
     /// </summary>
     public class LicenseRepository
     {
@@ -34,15 +38,30 @@ namespace LicenseAdmin.DataLayer.Services
         }// End Method
 
 
-        // همه لایسنس‌ها با اطلاعات مشتری (جدیدترین اول)
-        public List<Licenses> GetAll()
+        // جستجو در سریال، نام مشتری، کد مشتری و شماره بسته؛ متن خالی همه را می‌دهد
+        public List<Licenses> Search(string searchText)
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Licenses
-                    .Include(x => x.Customers)
-                    .OrderByDescending(x => x.CreatedAt)
-                    .ToList();
+                IQueryable<Licenses> query = context.Licenses.Include(x => x.Customers);
+
+                string value = (searchText ?? string.Empty).Trim();
+
+                if (value.Length > 0)
+                {
+                    // اگر متن عدد باشد با شماره بسته هم مقایسه می‌شود
+                    long packageNumber;
+                    bool isNumber = long.TryParse(value, out packageNumber);
+
+                    query = query.Where(x =>
+                        x.LicenseKey.Contains(value) ||
+                        x.Customers.CustomerCode == value ||
+                        (isNumber && x.Customers.PackageNumber == packageNumber) ||
+                        x.Customers.FirstName.Contains(value) ||
+                        x.Customers.LastName.Contains(value));
+                }
+
+                return query.OrderByDescending(x => x.CreatedAt).ToList();
             }
         }// End Method
 
@@ -105,42 +124,12 @@ namespace LicenseAdmin.DataLayer.Services
         }// End Method
 
 
-        // جستجو در سریال، نام مشتری، کد مشتری و شماره بسته
-        public List<Licenses> Search(string searchText)
-        {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
-            {
-                string value = (searchText ?? string.Empty).Trim();
-
-                long packageNumber;
-                bool isPackageNumber = long.TryParse(value, out packageNumber);
-
-                int customerCode;
-                bool isCustomerCode = int.TryParse(value, out customerCode);
-
-                return context.Licenses
-                    .Include(x => x.Customers)
-                    .Where(x =>
-                        x.LicenseKey.Contains(value) ||
-                        (x.Customers != null && x.Customers.FirstName.Contains(value)) ||
-                        (x.Customers != null && x.Customers.LastName.Contains(value)) ||
-                        (x.Customers != null && isCustomerCode &&
-                         x.Customers.CustomerCode == customerCode.ToString()) ||
-                        (x.Customers != null && isPackageNumber &&
-                         x.Customers.PackageNumber == packageNumber))
-                    .OrderByDescending(x => x.CreatedAt)
-                    .ToList();
-            }
-        }// End Method
-
-
         // ویرایش تاریخ‌ها، سقف دستگاه و اطلاعات پشتیبانی (سریال و مشتری عوض نمی‌شوند)
         public void Update(Licenses license)
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                Licenses existing = context.Licenses
-                    .FirstOrDefault(x => x.LicenseId == license.LicenseId);
+                Licenses existing = context.Licenses.FirstOrDefault(x => x.LicenseId == license.LicenseId);
 
                 if (existing == null)
                     return;
@@ -153,7 +142,7 @@ namespace LicenseAdmin.DataLayer.Services
                 existing.SupportPlanName = license.SupportPlanName;
                 existing.SupportStartDate = license.SupportStartDate;
                 existing.SupportEndDate = license.SupportEndDate;
-                existing.UpdatedAt = DateTime.Now;
+                existing.UpdatedAt = DateTime.UtcNow;
 
                 context.SaveChanges();
             }
@@ -165,27 +154,16 @@ namespace LicenseAdmin.DataLayer.Services
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                Licenses license = context.Licenses
-                    .FirstOrDefault(x => x.LicenseId == licenseId);
+                Licenses license = context.Licenses.FirstOrDefault(x => x.LicenseId == licenseId);
 
                 if (license == null)
                     return;
 
                 license.Status = status;
                 license.IsActive = isActive;
-                license.UpdatedAt = DateTime.Now;
+                license.UpdatedAt = DateTime.UtcNow;
 
                 context.SaveChanges();
-            }
-        }// End Method
-
-
-        // تعداد همه لایسنس‌ها
-        public int GetCount()
-        {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
-            {
-                return context.Licenses.Count();
             }
         }// End Method
 
@@ -210,16 +188,15 @@ namespace LicenseAdmin.DataLayer.Services
         }// End Method
 
 
-        // تعداد لایسنس‌هایی که تاریخ پشتیبانی‌شان گذشته است
+        // تعداد لایسنس‌هایی که پشتیبانی‌شان تمام شده (تاریخ پایان قبل از امروز)
         public int GetExpiredSupportCount()
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                DateTime now = DateTime.Now;
+                // تاریخ پشتیبانی فقط «روز» است، پس با امروز مقایسه می‌شود
+                DateTime today = DateTime.Today;
 
-                return context.Licenses.Count(x =>
-                    x.SupportEndDate != null &&
-                    x.SupportEndDate < now);
+                return context.Licenses.Count(x => x.SupportEndDate != null && x.SupportEndDate < today);
             }
         }// End Method
 

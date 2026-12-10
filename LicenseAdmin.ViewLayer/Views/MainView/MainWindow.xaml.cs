@@ -1,13 +1,15 @@
 ﻿// System
 using System;
 using System.Windows;
-using System.Windows.Input;
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.BusinessLayer.Services;
 using LicenseAdmin.ViewLayer.Container;
+using LicenseAdmin.ViewLayer.Views.CustomerView;
+using LicenseAdmin.ViewLayer.Views.LicenseView;
 using LicenseAdmin.ViewLayer.Views.LoginView;
+using LicenseAdmin.ViewLayer.Views.SupportView;
 
 namespace LicenseAdmin.ViewLayer.Views.MainView
 {
@@ -25,9 +27,13 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
     /// (AuthenticationService.HasPermission). مثلاً کاربر «support» فقط دکمه
     /// «پنل پشتیبان» را می‌بیند.
     ///
-    /// توجه: پنجره‌های مشتری، لایسنس، تنظیمات، پیام و پشتیبان در مراحل بعد داده
-    /// می‌شوند. تا آن موقع دکمه‌هایشان فقط پیام «در مرحله بعد اضافه می‌شود» نشان
-    /// می‌دهند (متد ShowNotReady). با رسیدن هر پنجره، همان خط عوض می‌شود.
+    /// پنجره تمام‌صفحه است (WindowState = Maximized)؛ چون کادر ویندوز ندارد، اندازه‌اش به
+    /// فضای کار صفحه محدود می‌شود تا نوار وظیفه پوشانده نشود. بستن برنامه با «خروج از برنامه» است.
+    ///
+    /// پنجره‌های مشتری، لایسنس و پشتیبان وصل شده‌اند (هر کدام با ShowDialog باز می‌شود).
+    /// تنظیمات و افزونه‌ها، پیام‌ها و «ارسال پیام» هنوز پنجره ندارند و فعلاً پیام
+    /// «در مرحله بعد اضافه می‌شود» نشان می‌دهند (متد ShowNotReady)؛ با رسیدن هر پنجره،
+    /// همان خط عوض می‌شود.
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -44,6 +50,10 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         public MainWindow()
         {
             InitializeComponent();
+
+            // تمام‌صفحه ولی بدون پوشاندن نوار وظیفه
+            MaxWidth = SystemParameters.WorkArea.Width;
+            MaxHeight = SystemParameters.WorkArea.Height;
 
             ApplyPermissions();
 
@@ -119,29 +129,53 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
 
         #region Event Handlers
 
-        // با کشیدن پنجره آن را جابه‌جا می‌کند
-        private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == MouseButtonState.Pressed)
-                DragMove();
-        }// End Event
-
-
         private void btnNavDashboard_Click(object sender, RoutedEventArgs e)
         {
             LoadDashboard();
         }// End Event
 
 
+        // لیست مشتریان را باز می‌کند؛ بعد از بستن، آمار داشبورد دوباره خوانده می‌شود
         private void btnNavCustomers_Click(object sender, RoutedEventArgs e)
         {
-            ShowNotReady(); // مرحله بعد: CustomerList
+            CustomerList window = new CustomerList();
+            window.Owner = this;
+            window.ShowDialog();
+
+            LoadDashboard();
         }// End Event
 
 
+        // فرم مشتری جدید؛ اگر ذخیره شد آمار داشبورد به‌روز می‌شود
+        private void btnQuickCustomer_Click(object sender, RoutedEventArgs e)
+        {
+            AddOrEditCustomer window = new AddOrEditCustomer();
+            window.Owner = this;
+
+            if (window.ShowDialog() == true)
+                LoadDashboard();
+        }// End Event
+
+
+        // لیست لایسنس‌ها را باز می‌کند؛ بعد از بستن، آمار داشبورد دوباره خوانده می‌شود
         private void btnNavLicenses_Click(object sender, RoutedEventArgs e)
         {
-            ShowNotReady(); // مرحله بعد: LicenseList
+            LicenseList window = new LicenseList();
+            window.Owner = this;
+            window.ShowDialog();
+
+            LoadDashboard();
+        }// End Event
+
+
+        // فرم لایسنس جدید؛ اگر ذخیره شد آمار داشبورد به‌روز می‌شود
+        private void btnQuickLicense_Click(object sender, RoutedEventArgs e)
+        {
+            AddOrEditLicense window = new AddOrEditLicense();
+            window.Owner = this;
+
+            if (window.ShowDialog() == true)
+                LoadDashboard();
         }// End Event
 
 
@@ -157,21 +191,12 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         }// End Event
 
 
+        // پنل پشتیبان را باز می‌کند
         private void btnNavSupport_Click(object sender, RoutedEventArgs e)
         {
-            ShowNotReady(); // مرحله بعد: SupportPanel
-        }// End Event
-
-
-        private void btnQuickCustomer_Click(object sender, RoutedEventArgs e)
-        {
-            ShowNotReady(); // مرحله بعد: AddOrEditCustomer
-        }// End Event
-
-
-        private void btnQuickLicense_Click(object sender, RoutedEventArgs e)
-        {
-            ShowNotReady(); // مرحله بعد: AddOrEditLicense
+            SupportPanel window = new SupportPanel();
+            window.Owner = this;
+            window.ShowDialog();
         }// End Event
 
 

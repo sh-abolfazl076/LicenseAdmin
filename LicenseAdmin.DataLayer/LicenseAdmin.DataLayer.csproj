@@ -58,6 +58,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Context\AppConstant.cs" />
     <Compile Include="Context\LicenseContext.cs" />
     <Compile Include="EntityModel\ActivationHistory.cs">
       <DependentUpon>Model.tt</DependentUpon>

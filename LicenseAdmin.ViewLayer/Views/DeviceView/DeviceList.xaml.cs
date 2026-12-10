@@ -1,166 +1,146 @@
-﻿using System.Collections.Generic;
+﻿// System
+using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+
+// Internal
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.BusinessLayer.Services;
+using LicenseAdmin.BusinessLayer.Utilities;
+using LicenseAdmin.ViewLayer.Container;
 
 namespace LicenseAdmin.ViewLayer.Views.DeviceView
 {
-    public partial class DeviceList : UserControl
+    /// <summary>
+    /// دستگاه‌های یک لایسنس (جایگزین DeviceList قدیمی که UserControl بود).
+    ///
+    /// از LicenseList با دکمه «دستگاه‌ها» باز می‌شود: new DeviceList(license).
+    /// دستگاه‌ها خودکار ثبت می‌شوند (وقتی مشتری نرم‌افزار حسابداری را با سریال فعال می‌کند)؛
+    /// این پنجره فقط نشان می‌دهد و مدیر می‌تواند یک دستگاه را «غیرفعال» کند (تا برای دستگاه
+    /// جدید جا باز شود) یا دوباره «فعال» کند. فعال کردن فقط وقتی ممکن است که لایسنس قفل نباشد
+    /// و سقف دستگاه پر نشده باشد؛ این قانون‌ها در DeviceService بررسی می‌شوند.
+    ///
+    /// بالای پنجره نوشته می‌شود: دستگاه‌های فعال از چند دستگاه مجاز.
+    /// تاریخ و ساعت‌ها شمسی نشان داده می‌شوند.
+    /// </summary>
+    public partial class DeviceList : Window
     {
-        private readonly DeviceService _deviceService;
+        #region Fields
 
-        private readonly int _licenseId;
+        private readonly DeviceService _deviceService = new DeviceService();
 
-        public DeviceList(
-            int licenseId)
+        // لایسنسی که دستگاه‌هایش نشان داده می‌شود
+        private readonly LicenseInfo _license;
+
+        #endregion
+
+
+        #region Constructor
+
+        // پنجره را برای یک لایسنس می‌سازد و دستگاه‌ها را می‌خواند
+        public DeviceList(LicenseInfo license)
         {
             InitializeComponent();
 
-            _licenseId =
-                licenseId;
+            _license = license;
+            txtTitle.Text = "دستگاه‌ها - " + license.CustomerName;
 
-            _deviceService =
-                new DeviceService();
+            Loaded += (s, e) => LoadDevices();
+        }// End Constructor
 
-            LoadDevices();
-        }
+        #endregion
 
-        private int _deviceId;
 
+        #region Loading Method
+
+        // دستگاه‌های لایسنس را می‌خواند، تاریخ شمسی را پر می‌کند و در گرید می‌گذارد
         private void LoadDevices()
         {
-            List<DeviceInfo> devices =
-                _deviceService.GetByLicenseId(
-                    _licenseId);
+            try
+            {
+                var devices = _deviceService.GetByLicenseId(_license.LicenseId);
 
-            DevicesGrid.ItemsSource =
-                devices;
-        }
+                foreach (DeviceInfo device in devices)
+                {
+                    device.ActivatedAtText = PersianHelper.ToPersian(device.ActivatedAt, true);
+                    device.LastSeenAtText = PersianHelper.ToPersian(device.LastSeenAt, true);
+                }
 
-        private void RefreshButton_Click(
-            object sender,
-            RoutedEventArgs e)
+                gridDevices.ItemsSource = devices;
+
+                int activeCount = devices.Count(x => x.IsActive);
+                txtSummary.Text = "دستگاه فعال: " + activeCount + " از " + _license.DeviceLimitText;
+                txtCount.Text = "تعداد: " + devices.Count;
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("خواندن دستگاه‌ها انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+            }
+        }// End Method
+
+        #endregion
+
+
+        #region Event Handlers
+
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
         {
             LoadDevices();
-        }
+        }// End Event
 
-        private void DetailsButton_Click(
-            object sender,
-            RoutedEventArgs e)
+
+        // با انتخاب ردیف، دکمه فعال می‌شود و متنش درست می‌شود
+        private void gridDevices_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            DeviceInfo device =
-                DevicesGrid.SelectedItem
-                as DeviceInfo;
+            DeviceInfo device = gridDevices.SelectedItem as DeviceInfo;
+
+            btnStatus.IsEnabled = device != null;
+
+            if (device != null)
+                txtStatusButton.Text = device.IsActive ? "غیرفعال کردن" : "فعال کردن";
+        }// End Event
+
+
+        // دستگاه انتخاب‌شده را فعال یا غیرفعال می‌کند (بعد از تأیید)
+        private void btnStatus_Click(object sender, RoutedEventArgs e)
+        {
+            DeviceInfo device = gridDevices.SelectedItem as DeviceInfo;
 
             if (device == null)
-            {
-                MessageBox.Show(
-                    "Please select a device first.",
-                    "Device Details",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
                 return;
-            }
 
-            MessageBox.Show(
-                "Device ID: " +
-                device.DeviceId +
-                "\n\n" +
-                "Fingerprint: " +
-                device.DeviceFingerprint +
-                "\n\n" +
-                "Computer Name: " +
-                device.ComputerName +
-                "\n\n" +
-                "Operating System: " +
-                device.OperatingSystem +
-                "\n\n" +
-                "Client Version: " +
-                device.ClientVersion +
-                "\n\n" +
-                "Status: " +
-                device.Status +
-                "\n\n" +
-                "Activated At: " +
-                device.ActivatedAt.ToString(
-                    "yyyy-MM-dd HH:mm") +
-                "\n\n" +
-                "Last Seen: " +
-                (device.LastSeenAt.HasValue
-                    ? device.LastSeenAt.Value.ToString(
-                        "yyyy-MM-dd HH:mm")
-                    : string.Empty) +
-                "\n\n" +
-                "Last Sync: " +
-                (device.LastSyncAt.HasValue
-                    ? device.LastSyncAt.Value.ToString(
-                        "yyyy-MM-dd HH:mm")
-                    : string.Empty),
-                "Device Details",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
+            string action = device.IsActive ? "غیرفعال" : "فعال";
 
-        private void ChangeStatusButton_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            DeviceInfo device =
-                DevicesGrid.SelectedItem
-                as DeviceInfo;
+            MessageBoxResult answer = CustomMessageBox.Show(
+                "دستگاه «" + device.ComputerName + "» " + action + " شود؟",
+                "تأیید", CustomMessageType.Question, CustomMessageButtons.YesNo);
 
-            if (device == null)
-            {
-                MessageBox.Show(
-                    "Please select a device first.",
-                    "Device Status",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
+            if (answer != MessageBoxResult.Yes)
                 return;
-            }
 
-            string currentStatus =
-                device.IsActive
-                    ? "Active"
-                    : "Inactive";
-
-            string newStatus =
-                device.IsActive
-                    ? "Inactive"
-                    : "Active";
-
-            MessageBoxResult result =
-                MessageBox.Show(
-                    "Current status: " +
-                    currentStatus +
-                    "\n\n" +
-                    "Change status to " +
-                    newStatus +
-                    "?",
-                    "Change Device Status",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question);
-
-            if (result !=
-                MessageBoxResult.Yes)
+            try
             {
-                return;
+                // null یعنی انجام شد ، وگرنه دلیل انجام نشدن
+                string error = _deviceService.SetActive(device.DeviceId, !device.IsActive);
+
+                if (error != null)
+                {
+                    CustomMessageBox.Show(error, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
+                    return;
+                }
+
+                LoadDevices();
             }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("تغییر وضعیت انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+            }
+        }// End Event
 
-            _deviceService.UpdateStatus(
-                device.DeviceId,
-                !device.IsActive);
+        #endregion
 
-            LoadDevices();
-
-            MessageBox.Show(
-                "Device status changed successfully.",
-                "Device Status",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-    }
+    }// A.End Class
 }

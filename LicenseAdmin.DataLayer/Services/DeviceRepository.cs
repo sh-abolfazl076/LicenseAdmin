@@ -1,228 +1,181 @@
-﻿using Accounting.DataLayer.EntityModel;
+﻿// System
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
+// Internal
+using Accounting.DataLayer.EntityModel;
 
 namespace LicenseAdmin.DataLayer.Services
 {
+    /// <summary>
+    /// دسترسی به جدول دستگاه‌ها (Devices).
+    ///
+    /// فقط خواندن و نوشتن ساده با EF؛ قانون‌ها (مثل سقف دستگاه) در سرویس‌ها هستند.
+    /// هر دستگاه برای هر لایسنس یک ردیف دارد و فعال‌سازی دوباره همان ردیف را به‌روز می‌کند.
+    /// زمان‌ها به وقت UTC ذخیره می‌شوند.
+    ///
+    /// متدها:
+    ///   GetByLicenseId / GetById / GetByFingerprint -> خواندن دستگاه‌ها.
+    ///   Add                    -> دستگاه جدید.
+    ///   UpdateLastSeen / UpdateLastSync -> زمان آخرین اتصال و همگام‌سازی.
+    ///   Reactivate             -> فعال‌سازی دوباره‌ی دستگاه توسط خود کلاینت.
+    ///   UpdateStatus           -> فعال یا غیرفعال کردن دستگاه توسط مدیر
+    ///                             (status: Active یا Deactivated ؛ زمان غیرفعال شدن هم ثبت می‌شود).
+    ///   GetCountByLicenseId / GetActiveCountByLicenseId -> تعداد همه دستگاه‌ها و دستگاه‌های فعال.
+    /// </summary>
     public class DeviceRepository
     {
-        public List<Devices> GetByLicenseId(
-            int licenseId)
+        // دستگاه‌های یک لایسنس (جدیدترین اول)
+        public List<Devices> GetByLicenseId(int licenseId)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
                 return context.Devices
-                    .Where(x =>
-                        x.LicenseId == licenseId)
+                    .Where(x => x.LicenseId == licenseId)
                     .OrderByDescending(x => x.CreatedAt)
                     .ToList();
             }
-        }
+        }// End Method
 
-        public Devices GetById(
-            int deviceId)
+
+        // یک دستگاه با شناسه
+        public Devices GetById(int deviceId)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Devices
-                    .FirstOrDefault(x =>
-                        x.DeviceId == deviceId);
+                return context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
             }
-        }
+        }// End Method
 
-        public Devices GetByFingerprint(
-            int licenseId,
-            string deviceFingerprint)
+
+        // دستگاه یک لایسنس با شناسه سخت‌افزاری (اگر نبود null)
+        public Devices GetByFingerprint(int licenseId, string deviceFingerprint)
         {
-            if (string.IsNullOrWhiteSpace(
-                deviceFingerprint))
-            {
+            if (string.IsNullOrWhiteSpace(deviceFingerprint))
                 return null;
-            }
 
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                string value =
-                    deviceFingerprint.Trim();
+                string value = deviceFingerprint.Trim();
 
-                return context.Devices
-                    .FirstOrDefault(x =>
-                        x.LicenseId == licenseId &&
-                        x.DeviceFingerprint == value);
+                return context.Devices.FirstOrDefault(x =>
+                    x.LicenseId == licenseId && x.DeviceFingerprint == value);
             }
-        }
+        }// End Method
 
-        public void Add(
-            Devices device)
+
+        // دستگاه جدید اضافه می‌کند
+        public void Add(Devices device)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
                 context.Devices.Add(device);
-
                 context.SaveChanges();
             }
-        }
+        }// End Method
 
-        public void UpdateLastSeen(
-            int deviceId,
-            DateTime lastSeenAt)
+
+        // زمان آخرین اتصال دستگاه
+        public void UpdateLastSeen(int deviceId, DateTime lastSeenAt)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                Devices device =
-                    context.Devices
-                        .FirstOrDefault(x =>
-                            x.DeviceId == deviceId);
+                Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
                 if (device == null)
-                {
                     return;
-                }
 
-                device.LastSeenAt =
-                    lastSeenAt;
-
-                device.UpdatedAt =
-                    DateTime.Now;
-
+                device.LastSeenAt = lastSeenAt;
+                device.UpdatedAt = DateTime.UtcNow;
                 context.SaveChanges();
             }
-        }
+        }// End Method
 
-        public void UpdateLastSync(
-            int deviceId,
-            DateTime lastSyncAt)
+
+        // زمان آخرین همگام‌سازی دستگاه
+        public void UpdateLastSync(int deviceId, DateTime lastSyncAt)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                Devices device =
-                    context.Devices
-                        .FirstOrDefault(x =>
-                            x.DeviceId == deviceId);
+                Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
                 if (device == null)
-                {
                     return;
-                }
 
-                device.LastSyncAt =
-                    lastSyncAt;
-
-                device.UpdatedAt =
-                    DateTime.Now;
-
+                device.LastSyncAt = lastSyncAt;
+                device.UpdatedAt = DateTime.UtcNow;
                 context.SaveChanges();
             }
-        }
+        }// End Method
 
-        public void Reactivate(
-            int deviceId,
-            DateTime activatedAt)
+
+        // دستگاه قبلاً ثبت‌شده را دوباره فعال می‌کند (فعال‌سازی توسط کلاینت)
+        public void Reactivate(int deviceId, DateTime activatedAt)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                Devices device =
-                    context.Devices
-                        .FirstOrDefault(x =>
-                            x.DeviceId == deviceId);
+                Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
                 if (device == null)
-                {
                     return;
-                }
 
-                device.Status =
-                    "Active";
-
-                device.ActivatedAt =
-                    activatedAt;
-
-                device.DeactivatedAt =
-                    null;
-
-                device.LastSeenAt =
-                    activatedAt;
-
-                device.UpdatedAt =
-                    DateTime.Now;
-
+                device.Status = "Active";
+                device.ActivatedAt = activatedAt;
+                device.DeactivatedAt = null;
+                device.LastSeenAt = activatedAt;
+                device.UpdatedAt = DateTime.UtcNow;
                 context.SaveChanges();
             }
-        }
+        }// End Method
 
-        public void UpdateStatus(
-            int deviceId,
-            string status)
+
+        // وضعیت دستگاه را عوض می‌کند: Deactivated زمان غیرفعال شدن را ثبت می‌کند، Active آن را پاک می‌کند
+        public void UpdateStatus(int deviceId, string status)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                Devices device =
-                    context.Devices
-                        .FirstOrDefault(x =>
-                            x.DeviceId == deviceId);
+                Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
                 if (device == null)
-                {
                     return;
-                }
 
-                device.Status =
-                    status;
+                device.Status = status;
 
-                if (string.Equals(
-                    status,
-                    "Inactive",
-                    StringComparison.OrdinalIgnoreCase))
+                if (status == "Active")
                 {
-                    device.DeactivatedAt =
-                        DateTime.Now;
+                    device.ActivatedAt = DateTime.UtcNow;
+                    device.DeactivatedAt = null;
                 }
                 else
                 {
-                    device.DeactivatedAt =
-                        null;
+                    device.DeactivatedAt = DateTime.UtcNow;
                 }
 
-                device.UpdatedAt =
-                    DateTime.Now;
-
+                device.UpdatedAt = DateTime.UtcNow;
                 context.SaveChanges();
             }
-        }
+        }// End Method
 
-        public int GetCountByLicenseId(
-            int licenseId)
-        {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
-            {
-                return context.Devices
-                    .Count(x =>
-                        x.LicenseId == licenseId);
-            }
-        }
 
-        public int GetActiveCountByLicenseId(
-            int licenseId)
+        // تعداد همه دستگاه‌های یک لایسنس
+        public int GetCountByLicenseId(int licenseId)
         {
-            using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                return context.Devices
-                    .Count(x =>
-                        x.LicenseId == licenseId &&
-                        x.Status == "Active");
+                return context.Devices.Count(x => x.LicenseId == licenseId);
             }
-        }
-    }
+        }// End Method
+
+
+        // تعداد دستگاه‌های فعال یک لایسنس
+        public int GetActiveCountByLicenseId(int licenseId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                return context.Devices.Count(x => x.LicenseId == licenseId && x.Status == "Active");
+            }
+        }// End Method
+
+    }// A.End Class
 }

@@ -82,6 +82,7 @@
     <Compile Include="Services\LicenseSyncService.cs" />
     <Compile Include="Services\LicenseValidationService.cs" />
     <Compile Include="Utilities\LicenseKeyGenerator.cs" />
+    <Compile Include="Utilities\PersianHelper.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

@@ -6,14 +6,13 @@
         Height="700"
         FontFamily="Segoe UI, Tahoma"
         FlowDirection="LeftToRight"
-        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
         WindowStyle="None"
-        AllowsTransparency="True"
-        Background="Transparent"
         ResizeMode="NoResize"
-        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+        Background="#F2F6FD">
 
-    <!-- صفحه اصلی: مستقل است و همه رنگ‌ها و استایل‌هایش داخل همین فایل است (مثل Login).
+    <!-- صفحه اصلی: تمام‌صفحه است (اندازه‌اش در کد به فضای کار صفحه محدود می‌شود تا نوار وظیفه
+         دیده شود). مستقل است و همه رنگ‌ها و استایل‌هایش داخل همین فایل است (مثل Login).
          خود پنجره چپ‌به‌راست است (داشبورد سمت چپ، منوی کناری سمت راست)
          و محتوای هر بخش راست‌به‌چپ است. -->
 
@@ -75,8 +74,8 @@
 
         <!-- ===== متن عنوان کوچک روی کارت ===== -->
         <Style x:Key="LabelText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
         </Style>
 
@@ -163,13 +162,7 @@
 
     </Window.Resources>
 
-    <!-- حاشیهٔ ۱۲ برای این است که سایه بریده نشود -->
-    <Border Margin="12" CornerRadius="22" SnapsToDevicePixels="True"
-            Background="{StaticResource WindowBackgroundBrush}"
-            BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
-        <Border.Effect>
-            <DropShadowEffect Color="#1A2B5C" BlurRadius="24" ShadowDepth="4" Opacity="0.35"/>
-        </Border.Effect>
+    <Border SnapsToDevicePixels="True" Background="{StaticResource WindowBackgroundBrush}">
 
         <Grid>
             <Grid.ColumnDefinitions>
@@ -178,75 +171,79 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================= داشبورد ================= -->
-            <Grid Grid.Column="0" Margin="28,24" FlowDirection="RightToLeft">
+            <Grid Grid.Column="0" Margin="40,32" FlowDirection="RightToLeft">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,18">
-                    <TextBlock Text="داشبورد" FontSize="24" FontWeight="Bold"
+                    <TextBlock Text="داشبورد" FontSize="28" FontWeight="Bold"
                                Foreground="{StaticResource PrimaryTextBrush}"/>
                     <TextBlock Text="خلاصه وضعیت مشتری‌ها و لایسنس‌ها" FontSize="13" Margin="0,4,0,0"
                                Foreground="{StaticResource SecondaryTextBrush}"/>
                 </StackPanel>
 
-                <StackPanel x:Name="panelDashboard" Grid.Row="1">
+                <Grid x:Name="panelDashboard" Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <!-- کارت‌های آمار -->
-                    <UniformGrid Columns="3" Rows="2">
+                    <!-- کارت‌های آمار: با بزرگ شدن پنجره بزرگ می‌شوند -->
+                    <UniformGrid Grid.Row="0" Columns="3" Rows="2">
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,14,14">
-                            <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,16,16">
+                            <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="کل مشتری‌ها" Style="{StaticResource LabelText}"/>
-                                <TextBlock x:Name="txtTotalCustomers" Text="0" FontSize="34" FontWeight="Bold"
+                                <TextBlock x:Name="txtTotalCustomers" Text="0" FontSize="46" FontWeight="Bold"
                                            Foreground="{StaticResource AccentBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,14,14">
-                            <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,16,16">
+                            <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="مشتری‌های فعال" Style="{StaticResource LabelText}"/>
-                                <TextBlock x:Name="txtActiveCustomers" Text="0" FontSize="34" FontWeight="Bold"
+                                <TextBlock x:Name="txtActiveCustomers" Text="0" FontSize="46" FontWeight="Bold"
                                            Foreground="{StaticResource SuccessBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+                            <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="مشتری‌های غیرفعال" Style="{StaticResource LabelText}"/>
-                                <TextBlock x:Name="txtInactiveCustomers" Text="0" FontSize="34" FontWeight="Bold"
+                                <TextBlock x:Name="txtInactiveCustomers" Text="0" FontSize="46" FontWeight="Bold"
                                            Foreground="{StaticResource SecondaryTextBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,14,14">
-                            <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,16,16">
+                            <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="لایسنس‌های فعال" Style="{StaticResource LabelText}"/>
-                                <TextBlock x:Name="txtActiveLicenses" Text="0" FontSize="34" FontWeight="Bold"
+                                <TextBlock x:Name="txtActiveLicenses" Text="0" FontSize="46" FontWeight="Bold"
                                            Foreground="{StaticResource SuccessBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,14,14">
-                            <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,16,16">
+                            <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="لایسنس‌های قفل‌شده" Style="{StaticResource LabelText}"/>
-                                <TextBlock x:Name="txtInactiveLicenses" Text="0" FontSize="34" FontWeight="Bold"
+                                <TextBlock x:Name="txtInactiveLicenses" Text="0" FontSize="46" FontWeight="Bold"
                                            Foreground="{StaticResource DangerBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">
+                            <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="پشتیبانی تمام‌شده" Style="{StaticResource LabelText}"/>
-                                <TextBlock x:Name="txtExpiredSupport" Text="0" FontSize="34" FontWeight="Bold"
+                                <TextBlock x:Name="txtExpiredSupport" Text="0" FontSize="46" FontWeight="Bold"
                                            Foreground="{StaticResource WarningBrush}"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
 
                     <!-- میان‌بر -->
-                    <Border Style="{StaticResource CardBorder}" Margin="0,4,0,0">
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,4,0,0">
                         <StackPanel>
                             <TextBlock Text="میان‌بر" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"
                                        Foreground="{StaticResource PrimaryTextBrush}"/>
@@ -277,11 +274,11 @@
                             </StackPanel>
                         </StackPanel>
                     </Border>
-                </StackPanel>
+                </Grid>
             </Grid>
 
             <!-- ================= منوی کناری ================= -->
-            <Border Grid.Column="1" CornerRadius="0,22,22,0" ClipToBounds="True"
+            <Border Grid.Column="1" ClipToBounds="True"
                     Background="{StaticResource HeaderBackgroundBrush}">
                 <Grid FlowDirection="RightToLeft" Margin="16,22">
                     <Grid.RowDefinitions>
