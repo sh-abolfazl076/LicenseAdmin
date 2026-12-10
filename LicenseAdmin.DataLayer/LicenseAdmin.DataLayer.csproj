@@ -115,6 +115,7 @@
     <Compile Include="Services\DeviceRepository.cs" />
     <Compile Include="Services\LicenseRepository.cs" />
     <Compile Include="Services\LicenseSyncLogRepository.cs" />
+    <Compile Include="Services\RemoteSettingRepository.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DB\" />

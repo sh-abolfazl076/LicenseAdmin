@@ -166,6 +166,12 @@
     <Compile Include="Views\MainView\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\SettingView\AddOrEditSetting.xaml.cs">
+      <DependentUpon>AddOrEditSetting.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\SettingView\SettingList.xaml.cs">
+      <DependentUpon>SettingList.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\SupportView\SupportPanel.xaml.cs">
       <DependentUpon>SupportPanel.xaml</DependentUpon>
     </Compile>
@@ -229,6 +235,14 @@
       <DependentUpon>Login.xaml</DependentUpon>
     </Compile>
     <Page Include="Views\MainView\MainWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SettingView\AddOrEditSetting.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\SettingView\SettingList.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

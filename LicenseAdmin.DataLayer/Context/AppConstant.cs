@@ -57,5 +57,16 @@
 
         #endregion
 
+        #region Setting Keys
+
+        // کلیدهای اصلی تنظیمات سرور (جدول RemoteSettings، ردیف‌های همگانی)
+        public const string SettingCheckIntervalDays = "LicenseCheckIntervalDays";
+        public const string SettingOfflineGraceDays = "OfflineGraceDays";
+        public const string SettingSupportPasswordHash = "SupportPanelPasswordHash";
+        public const string SettingFooterText = "FooterText";
+        public const string SettingAboutText = "AboutText";
+
+        #endregion
+
     }// A.End Class
 }

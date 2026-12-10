@@ -9,6 +9,7 @@ using LicenseAdmin.ViewLayer.Container;
 using LicenseAdmin.ViewLayer.Views.CustomerView;
 using LicenseAdmin.ViewLayer.Views.LicenseView;
 using LicenseAdmin.ViewLayer.Views.LoginView;
+using LicenseAdmin.ViewLayer.Views.SettingView;
 using LicenseAdmin.ViewLayer.Views.SupportView;
 
 namespace LicenseAdmin.ViewLayer.Views.MainView
@@ -31,7 +32,7 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
     /// فضای کار صفحه محدود می‌شود تا نوار وظیفه پوشانده نشود. بستن برنامه با «خروج از برنامه» است.
     ///
     /// پنجره‌های مشتری، لایسنس و پشتیبان وصل شده‌اند (هر کدام با ShowDialog باز می‌شود).
-    /// تنظیمات و افزونه‌ها، پیام‌ها و «ارسال پیام» هنوز پنجره ندارند و فعلاً پیام
+    /// تنظیمات سرور هم وصل است. پیام‌ها و «ارسال پیام» هنوز پنجره ندارند و فعلاً پیام
     /// «در مرحله بعد اضافه می‌شود» نشان می‌دهند (متد ShowNotReady)؛ با رسیدن هر پنجره،
     /// همان خط عوض می‌شود.
     /// </summary>
@@ -179,9 +180,12 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         }// End Event
 
 
+        // تنظیمات سرور را باز می‌کند
         private void btnNavSettings_Click(object sender, RoutedEventArgs e)
         {
-            ShowNotReady(); // مرحله بعد: SettingList
+            SettingList window = new SettingList();
+            window.Owner = this;
+            window.ShowDialog();
         }// End Event
 
 
