@@ -145,17 +145,11 @@
     <Compile Include="Container\CustomMessageBox.xaml.cs">
       <DependentUpon>CustomMessageBox.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Views\ActivationView\ActivationHistory.xaml.cs">
-      <DependentUpon>ActivationHistory.xaml</DependentUpon>
-    </Compile>
     <Compile Include="Views\CustomerView\AddOrEditCustomer.xaml.cs">
       <DependentUpon>AddOrEditCustomer.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\CustomerView\CustomerList.xaml.cs">
       <DependentUpon>CustomerList.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\CustomerView\CustomerSelection.xaml.cs">
-      <DependentUpon>CustomerSelection.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\DeviceView\DeviceList.xaml.cs">
       <DependentUpon>DeviceList.xaml</DependentUpon>
@@ -168,9 +162,6 @@
     </Compile>
     <Compile Include="Views\LicenseView\LicenseList.xaml.cs">
       <DependentUpon>LicenseList.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="Views\MainView\Dashboard.xaml.cs">
-      <DependentUpon>Dashboard.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\MainView\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
@@ -202,19 +193,11 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="Views\ActivationView\ActivationHistory.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\CustomerView\AddOrEditCustomer.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\CustomerView\CustomerList.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\CustomerView\CustomerSelection.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -245,10 +228,6 @@
     <Compile Include="Views\LoginView\Login.xaml.cs">
       <DependentUpon>Login.xaml</DependentUpon>
     </Compile>
-    <Page Include="Views\MainView\Dashboard.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="Views\MainView\MainWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -305,6 +284,7 @@
     <Folder Include="Icons\Status\Dark\" />
     <Folder Include="Icons\Status\Golden\" />
     <Folder Include="Icons\Status\Light\" />
+    <Folder Include="Views\ActivationView\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Icons\Buttons\Dark\Exit.png">

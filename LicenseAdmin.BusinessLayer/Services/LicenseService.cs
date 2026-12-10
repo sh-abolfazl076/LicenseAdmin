@@ -29,6 +29,8 @@ namespace LicenseAdmin.BusinessLayer.Services
     ///   GetByPackageNumber -> لایسنس‌های یک مشتری با شماره بسته (برای پنل پشتیبان).
     ///   Save         -> افزودن (LicenseId = 0) یا ویرایش؛ null = موفق.
     ///   UpdateStatus -> قفل کردن (Suspended) یا فعال کردن (Active) لایسنس.
+    ///   CheckUsable  -> (static) آیا لایسنس الان قابل استفاده است؟ فعال‌سازی، بررسی و همگام‌سازی
+    ///                   کلاینت همین قانون را به کار می‌برند. null = قابل استفاده، وگرنه دلیلش.
     /// </summary>
     public class LicenseService
     {
@@ -141,6 +143,31 @@ namespace LicenseAdmin.BusinessLayer.Services
             string status = isActive ? AppConstant.LicenseActive : AppConstant.LicenseSuspended;
 
             _licenseRepository.UpdateStatus(licenseId, status, isActive);
+        }// End Method
+
+
+        // قانون یکسان «لایسنس قابل استفاده است؟» برای ActivationService، LicenseValidationService و LicenseSyncService.
+        // لایسنس باید همراه مشتری‌اش (Include) خوانده شده باشد. تاریخ‌ها با روز امروز مقایسه می‌شوند.
+        public static string CheckUsable(Licenses license)
+        {
+            if (license == null)
+                return "لایسنس مورد نظر پیدا نشد.";
+
+            if (!license.IsActive || license.Status != AppConstant.LicenseActive)
+                return "این لایسنس توسط مدیر غیرفعال شده است.";
+
+            if (license.Customers != null && !license.Customers.IsActive)
+                return "مشتری این لایسنس غیرفعال است.";
+
+            DateTime today = DateTime.Today;
+
+            if (license.StartDate.HasValue && today < license.StartDate.Value.Date)
+                return "تاریخ شروع لایسنس هنوز فرا نرسیده است.";
+
+            if (license.ExpirationDate.HasValue && today > license.ExpirationDate.Value.Date)
+                return "اعتبار این لایسنس به پایان رسیده است.";
+
+            return null;
         }// End Method
 
 

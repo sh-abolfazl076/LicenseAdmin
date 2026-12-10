@@ -39,7 +39,7 @@ namespace LicenseAdmin.DataLayer.Services
                 if (user == null)
                     return;
 
-                user.LastLoginAt = DateTime.Now;
+                user.LastLoginAt = DateTime.UtcNow;
                 context.SaveChanges();
             }
         }// End Method

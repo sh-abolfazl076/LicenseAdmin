@@ -1,4 +1,5 @@
 ﻿using System;
+using Accounting.DataLayer.Context;
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.DataLayer.Services;
@@ -70,29 +71,19 @@ namespace LicenseAdmin.BusinessLayer.Services
                     "لایسنس مورد نظر پیدا نشد.");
             }
 
-            // License usage is controlled by the admin panel.
-            if (!license.IsActive)
+            // Status, customer and dates (shared rule).
+            string problem =
+                LicenseService.CheckUsable(
+                    license);
+
+            if (problem != null)
             {
                 return ActivationResult.CreateFailure(
-                    "این لایسنس توسط مدیر غیرفعال شده است.");
+                    problem);
             }
 
             DateTime now =
-                DateTime.Now;
-
-            if (license.StartDate.HasValue &&
-                now < license.StartDate.Value)
-            {
-                return ActivationResult.CreateFailure(
-                    "تاریخ شروع لایسنس هنوز فرا نرسیده است.");
-            }
-
-            if (license.ExpirationDate.HasValue &&
-                now > license.ExpirationDate.Value)
-            {
-                return ActivationResult.CreateFailure(
-                    "اعتبار این لایسنس به پایان رسیده است.");
-            }
+                DateTime.UtcNow;
 
             Devices existingDevice =
                 _deviceRepository.GetByFingerprint(
@@ -103,7 +94,7 @@ namespace LicenseAdmin.BusinessLayer.Services
             {
                 if (string.Equals(
                     existingDevice.Status,
-                    "Active",
+                    AppConstant.DeviceActive,
                     StringComparison.OrdinalIgnoreCase))
                 {
                     _deviceRepository.UpdateLastSeen(
@@ -125,6 +116,26 @@ namespace LicenseAdmin.BusinessLayer.Services
                         GetCustomerName(license),
                         license.LicenseKey,
                         license.ExpirationDate);
+                }
+
+                // A blocked device can never be activated by the client.
+                if (string.Equals(
+                    existingDevice.Status,
+                    AppConstant.DeviceBlocked,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return ActivationResult.CreateFailure(
+                        "این دستگاه توسط مدیر مسدود شده است.");
+                }
+
+                // A deactivated device needs a free slot again.
+                if (!license.IsUnlimitedDevices &&
+                    _deviceRepository.GetActiveCountByLicenseId(
+                        license.LicenseId) >=
+                    license.MaxDevices.GetValueOrDefault())
+                {
+                    return ActivationResult.CreateFailure(
+                        "تعداد دستگاه‌های مجاز برای این لایسنس تکمیل شده است.");
                 }
 
                 _deviceRepository.Reactivate(
@@ -188,7 +199,7 @@ namespace LicenseAdmin.BusinessLayer.Services
                             clientVersion),
 
                     Status =
-                        "Active",
+                        AppConstant.DeviceActive,
 
                     ActivatedAt =
                         now,
@@ -302,7 +313,7 @@ namespace LicenseAdmin.BusinessLayer.Services
                             ipAddress),
 
                     CreatedAt =
-                        DateTime.Now
+                        DateTime.UtcNow
                 };
 
             _activationHistoryRepository.Add(

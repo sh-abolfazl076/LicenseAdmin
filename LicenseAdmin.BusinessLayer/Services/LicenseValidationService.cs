@@ -1,4 +1,5 @@
 ﻿using System;
+using Accounting.DataLayer.Context;
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.DataLayer.Services;
@@ -63,29 +64,19 @@ namespace LicenseAdmin.BusinessLayer.Services
                     "لایسنس مورد نظر پیدا نشد.");
             }
 
-            // Admin controls the license state.
-            if (!license.IsActive)
+            // Same rule as activation: status, customer and dates.
+            string problem =
+                LicenseService.CheckUsable(
+                    license);
+
+            if (problem != null)
             {
                 return LicenseValidationResult.CreateFailure(
-                    "این لایسنس توسط مدیر غیرفعال شده است.");
+                    problem);
             }
 
             DateTime now =
-                DateTime.Now;
-
-            if (license.StartDate.HasValue &&
-                now < license.StartDate.Value)
-            {
-                return LicenseValidationResult.CreateFailure(
-                    "تاریخ شروع لایسنس هنوز فرا نرسیده است.");
-            }
-
-            if (license.ExpirationDate.HasValue &&
-                now > license.ExpirationDate.Value)
-            {
-                return LicenseValidationResult.CreateFailure(
-                    "اعتبار این لایسنس به پایان رسیده است.");
-            }
+                DateTime.UtcNow;
 
             Devices device =
                 _deviceRepository.GetByFingerprint(
@@ -100,7 +91,7 @@ namespace LicenseAdmin.BusinessLayer.Services
 
             if (!string.Equals(
                 device.Status,
-                "Active",
+                AppConstant.DeviceActive,
                 StringComparison.OrdinalIgnoreCase))
             {
                 return LicenseValidationResult.CreateFailure(

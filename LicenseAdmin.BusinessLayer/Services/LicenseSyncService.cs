@@ -1,4 +1,5 @@
 ﻿using System;
+using Accounting.DataLayer.Context;
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.DataLayer.Services;
@@ -77,9 +78,14 @@ namespace LicenseAdmin.BusinessLayer.Services
             }
 
             DateTime now =
-                DateTime.Now;
+                DateTime.UtcNow;
 
-            if (!license.IsActive)
+            // Status, customer and dates (shared rule).
+            string problem =
+                LicenseService.CheckUsable(
+                    license);
+
+            if (problem != null)
             {
                 AddSyncLog(
                     license.LicenseId,
@@ -88,12 +94,12 @@ namespace LicenseAdmin.BusinessLayer.Services
                     false);
 
                 return LicenseSyncResult.CreateFailure(
-                    "License is inactive.");
+                    problem);
             }
 
-            if (string.Equals(
+            if (!string.Equals(
                 device.Status,
-                "Inactive",
+                AppConstant.DeviceActive,
                 StringComparison.OrdinalIgnoreCase))
             {
                 AddSyncLog(
@@ -104,32 +110,6 @@ namespace LicenseAdmin.BusinessLayer.Services
 
                 return LicenseSyncResult.CreateFailure(
                     "Device is inactive.");
-            }
-
-            if (license.StartDate.HasValue &&
-                now < license.StartDate.Value)
-            {
-                AddSyncLog(
-                    license.LicenseId,
-                    device.DeviceId,
-                    clientVersion,
-                    false);
-
-                return LicenseSyncResult.CreateFailure(
-                    "License has not started yet.");
-            }
-
-            if (license.ExpirationDate.HasValue &&
-                now > license.ExpirationDate.Value)
-            {
-                AddSyncLog(
-                    license.LicenseId,
-                    device.DeviceId,
-                    clientVersion,
-                    false);
-
-                return LicenseSyncResult.CreateFailure(
-                    "License has expired.");
             }
 
             string normalizedClientVersion =
@@ -154,9 +134,7 @@ namespace LicenseAdmin.BusinessLayer.Services
                 license.LicenseId,
                 device.DeviceId,
                 license.LicenseKey,
-                license.IsActive
-                    ? "Active"
-                    : "Inactive",
+                license.Status,
                 license.StartDate,
                 license.ExpirationDate,
                 license.MaxDevices,
@@ -193,7 +171,7 @@ namespace LicenseAdmin.BusinessLayer.Services
                         succeeded,
 
                     CreatedAt =
-                        DateTime.Now
+                        DateTime.UtcNow
                 };
 
             _licenseSyncLogRepository.Add(
