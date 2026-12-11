@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="لایسنس جدید"
         Width="780"
-        Height="780"
+        Height="700"
         FontFamily="Segoe UI, Tahoma"
         FontSize="13.5"
         FlowDirection="RightToLeft"

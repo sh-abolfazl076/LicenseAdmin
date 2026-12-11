@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="پیام جدید"
         Width="780"
-        Height="800"
+        Height="700"
         FontFamily="Segoe UI, Tahoma"
         FontSize="13.5"
         FlowDirection="RightToLeft"

@@ -57,40 +57,40 @@
     <Reference Include="WindowsFormsIntegration" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Models\ActivationHistoryInfo.cs" />
-    <Compile Include="Models\ActivationResult.cs" />
-    <Compile Include="Models\AnnouncementAnswerRequest.cs" />
-    <Compile Include="Models\AnnouncementInfo.cs" />
-    <Compile Include="Models\CustomerInfo.cs" />
-    <Compile Include="Models\DashboardInfo.cs" />
-    <Compile Include="Models\DeviceInfo.cs" />
-    <Compile Include="Models\FeatureInfo.cs" />
-    <Compile Include="Models\LicenseActivationRequest.cs" />
-    <Compile Include="Models\LicenseActivationResponse.cs" />
-    <Compile Include="Models\LicenseFeatureInfo.cs" />
-    <Compile Include="Models\LicenseInfo.cs" />
-    <Compile Include="Models\LicenseSyncLogInfo.cs" />
-    <Compile Include="Models\LicenseSyncResult.cs" />
-    <Compile Include="Models\LicenseValidationRequest.cs" />
-    <Compile Include="Models\LicenseValidationResult.cs" />
-    <Compile Include="Models\SettingInfo.cs" />
-    <Compile Include="Models\UserInfo.cs" />
+    <Compile Include="Models\License\ActivationHistoryInfo.cs" />
+    <Compile Include="Models\License\ActivationResult.cs" />
+    <Compile Include="Models\Announcement\AnnouncementAnswerRequest.cs" />
+    <Compile Include="Models\Announcement\AnnouncementInfo.cs" />
+    <Compile Include="Models\Customer\CustomerInfo.cs" />
+    <Compile Include="Models\Dashboard\DashboardInfo.cs" />
+    <Compile Include="Models\Device\DeviceInfo.cs" />
+    <Compile Include="Models\Feature\FeatureInfo.cs" />
+    <Compile Include="Models\License\LicenseActivationRequest.cs" />
+    <Compile Include="Models\License\LicenseActivationResponse.cs" />
+    <Compile Include="Models\License\LicenseFeatureInfo.cs" />
+    <Compile Include="Models\License\LicenseInfo.cs" />
+    <Compile Include="Models\License\LicenseSyncLogInfo.cs" />
+    <Compile Include="Models\License\LicenseSyncResult.cs" />
+    <Compile Include="Models\License\LicenseValidationRequest.cs" />
+    <Compile Include="Models\License\LicenseValidationResult.cs" />
+    <Compile Include="Models\Setting\SettingInfo.cs" />
+    <Compile Include="Models\User\UserInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Services\ActivationHistoryService.cs" />
-    <Compile Include="Services\ActivationService.cs" />
-    <Compile Include="Services\AnnouncementService.cs" />
-    <Compile Include="Services\AuthenticationService.cs" />
-    <Compile Include="Services\CustomerService.cs" />
-    <Compile Include="Services\DashboardService.cs" />
-    <Compile Include="Services\DeviceService.cs" />
-    <Compile Include="Services\FeatureService.cs" />
-    <Compile Include="Services\LicenseApiHost.cs" />
-    <Compile Include="Services\LicenseService.cs" />
-    <Compile Include="Services\LicenseSyncLogService.cs" />
-    <Compile Include="Services\LicenseSyncService.cs" />
-    <Compile Include="Services\LicenseValidationService.cs" />
-    <Compile Include="Services\SettingService.cs" />
-    <Compile Include="Services\UserService.cs" />
+    <Compile Include="Services\License\ActivationHistoryService.cs" />
+    <Compile Include="Services\License\ActivationService.cs" />
+    <Compile Include="Services\Announcement\AnnouncementService.cs" />
+    <Compile Include="Services\Authentication\AuthenticationService.cs" />
+    <Compile Include="Services\Customer\CustomerService.cs" />
+    <Compile Include="Services\Dashboard\DashboardService.cs" />
+    <Compile Include="Services\Device\DeviceService.cs" />
+    <Compile Include="Services\Feature\FeatureService.cs" />
+    <Compile Include="Services\Hosting\LicenseApiHost.cs" />
+    <Compile Include="Services\License\LicenseService.cs" />
+    <Compile Include="Services\License\LicenseSyncLogService.cs" />
+    <Compile Include="Services\License\LicenseSyncService.cs" />
+    <Compile Include="Services\License\LicenseValidationService.cs" />
+    <Compile Include="Services\Setting\SettingService.cs" />
+    <Compile Include="Services\User\UserService.cs" />
     <Compile Include="Utilities\LicenseKeyGenerator.cs" />
     <Compile Include="Utilities\PersianHelper.cs" />
   </ItemGroup>
@@ -98,9 +98,7 @@
     <None Include="App.config" />
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Context\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <ProjectReference Include="..\LicenseAdmin.DataLayer\LicenseAdmin.DataLayer.csproj">
       <Project>{53efcd67-a3e8-4f67-888a-588914670a19}</Project>
