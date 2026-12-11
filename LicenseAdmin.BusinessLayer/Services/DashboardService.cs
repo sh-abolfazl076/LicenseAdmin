@@ -14,8 +14,8 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class DashboardService
     {
-        private readonly CustomerRepository _customerRepository = new CustomerRepository();
-        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
+        private readonly CustomerRepo _customerRepository = new CustomerRepo();
+        private readonly LicenseRepo _licenseRepository = new LicenseRepo();
 
         // آمار داشبورد را می‌سازد
         public DashboardInfo GetDashboardInfo()

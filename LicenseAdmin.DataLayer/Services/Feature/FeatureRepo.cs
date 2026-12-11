@@ -19,7 +19,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   GetActiveCodes               -> کد افزونه‌های فعال یک لایسنس (برای API).
     /// زمان‌های ثبت به وقت UTC ذخیره می‌شوند.
     /// </summary>
-    public class FeatureRepository
+    public class FeatureRepo
     {
         // لیست افزونه‌ها؛ متن خالی همه را می‌دهد (در کد، نام و توضیح جستجو می‌شود)
         public List<Features> Search(string searchText)

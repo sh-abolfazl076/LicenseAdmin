@@ -33,10 +33,10 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class AnnouncementService
     {
-        private readonly AnnouncementRepository _announcementRepository = new AnnouncementRepository();
-        private readonly CustomerRepository _customerRepository = new CustomerRepository();
-        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
-        private readonly DeviceRepository _deviceRepository = new DeviceRepository();
+        private readonly AnnouncementRepo _announcementRepository = new AnnouncementRepo();
+        private readonly CustomerRepo _customerRepository = new CustomerRepo();
+        private readonly LicenseRepo _licenseRepository = new LicenseRepo();
+        private readonly DeviceRepo _deviceRepository = new DeviceRepo();
 
         // لیست پیام‌ها؛ متن جستجو خالی باشد همه را می‌دهد
         public List<AnnouncementInfo> Search(string searchText)

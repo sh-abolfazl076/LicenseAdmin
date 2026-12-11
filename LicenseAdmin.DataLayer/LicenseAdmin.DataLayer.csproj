@@ -109,19 +109,18 @@
       <DependentUpon>Model.tt</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Services\ActivationHistoryRepository.cs" />
-    <Compile Include="Services\AdminUserRepo.cs" />
-    <Compile Include="Services\AnnouncementRepository.cs" />
-    <Compile Include="Services\CustomerRepository.cs" />
-    <Compile Include="Services\DeviceRepository.cs" />
-    <Compile Include="Services\FeatureRepository.cs" />
-    <Compile Include="Services\LicenseRepository.cs" />
-    <Compile Include="Services\LicenseSyncLogRepository.cs" />
-    <Compile Include="Services\RemoteSettingRepository.cs" />
+    <Compile Include="Services\License\ActivationHistoryRepo.cs" />
+    <Compile Include="Services\User\AdminUserRepo.cs" />
+    <Compile Include="Services\Announcement\AnnouncementRepo.cs" />
+    <Compile Include="Services\Customer\CustomerRepo.cs" />
+    <Compile Include="Services\Device\DeviceRepo.cs" />
+    <Compile Include="Services\Feature\FeatureRepo.cs" />
+    <Compile Include="Services\License\LicenseRepo.cs" />
+    <Compile Include="Services\License\LicenseSyncLogRepo.cs" />
+    <Compile Include="Services\Setting\RemoteSettingRepo.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="DB\" />
-    <Folder Include="Models\" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />

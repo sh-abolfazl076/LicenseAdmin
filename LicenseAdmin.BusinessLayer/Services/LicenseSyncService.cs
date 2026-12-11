@@ -8,21 +8,21 @@ namespace LicenseAdmin.BusinessLayer.Services
 {
     public class LicenseSyncService
     {
-        private readonly LicenseRepository _licenseRepository;
-        private readonly DeviceRepository _deviceRepository;
-        private readonly LicenseSyncLogRepository
+        private readonly LicenseRepo _licenseRepository;
+        private readonly DeviceRepo _deviceRepository;
+        private readonly LicenseSyncLogRepo
             _licenseSyncLogRepository;
 
         public LicenseSyncService()
         {
             _licenseRepository =
-                new LicenseRepository();
+                new LicenseRepo();
 
             _deviceRepository =
-                new DeviceRepository();
+                new DeviceRepo();
 
             _licenseSyncLogRepository =
-                new LicenseSyncLogRepository();
+                new LicenseSyncLogRepo();
         }
 
         public LicenseSyncResult Sync(

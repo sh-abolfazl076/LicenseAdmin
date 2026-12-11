@@ -34,8 +34,8 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class LicenseService
     {
-        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
-        private readonly CustomerRepository _customerRepository = new CustomerRepository();
+        private readonly LicenseRepo _licenseRepository = new LicenseRepo();
+        private readonly CustomerRepo _customerRepository = new CustomerRepo();
 
         // لیست لایسنس‌ها؛ متن جستجو خالی باشد همه را می‌دهد
         public List<LicenseInfo> Search(string searchText)

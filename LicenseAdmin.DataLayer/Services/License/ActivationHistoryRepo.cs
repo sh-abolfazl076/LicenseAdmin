@@ -6,7 +6,7 @@ using Accounting.DataLayer.EntityModel;
 
 namespace LicenseAdmin.DataLayer.Services
 {
-    public class ActivationHistoryRepository
+    public class ActivationHistoryRepo
     {
         public void Add(
             ActivationHistory history)

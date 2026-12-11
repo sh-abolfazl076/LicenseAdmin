@@ -13,32 +13,32 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class LicenseValidationService
     {
-        private readonly LicenseRepository _licenseRepository;
+        private readonly LicenseRepo _licenseRepository;
 
-        private readonly DeviceRepository _deviceRepository;
+        private readonly DeviceRepo _deviceRepository;
 
-        private readonly FeatureRepository _featureRepository;
+        private readonly FeatureRepo _featureRepository;
 
-        private readonly RemoteSettingRepository _settingRepository;
+        private readonly RemoteSettingRepo _settingRepository;
 
-        private readonly AnnouncementRepository _announcementRepository;
+        private readonly AnnouncementRepo _announcementRepository;
 
         public LicenseValidationService()
         {
             _featureRepository =
-                new FeatureRepository();
+                new FeatureRepo();
 
             _settingRepository =
-                new RemoteSettingRepository();
+                new RemoteSettingRepo();
 
             _announcementRepository =
-                new AnnouncementRepository();
+                new AnnouncementRepo();
 
             _licenseRepository =
-                new LicenseRepository();
+                new LicenseRepo();
 
             _deviceRepository =
-                new DeviceRepository();
+                new DeviceRepo();
         }
 
         /// <summary>

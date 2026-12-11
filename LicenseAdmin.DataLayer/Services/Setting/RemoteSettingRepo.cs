@@ -23,7 +23,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   GetForLicense -> تنظیمات همگانی و مخصوص یک لایسنس (برای API).
     ///   Add / Update / Delete.
     /// </summary>
-    public class RemoteSettingRepository
+    public class RemoteSettingRepo
     {
         // لیست تنظیمات همراه با لایسنس؛ متن خالی همه را می‌دهد
         public List<RemoteSettings> Search(string searchText)

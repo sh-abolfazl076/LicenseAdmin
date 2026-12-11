@@ -28,7 +28,7 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class CustomerService
     {
-        private readonly CustomerRepository _customerRepository = new CustomerRepository();
+        private readonly CustomerRepo _customerRepository = new CustomerRepo();
 
         // لیست مشتری‌ها؛ متن جستجو خالی باشد همه را می‌دهد
         public List<CustomerInfo> Search(string searchText)

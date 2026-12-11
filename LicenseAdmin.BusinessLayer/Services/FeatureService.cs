@@ -33,7 +33,7 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class FeatureService
     {
-        private readonly FeatureRepository _featureRepository = new FeatureRepository();
+        private readonly FeatureRepo _featureRepository = new FeatureRepo();
 
         // لیست افزونه‌ها؛ متن جستجو خالی باشد همه را می‌دهد
         public List<FeatureInfo> Search(string searchText)

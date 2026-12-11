@@ -8,13 +8,13 @@ namespace LicenseAdmin.BusinessLayer.Services
 {
     public class ActivationHistoryService
     {
-        private readonly ActivationHistoryRepository
+        private readonly ActivationHistoryRepo
             _activationHistoryRepository;
 
         public ActivationHistoryService()
         {
             _activationHistoryRepository =
-                new ActivationHistoryRepository();
+                new ActivationHistoryRepo();
         }
 
         public List<ActivationHistoryInfo> GetByLicenseId(

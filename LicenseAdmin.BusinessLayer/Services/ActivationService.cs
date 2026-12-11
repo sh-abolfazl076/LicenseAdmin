@@ -11,23 +11,23 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class ActivationService
     {
-        private readonly LicenseRepository _licenseRepository;
+        private readonly LicenseRepo _licenseRepository;
 
-        private readonly DeviceRepository _deviceRepository;
+        private readonly DeviceRepo _deviceRepository;
 
-        private readonly ActivationHistoryRepository
+        private readonly ActivationHistoryRepo
             _activationHistoryRepository;
 
         public ActivationService()
         {
             _licenseRepository =
-                new LicenseRepository();
+                new LicenseRepo();
 
             _deviceRepository =
-                new DeviceRepository();
+                new DeviceRepo();
 
             _activationHistoryRepository =
-                new ActivationHistoryRepository();
+                new ActivationHistoryRepo();
         }
 
         /// <summary>

@@ -25,7 +25,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   UpdateStatus           -> قفل یا فعال کردن؛ ستون Status و IsActive با هم عوض می‌شوند.
     ///   GetActiveCount / GetInactiveCount / GetExpiredSupportCount -> تعدادها برای داشبورد.
     /// </summary>
-    public class LicenseRepository
+    public class LicenseRepo
     {
         // لایسنس جدید اضافه می‌کند
         public void Add(Licenses license)

@@ -32,8 +32,8 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class SettingService
     {
-        private readonly RemoteSettingRepository _settingRepository = new RemoteSettingRepository();
-        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
+        private readonly RemoteSettingRepo _settingRepository = new RemoteSettingRepo();
+        private readonly LicenseRepo _licenseRepository = new LicenseRepo();
 
         // کلیدهای اصلی که نباید حذف شوند
         private static readonly string[] MainKeys =

@@ -24,7 +24,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///                             (status: Active یا Deactivated ؛ زمان غیرفعال شدن هم ثبت می‌شود).
     ///   GetCountByLicenseId / GetActiveCountByLicenseId -> تعداد همه دستگاه‌ها و دستگاه‌های فعال.
     /// </summary>
-    public class DeviceRepository
+    public class DeviceRepo
     {
         // دستگاه‌های یک لایسنس (جدیدترین اول)
         public List<Devices> GetByLicenseId(int licenseId)

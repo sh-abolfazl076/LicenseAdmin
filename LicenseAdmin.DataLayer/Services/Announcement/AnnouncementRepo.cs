@@ -23,7 +23,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   GetUnreadForLicense -> پیام‌های فعال و داخل بازه که این لایسنس هنوز نخوانده (برای API).
     ///   SaveAnswer   -> ثبت «دیده شد» یا جواب یک لایسنس (برای هر پیام و لایسنس یک ردیف).
     /// </summary>
-    public class AnnouncementRepository
+    public class AnnouncementRepo
     {
         // لیست پیام‌ها (جدیدترین اول)
         public List<Announcements> Search(string searchText)

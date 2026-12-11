@@ -8,13 +8,13 @@ namespace LicenseAdmin.BusinessLayer.Services
 {
     public class LicenseSyncLogService
     {
-        private readonly LicenseSyncLogRepository
+        private readonly LicenseSyncLogRepo
             _licenseSyncLogRepository;
 
         public LicenseSyncLogService()
         {
             _licenseSyncLogRepository =
-                new LicenseSyncLogRepository();
+                new LicenseSyncLogRepo();
         }
 
         public List<LicenseSyncLogInfo> GetByLicenseId(

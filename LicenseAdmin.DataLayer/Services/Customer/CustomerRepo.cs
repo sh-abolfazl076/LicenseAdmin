@@ -26,7 +26,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   UpdateStatus       -> مشتری را فعال یا غیرفعال می‌کند.
     ///   GetCount / GetActiveCount / GetInactiveCount -> تعدادها برای داشبورد.
     /// </summary>
-    public class CustomerRepository
+    public class CustomerRepo
     {
         // یک مشتری با شناسه
         public Customers GetById(int customerId)

@@ -27,9 +27,9 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class DeviceService
     {
-        private readonly DeviceRepository _deviceRepository = new DeviceRepository();
-        private readonly LicenseRepository _licenseRepository = new LicenseRepository();
-        private readonly ActivationHistoryRepository _historyRepository = new ActivationHistoryRepository();
+        private readonly DeviceRepo _deviceRepository = new DeviceRepo();
+        private readonly LicenseRepo _licenseRepository = new LicenseRepo();
+        private readonly ActivationHistoryRepo _historyRepository = new ActivationHistoryRepo();
 
         // دستگاه‌های یک لایسنس (جدیدترین اول)
         public List<DeviceInfo> GetByLicenseId(int licenseId)

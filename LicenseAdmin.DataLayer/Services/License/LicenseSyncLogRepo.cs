@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace LicenseAdmin.DataLayer.Services
 {
-    public class LicenseSyncLogRepository
+    public class LicenseSyncLogRepo
     {
         public void Add(
             LicenseSyncLogs syncLog)
