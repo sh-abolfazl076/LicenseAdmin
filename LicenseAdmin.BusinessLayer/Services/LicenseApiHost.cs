@@ -23,12 +23,18 @@ namespace LicenseAdmin.BusinessLayer.Services
         private const string ValidationPath =
             "/api/license/validate";
 
+        private const string AnnouncementAnswerPath =
+            "/api/announcement/answer";
+
         private readonly HttpListener _listener;
 
         private readonly ActivationService _activationService;
 
         private readonly LicenseValidationService
             _licenseValidationService;
+
+        private readonly AnnouncementService
+            _announcementService;
 
         private readonly JavaScriptSerializer _serializer;
 
@@ -47,6 +53,9 @@ namespace LicenseAdmin.BusinessLayer.Services
 
             _licenseValidationService =
                 new LicenseValidationService();
+
+            _announcementService =
+                new AnnouncementService();
 
             _serializer =
                 new JavaScriptSerializer();
@@ -191,6 +200,17 @@ namespace LicenseAdmin.BusinessLayer.Services
                     StringComparison.OrdinalIgnoreCase))
                 {
                     HandleValidation(
+                        context,
+                        response);
+
+                    return;
+                }
+
+                if (path.Equals(
+                    AnnouncementAnswerPath,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    HandleAnnouncementAnswer(
                         context,
                         response);
 
@@ -355,6 +375,68 @@ namespace LicenseAdmin.BusinessLayer.Services
                 response,
                 statusCode,
                 validationResult);
+        }
+
+        // Saves "seen" or the survey answer of a license (POST /api/announcement/answer).
+        private void HandleAnnouncementAnswer(
+            HttpListenerContext context,
+            HttpListenerResponse response)
+        {
+            if (!context.Request.HttpMethod
+                .Equals(
+                    "POST",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                WriteResponse(
+                    response,
+                    HttpStatusCode.MethodNotAllowed,
+                    new
+                    {
+                        IsSuccess = false,
+                        Message =
+                            "فقط درخواست POST مجاز است."
+                    });
+
+                return;
+            }
+
+            AnnouncementAnswerRequest request =
+                ReadRequest<AnnouncementAnswerRequest>(
+                    context.Request);
+
+            if (request == null)
+            {
+                WriteResponse(
+                    response,
+                    HttpStatusCode.BadRequest,
+                    new
+                    {
+                        IsSuccess = false,
+                        Message =
+                            "اطلاعات درخواست معتبر نیست."
+                    });
+
+                return;
+            }
+
+            // null means saved, otherwise the reason.
+            string error =
+                _announcementService.SaveAnswer(
+                    request.LicenseKey,
+                    request.DeviceFingerprint,
+                    request.AnnouncementId,
+                    request.Answer);
+
+            WriteResponse(
+                response,
+                error == null
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.BadRequest,
+                new
+                {
+                    IsSuccess = error == null,
+                    Message = error ?? "ثبت شد."
+                });
         }
 
         private T ReadRequest<T>(

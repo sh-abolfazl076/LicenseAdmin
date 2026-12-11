@@ -1,9 +1,20 @@
-﻿using System;
+﻿// System
+using System;
+using System.Collections.Generic;
 
 namespace LicenseAdmin.BusinessLayer.Models
 {
     /// <summary>
-    /// Result returned after license validation.
+    /// پاسخ بررسی لایسنس (POST /api/license/validate) که به نرم‌افزار حسابداری برمی‌گردد.
+    ///
+    /// فیلدهای قدیمی (Success, IsLicenseActive, Message, CustomerName, LicenseKey, ExpirationDate) همان‌اند.
+    /// فیلدهای تازه فقط در پاسخ موفق پر می‌شوند:
+    ///   SupportPlanName / SupportStartDate / SupportEndDate / SupportStatus (None, Active, Expired) -> کارت پشتیبانی.
+    ///   FeatureCodes   -> کد افزونه‌های فعال و منقضی‌نشده این لایسنس (مثل BARCODE).
+    ///   Settings       -> تنظیمات سرور: کلید ← مقدار (همگانی‌ها؛ تنظیم مخصوص لایسنس روی آن‌ها اولویت دارد).
+    ///   Announcements  -> پیام‌ها و نظرسنجی‌های فعال که این لایسنس هنوز نخوانده.
+    ///   ServerTime     -> وقت سرور به UTC (yyyy-MM-ddTHH:mm:ssZ).
+    /// تاریخ‌ها به‌صورت متن yyyy-MM-dd (پشتیبانی) یا yyyy-MM-ddTHH:mm:ss (انقضا) هستند.
     /// </summary>
     public class LicenseValidationResult
     {
@@ -18,6 +29,22 @@ namespace LicenseAdmin.BusinessLayer.Models
         public string LicenseKey { get; set; }
 
         public string ExpirationDate { get; set; }
+
+        public string SupportPlanName { get; set; }
+
+        public string SupportStartDate { get; set; }
+
+        public string SupportEndDate { get; set; }
+
+        public string SupportStatus { get; set; }
+
+        public List<string> FeatureCodes { get; set; }
+
+        public Dictionary<string, string> Settings { get; set; }
+
+        public List<ClientAnnouncement> Announcements { get; set; }
+
+        public string ServerTime { get; set; }
 
         /// <summary>
         /// Creates a successful validation result.
@@ -70,5 +97,27 @@ namespace LicenseAdmin.BusinessLayer.Models
                     message
             };
         }
-    }
+
+    }// A.End Class
+
+
+    /// <summary>
+    /// یک پیام یا نظرسنجی که در پاسخ validate برای کلاینت فرستاده می‌شود.
+    ///   AnnouncementType -> Message یا Survey.
+    ///   SurveyOptions    -> گزینه‌های نظرسنجی (برای پیام خالی است).
+    /// کلاینت بعد از دیدن پیام (یا جواب دادن) آن را با POST /api/announcement/answer ثبت می‌کند.
+    /// </summary>
+    public class ClientAnnouncement
+    {
+        public int AnnouncementId { get; set; }
+
+        public string Title { get; set; }
+
+        public string Body { get; set; }
+
+        public string AnnouncementType { get; set; }
+
+        public List<string> SurveyOptions { get; set; }
+
+    }// A.End Class
 }

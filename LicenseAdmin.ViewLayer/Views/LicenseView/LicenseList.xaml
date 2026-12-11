@@ -33,6 +33,7 @@
         <SolidColorBrush x:Key="DangerBrush" Color="#E53935"/>
 
         <!-- ===== آیکن‌ها (شکل برداری، بدون پکیج) ===== -->
+        <Geometry x:Key="IconPuzzle">M20.5,11H19V7C19,5.89 18.1,5 17,5H13V3.5A2.5,2.5 0 0,0 10.5,1A2.5,2.5 0 0,0 8,3.5V5H4A2,2 0 0,0 2,7V10.8H3.5C5,10.8 6.2,12 6.2,13.5C6.2,15 5,16.2 3.5,16.2H2V20A2,2 0 0,0 4,22H7.8V20.5C7.8,19 9,17.8 10.5,17.8C12,17.8 13.2,19 13.2,20.5V22H17A2,2 0 0,0 19,20V16H20.5A2.5,2.5 0 0,0 23,13.5A2.5,2.5 0 0,0 20.5,11Z</Geometry>
         <Geometry x:Key="IconDevice">M21,16H3V4H21M21,2H3C1.89,2 1,2.89 1,4V16A2,2 0 0,0 3,18H10V20H8V22H16V20H14V18H21A2,2 0 0,0 23,16V4C23,2.89 22.1,2 21,2Z</Geometry>
         <Geometry x:Key="IconHistory">M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z</Geometry>
         <Geometry x:Key="IconKey">M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z</Geometry>
@@ -318,6 +319,15 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconDevice}"/>
                             <TextBlock Text="دستگاه‌ها" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- فقط برای کسی که دسترسی «افزونه‌ها» دارد دیده می‌شود -->
+                    <Button x:Name="btnFeatures" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                            IsEnabled="False" Click="btnFeatures_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconPuzzle}"/>
+                            <TextBlock Text="افزونه‌ها" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
 

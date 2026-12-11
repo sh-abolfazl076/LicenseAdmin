@@ -68,5 +68,30 @@
 
         #endregion
 
+        #region Announcement Type
+
+        // نوع پیام در ستون Announcements.AnnouncementType (دیتابیس: Message, Survey)
+        public const string AnnouncementMessage = "Message";
+        public const string AnnouncementSurvey = "Survey";
+
+        #endregion
+
+        #region Admin Role
+
+        // نقش کاربر پنل در ستون AdminUsers.Role (دیتابیس: SuperAdmin, Admin, Support)
+        public const string RoleSuperAdmin = "SuperAdmin";
+        public const string RoleAdmin = "Admin";
+        public const string RoleSupport = "Support";
+
+        #endregion
+
+        #region Feature Status
+
+        // وضعیت افزونه‌ی یک لایسنس در ستون LicenseFeatures.Status (دیتابیس: Active, Inactive, Expired)
+        public const string FeatureActive = "Active";
+        public const string FeatureInactive = "Inactive";
+
+        #endregion
+
     }// A.End Class
 }

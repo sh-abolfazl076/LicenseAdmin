@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Accounting.DataLayer.Context;
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
@@ -15,8 +17,23 @@ namespace LicenseAdmin.BusinessLayer.Services
 
         private readonly DeviceRepository _deviceRepository;
 
+        private readonly FeatureRepository _featureRepository;
+
+        private readonly RemoteSettingRepository _settingRepository;
+
+        private readonly AnnouncementRepository _announcementRepository;
+
         public LicenseValidationService()
         {
+            _featureRepository =
+                new FeatureRepository();
+
+            _settingRepository =
+                new RemoteSettingRepository();
+
+            _announcementRepository =
+                new AnnouncementRepository();
+
             _licenseRepository =
                 new LicenseRepository();
 
@@ -103,11 +120,76 @@ namespace LicenseAdmin.BusinessLayer.Services
                 device.DeviceId,
                 now);
 
-            return LicenseValidationResult.CreateSuccess(
-                "لایسنس معتبر است.",
-                GetCustomerName(license),
-                license.LicenseKey,
-                license.ExpirationDate);
+            LicenseValidationResult result =
+                LicenseValidationResult.CreateSuccess(
+                    "لایسنس معتبر است.",
+                    GetCustomerName(license),
+                    license.LicenseKey,
+                    license.ExpirationDate);
+
+            // Support card (None / Active / Expired).
+            result.SupportPlanName =
+                license.SupportPlanName;
+
+            result.SupportStartDate =
+                license.SupportStartDate?
+                    .ToString("yyyy-MM-dd");
+
+            result.SupportEndDate =
+                license.SupportEndDate?
+                    .ToString("yyyy-MM-dd");
+
+            result.SupportStatus =
+                !license.SupportEndDate.HasValue
+                    ? "None"
+                    : license.SupportEndDate.Value.Date >= DateTime.Today
+                        ? "Active"
+                        : "Expired";
+
+            // Active add-ons of this license.
+            result.FeatureCodes =
+                _featureRepository.GetActiveCodes(
+                    license.LicenseId,
+                    DateTime.Today);
+
+            // Public settings first, then the settings of this license override them.
+            result.Settings =
+                new Dictionary<string, string>();
+
+            List<RemoteSettings> settings =
+                _settingRepository.GetForLicense(
+                    license.LicenseId);
+
+            foreach (RemoteSettings setting in settings.Where(x => x.LicenseId == null))
+                result.Settings[setting.SettingKey] = setting.SettingValue ?? string.Empty;
+
+            foreach (RemoteSettings setting in settings.Where(x => x.LicenseId != null))
+                result.Settings[setting.SettingKey] = setting.SettingValue ?? string.Empty;
+
+            // Active announcements that this license has not read yet.
+            result.Announcements =
+                _announcementRepository
+                    .GetUnreadForLicense(
+                        license.LicenseId,
+                        license.CustomerId,
+                        DateTime.Today)
+                    .Select(x => new ClientAnnouncement
+                    {
+                        AnnouncementId = x.AnnouncementId,
+                        Title = x.Title,
+                        Body = x.Body,
+                        AnnouncementType = x.AnnouncementType,
+                        SurveyOptions = string.IsNullOrEmpty(x.SurveyOptions)
+                            ? new List<string>()
+                            : x.SurveyOptions.Split('|').ToList()
+                    })
+                    .ToList();
+
+            result.ServerTime =
+                DateTime.UtcNow.ToString(
+                    "yyyy-MM-ddTHH:mm:ssZ");
+
+            return result;
         }
 
         /// <summary>

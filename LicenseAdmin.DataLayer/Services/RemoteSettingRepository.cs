@@ -20,6 +20,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   Search  -> لیست تنظیمات (در کلید، مقدار، توضیح و کلید لایسنس؛ متن خالی = همه).
     ///   GetById -> یک تنظیم با شناسه.
     ///   Exists  -> آیا این کلید برای این لایسنس (یا همگانی) قبلاً هست؟
+    ///   GetForLicense -> تنظیمات همگانی و مخصوص یک لایسنس (برای API).
     ///   Add / Update / Delete.
     /// </summary>
     public class RemoteSettingRepository
@@ -45,6 +46,18 @@ namespace LicenseAdmin.DataLayer.Services
                 return query
                     .OrderBy(x => x.SettingKey)
                     .ThenBy(x => x.LicenseId)
+                    .ToList();
+            }
+        }// End Method
+
+
+        // تنظیمات همگانی (LicenseId خالی) و تنظیمات مخصوص این لایسنس
+        public List<RemoteSettings> GetForLicense(int licenseId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                return context.RemoteSettings
+                    .Where(x => x.LicenseId == null || x.LicenseId == licenseId)
                     .ToList();
             }
         }// End Method

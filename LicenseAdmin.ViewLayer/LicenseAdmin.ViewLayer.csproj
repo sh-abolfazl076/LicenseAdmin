@@ -145,6 +145,12 @@
     <Compile Include="Container\CustomMessageBox.xaml.cs">
       <DependentUpon>CustomMessageBox.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\AnnouncementView\AddOrEditAnnouncement.xaml.cs">
+      <DependentUpon>AddOrEditAnnouncement.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\AnnouncementView\AnnouncementList.xaml.cs">
+      <DependentUpon>AnnouncementList.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\CustomerView\AddOrEditCustomer.xaml.cs">
       <DependentUpon>AddOrEditCustomer.xaml</DependentUpon>
     </Compile>
@@ -153,6 +159,15 @@
     </Compile>
     <Compile Include="Views\DeviceView\DeviceList.xaml.cs">
       <DependentUpon>DeviceList.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\FeatureView\AddOrEditFeature.xaml.cs">
+      <DependentUpon>AddOrEditFeature.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\FeatureView\FeatureList.xaml.cs">
+      <DependentUpon>FeatureList.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\FeatureView\LicenseFeatureList.xaml.cs">
+      <DependentUpon>LicenseFeatureList.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\LicenseView\AddOrEditLicense.xaml.cs">
       <DependentUpon>AddOrEditLicense.xaml</DependentUpon>
@@ -174,6 +189,15 @@
     </Compile>
     <Compile Include="Views\SupportView\SupportPanel.xaml.cs">
       <DependentUpon>SupportPanel.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\UserView\AddOrEditUser.xaml.cs">
+      <DependentUpon>AddOrEditUser.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\UserView\ChangePassword.xaml.cs">
+      <DependentUpon>ChangePassword.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\UserView\UserList.xaml.cs">
+      <DependentUpon>UserList.xaml</DependentUpon>
     </Compile>
     <Page Include="Container\CustomMessageBox.xaml">
       <SubType>Designer</SubType>
@@ -199,6 +223,14 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="Views\AnnouncementView\AddOrEditAnnouncement.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\AnnouncementView\AnnouncementList.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\CustomerView\AddOrEditCustomer.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -208,6 +240,18 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\DeviceView\DeviceList.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\FeatureView\AddOrEditFeature.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\FeatureView\FeatureList.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\FeatureView\LicenseFeatureList.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -247,6 +291,18 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\SupportView\SupportPanel.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\UserView\AddOrEditUser.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\UserView\ChangePassword.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\UserView\UserList.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -298,7 +354,6 @@
     <Folder Include="Icons\Status\Dark\" />
     <Folder Include="Icons\Status\Golden\" />
     <Folder Include="Icons\Status\Light\" />
-    <Folder Include="Views\ActivationView\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Icons\Buttons\Dark\Exit.png">

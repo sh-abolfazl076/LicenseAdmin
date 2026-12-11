@@ -10,6 +10,7 @@ using LicenseAdmin.BusinessLayer.Services;
 using LicenseAdmin.BusinessLayer.Utilities;
 using LicenseAdmin.ViewLayer.Container;
 using LicenseAdmin.ViewLayer.Views.DeviceView;
+using LicenseAdmin.ViewLayer.Views.FeatureView;
 
 namespace LicenseAdmin.ViewLayer.Views.LicenseView
 {
@@ -43,6 +44,9 @@ namespace LicenseAdmin.ViewLayer.Views.LicenseView
         public LicenseList()
         {
             InitializeComponent();
+
+            // دکمه افزونه‌ها فقط برای کسی که دسترسی «افزونه‌ها» دارد
+            btnFeatures.Visibility = AuthenticationService.HasPermission("feature.manage") ? Visibility.Visible : Visibility.Collapsed;
 
             Loaded += (s, e) => LoadLicenses();
         }// End Constructor
@@ -151,6 +155,7 @@ namespace LicenseAdmin.ViewLayer.Views.LicenseView
             btnEdit.IsEnabled = license != null;
             btnCopy.IsEnabled = license != null;
             btnDevices.IsEnabled = license != null;
+            btnFeatures.IsEnabled = license != null;
             btnHistory.IsEnabled = license != null;
             btnStatus.IsEnabled = license != null;
 
@@ -168,6 +173,20 @@ namespace LicenseAdmin.ViewLayer.Views.LicenseView
                 return;
 
             DeviceList window = new DeviceList(license);
+            window.Owner = this;
+            window.ShowDialog();
+        }// End Event
+
+
+        // پنجره افزونه‌های لایسنس انتخاب‌شده
+        private void btnFeatures_Click(object sender, RoutedEventArgs e)
+        {
+            LicenseInfo license = gridLicenses.SelectedItem as LicenseInfo;
+
+            if (license == null)
+                return;
+
+            LicenseFeatureList window = new LicenseFeatureList(license);
             window.Owner = this;
             window.ShowDialog();
         }// End Event

@@ -6,11 +6,14 @@ using System.Windows;
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.BusinessLayer.Services;
 using LicenseAdmin.ViewLayer.Container;
+using LicenseAdmin.ViewLayer.Views.AnnouncementView;
 using LicenseAdmin.ViewLayer.Views.CustomerView;
+using LicenseAdmin.ViewLayer.Views.FeatureView;
 using LicenseAdmin.ViewLayer.Views.LicenseView;
 using LicenseAdmin.ViewLayer.Views.LoginView;
 using LicenseAdmin.ViewLayer.Views.SettingView;
 using LicenseAdmin.ViewLayer.Views.SupportView;
+using LicenseAdmin.ViewLayer.Views.UserView;
 
 namespace LicenseAdmin.ViewLayer.Views.MainView
 {
@@ -31,10 +34,8 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
     /// پنجره تمام‌صفحه است (WindowState = Maximized)؛ چون کادر ویندوز ندارد، اندازه‌اش به
     /// فضای کار صفحه محدود می‌شود تا نوار وظیفه پوشانده نشود. بستن برنامه با «خروج از برنامه» است.
     ///
-    /// پنجره‌های مشتری، لایسنس و پشتیبان وصل شده‌اند (هر کدام با ShowDialog باز می‌شود).
-    /// تنظیمات سرور هم وصل است. پیام‌ها و «ارسال پیام» هنوز پنجره ندارند و فعلاً پیام
-    /// «در مرحله بعد اضافه می‌شود» نشان می‌دهند (متد ShowNotReady)؛ با رسیدن هر پنجره،
-    /// همان خط عوض می‌شود.
+    /// همه دکمه‌ها به پنجره‌شان وصل‌اند (مشتری، لایسنس، پشتیبان، تنظیمات سرور، افزونه‌ها، پیام‌ها و کاربران)
+    /// و هر کدام با ShowDialog باز می‌شود؛ بعد از بستن، آمار داشبورد در صورت نیاز به‌روز می‌شود.
     /// </summary>
     public partial class MainWindow : Window
     {
@@ -85,8 +86,10 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
             btnNavCustomers.Visibility = canCustomer ? Visibility.Visible : Visibility.Collapsed;
             btnNavLicenses.Visibility = canLicense ? Visibility.Visible : Visibility.Collapsed;
             btnNavSettings.Visibility = AuthenticationService.HasPermission("settings.manage") ? Visibility.Visible : Visibility.Collapsed;
+            btnNavFeatures.Visibility = AuthenticationService.HasPermission("feature.manage") ? Visibility.Visible : Visibility.Collapsed;
             btnNavAnnouncements.Visibility = canAnnouncement ? Visibility.Visible : Visibility.Collapsed;
             btnNavSupport.Visibility = AuthenticationService.HasPermission("support.view") ? Visibility.Visible : Visibility.Collapsed;
+            btnNavUsers.Visibility = AuthenticationService.HasPermission("user.manage") ? Visibility.Visible : Visibility.Collapsed;
 
             btnQuickCustomer.Visibility = canCustomer ? Visibility.Visible : Visibility.Collapsed;
             btnQuickLicense.Visibility = canLicense ? Visibility.Visible : Visibility.Collapsed;
@@ -189,9 +192,39 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         }// End Event
 
 
+        // فهرست افزونه‌ها را باز می‌کند
+        private void btnNavFeatures_Click(object sender, RoutedEventArgs e)
+        {
+            FeatureList window = new FeatureList();
+            window.Owner = this;
+            window.ShowDialog();
+        }// End Event
+
+
+        // فهرست پیام‌ها و نظرسنجی‌ها را باز می‌کند
         private void btnNavAnnouncements_Click(object sender, RoutedEventArgs e)
         {
-            ShowNotReady(); // مرحله بعد: AnnouncementList
+            AnnouncementList window = new AnnouncementList();
+            window.Owner = this;
+            window.ShowDialog();
+        }// End Event
+
+
+        // مدیریت کاربران پنل را باز می‌کند
+        private void btnNavUsers_Click(object sender, RoutedEventArgs e)
+        {
+            UserList window = new UserList();
+            window.Owner = this;
+            window.ShowDialog();
+        }// End Event
+
+
+        // تغییر رمز کاربری که وارد شده است
+        private void btnChangePassword_Click(object sender, RoutedEventArgs e)
+        {
+            ChangePassword window = new ChangePassword();
+            window.Owner = this;
+            window.ShowDialog();
         }// End Event
 
 
@@ -204,9 +237,12 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         }// End Event
 
 
+        // فرم پیام جدید برای مشتری‌ها
         private void btnQuickAnnouncement_Click(object sender, RoutedEventArgs e)
         {
-            ShowNotReady(); // مرحله بعد: AddOrEditAnnouncement
+            AddOrEditAnnouncement window = new AddOrEditAnnouncement();
+            window.Owner = this;
+            window.ShowDialog();
         }// End Event
 
 
@@ -228,18 +264,6 @@ namespace LicenseAdmin.ViewLayer.Views.MainView
         {
             Application.Current.Shutdown();
         }// End Event
-
-        #endregion
-
-
-        #region Helper Methods
-
-        // جایگزین موقت دکمه‌هایی که پنجره‌شان هنوز داده نشده است
-        private void ShowNotReady()
-        {
-            CustomMessageBox.Show("این بخش در مرحله بعد اضافه می‌شود.", "اطلاعات",
-                CustomMessageType.Information, CustomMessageButtons.OK);
-        }// End Method
 
         #endregion
 
