@@ -82,6 +82,17 @@ namespace LicenseAdmin.BusinessLayer.Services
                     problem);
             }
 
+            // One device belongs to one license only.
+            // If this device is already registered on another license (any status),
+            // it can not be activated with a different license key.
+            if (_deviceRepository.ExistsOnOtherLicense(
+                license.LicenseId,
+                normalizedFingerprint))
+            {
+                return ActivationResult.CreateFailure(
+                    "این دستگاه قبلاً با لایسنس دیگری فعال شده است. برای انتقال با پشتیبانی تماس بگیرید.");
+            }
+
             DateTime now =
                 DateTime.UtcNow;
 

@@ -200,5 +200,30 @@ namespace LicenseAdmin.DataLayer.Services
             }
         }// End Method
 
+
+        // حذف کامل یک لایسنس همراه با اطلاعات وابسته‌اش (دستگاه‌ها، تاریخچه، لاگ، افزونه‌ها، تنظیمات اختصاصی و جواب پیام‌ها)
+        // همه در یک تراکنش؛ اگر خطا شد هیچ چیز پاک نمی‌شود
+        public void Delete(int licenseId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (var transaction = context.Database.BeginTransaction())
+            {
+                context.AnnouncementAnswers.RemoveRange(context.AnnouncementAnswers.Where(x => x.LicenseId == licenseId));
+                context.LicenseSyncLogs.RemoveRange(context.LicenseSyncLogs.Where(x => x.LicenseId == licenseId));
+                context.ActivationHistory.RemoveRange(context.ActivationHistory.Where(x => x.LicenseId == licenseId));
+                context.LicenseFeatures.RemoveRange(context.LicenseFeatures.Where(x => x.LicenseId == licenseId));
+                context.RemoteSettings.RemoveRange(context.RemoteSettings.Where(x => x.LicenseId == licenseId));
+                context.Devices.RemoveRange(context.Devices.Where(x => x.LicenseId == licenseId));
+
+                Licenses license = context.Licenses.FirstOrDefault(x => x.LicenseId == licenseId);
+
+                if (license != null)
+                    context.Licenses.Remove(license);
+
+                context.SaveChanges();
+                transaction.Commit();
+            }
+        }// End Method
+
     }// A.End Class
 }

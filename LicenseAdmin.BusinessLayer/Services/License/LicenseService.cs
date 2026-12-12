@@ -228,5 +228,12 @@ namespace LicenseAdmin.BusinessLayer.Services
             };
         }// End Method
 
+
+        // لایسنس را با همهٔ اطلاعات وابسته‌اش حذف می‌کند (برگشت‌ناپذیر)
+        public void Delete(int licenseId)
+        {
+            _licenseRepository.Delete(licenseId);
+        }// End Method
+
     }// A.End Class
 }

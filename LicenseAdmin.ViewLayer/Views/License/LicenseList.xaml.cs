@@ -158,11 +158,11 @@ namespace LicenseAdmin.ViewLayer.Views.License
             btnFeatures.IsEnabled = license != null;
             btnHistory.IsEnabled = license != null;
             btnStatus.IsEnabled = license != null;
+            btnDelete.IsEnabled = license != null;
 
             if (license != null)
                 txtStatusButton.Text = license.IsActive ? "قفل کردن" : "فعال کردن";
         }// End Event
-
 
         // پنجره دستگاه‌های لایسنس انتخاب‌شده
         private void btnDevices_Click(object sender, RoutedEventArgs e)
@@ -253,6 +253,35 @@ namespace LicenseAdmin.ViewLayer.Views.License
             catch (Exception ex)
             {
                 CustomMessageBox.Show("تغییر وضعیت انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+            }
+        }// End Event
+
+        // لایسنس را بعد از تأیید کامل حذف می‌کند (دستگاه‌ها، تاریخچه، لاگ و تنظیمات آن هم پاک می‌شوند)
+        private void btnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            LicenseInfo license = gridLicenses.SelectedItem as LicenseInfo;
+
+            if (license == null)
+                return;
+
+            string question = "لایسنس «" + license.CustomerName + "» با همهٔ دستگاه‌ها، تاریخچه و تنظیمات آن برای همیشه حذف می‌شود و قابل بازگشت نیست."
+                + Environment.NewLine + Environment.NewLine + "ادامه می‌دهید؟";
+
+            MessageBoxResult answer = CustomMessageBox.Show(question, "حذف لایسنس",
+                CustomMessageType.Warning, CustomMessageButtons.YesNo);
+
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                _licenseService.Delete(license.LicenseId);
+                LoadLicenses();
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("حذف لایسنس انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
                     "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event

@@ -177,5 +177,20 @@ namespace LicenseAdmin.DataLayer.Services
             }
         }// End Method
 
+
+
+        /// <summary>
+        /// Tells if the device (fingerprint) is registered on a license other than the given one.
+        /// </summary>
+        public bool ExistsOnOtherLicense(int licenseId, string deviceFingerprint)
+        {
+            using (var db = new LicenseServerDbEntities())
+            {
+                return db.Devices.Any(d =>
+                    d.DeviceFingerprint == deviceFingerprint &&
+                    d.LicenseId != licenseId);
+            }
+        }
+
     }// A.End Class
 }
