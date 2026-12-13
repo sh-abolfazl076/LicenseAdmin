@@ -114,21 +114,23 @@ namespace LicenseAdmin.DataLayer.Services
 
 
         // پیام‌های فعال که امروز در بازه‌شان است، برای همه یا این مشتری، و این لایسنس هنوز نخوانده
+        // پیام‌های فعال که امروز در بازه‌شان است، برای همه یا این مشتری (حتی اگر این لایسنس قبلاً دیده باشد)
         public List<Announcements> GetUnreadForLicense(int licenseId, int customerId, DateTime today)
         {
+            DateTime dayStart = today.Date;
+            DateTime nextDay = dayStart.AddDays(1);
+
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
                 return context.Announcements
                     .Where(x => x.IsActive
-                        && x.StartDate <= today
-                        && (x.EndDate == null || x.EndDate >= today)
-                        && (x.CustomerId == null || x.CustomerId == customerId)
-                        && !x.AnnouncementAnswers.Any(a => a.LicenseId == licenseId))
+                        && x.StartDate < nextDay
+                        && (x.EndDate == null || x.EndDate >= dayStart)
+                        && (x.CustomerId == null || x.CustomerId == customerId))
                     .OrderBy(x => x.StartDate)
                     .ToList();
             }
         }// End Method
-
 
         // «دیده شد» یا جواب را ثبت می‌کند؛ اگر قبلاً ثبت شده بود همان ردیف به‌روز می‌شود
         public void SaveAnswer(int announcementId, int licenseId, string answer)

@@ -145,6 +145,9 @@
     <Compile Include="Container\CustomMessageBox.xaml.cs">
       <DependentUpon>CustomMessageBox.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Container\PersianDateBox.xaml.cs">
+      <DependentUpon>PersianDateBox.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Announcement\AddOrEditAnnouncement.xaml.cs">
       <DependentUpon>AddOrEditAnnouncement.xaml</DependentUpon>
     </Compile>
@@ -200,6 +203,10 @@
       <DependentUpon>UserList.xaml</DependentUpon>
     </Compile>
     <Page Include="Container\CustomMessageBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Container\PersianDateBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
