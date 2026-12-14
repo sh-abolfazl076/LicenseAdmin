@@ -166,10 +166,10 @@ namespace LicenseAdmin.BusinessLayer.Services
             foreach (RemoteSettings setting in settings.Where(x => x.LicenseId != null))
                 result.Settings[setting.SettingKey] = setting.SettingValue ?? string.Empty;
 
-            // Active announcements that this license has not read yet.
+            // Active announcements of this license (a message comes again every day; an answered survey does not).
             result.Announcements =
                 _announcementRepository
-                    .GetUnreadForLicense(
+                    .GetForLicense(
                         license.LicenseId,
                         license.CustomerId,
                         DateTime.Today)
@@ -181,7 +181,9 @@ namespace LicenseAdmin.BusinessLayer.Services
                         AnnouncementType = x.AnnouncementType,
                         SurveyOptions = string.IsNullOrEmpty(x.SurveyOptions)
                             ? new List<string>()
-                            : x.SurveyOptions.Split('|').ToList()
+                            : x.SurveyOptions.Split('|').ToList(),
+                        DailyShowCount = x.DailyShowCount,
+                        IsLocked = x.IsLocked
                     })
                     .ToList();
 

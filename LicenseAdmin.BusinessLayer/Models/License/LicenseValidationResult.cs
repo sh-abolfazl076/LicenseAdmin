@@ -12,7 +12,7 @@ namespace LicenseAdmin.BusinessLayer.Models
     ///   SupportPlanName / SupportStartDate / SupportEndDate / SupportStatus (None, Active, Expired) -> کارت پشتیبانی.
     ///   FeatureCodes   -> کد افزونه‌های فعال و منقضی‌نشده این لایسنس (مثل BARCODE).
     ///   Settings       -> تنظیمات سرور: کلید ← مقدار (همگانی‌ها؛ تنظیم مخصوص لایسنس روی آن‌ها اولویت دارد).
-    ///   Announcements  -> پیام‌ها و نظرسنجی‌های فعال که این لایسنس هنوز نخوانده.
+    ///   Announcements  -> پیام‌ها و نظرسنجی‌های فعال این لایسنس (پیام ساده هر روز دوباره می‌آید).
     ///   ServerTime     -> وقت سرور به UTC (yyyy-MM-ddTHH:mm:ssZ).
     /// تاریخ‌ها به‌صورت متن yyyy-MM-dd (پشتیبانی) یا yyyy-MM-ddTHH:mm:ss (انقضا) هستند.
     /// </summary>
@@ -105,6 +105,8 @@ namespace LicenseAdmin.BusinessLayer.Models
     /// یک پیام یا نظرسنجی که در پاسخ validate برای کلاینت فرستاده می‌شود.
     ///   AnnouncementType -> Message یا Survey.
     ///   SurveyOptions    -> گزینه‌های نظرسنجی (برای پیام خالی است).
+    ///   DailyShowCount   -> چند بار در روز (با هر بار باز شدن برنامه) نشان داده شود.
+    ///   IsLocked         -> قفل برنامه: کلاینت فقط دکمه «خروج از برنامه» را نشان می‌دهد.
     /// کلاینت بعد از دیدن پیام (یا جواب دادن) آن را با POST /api/announcement/answer ثبت می‌کند.
     /// </summary>
     public class ClientAnnouncement
@@ -118,6 +120,10 @@ namespace LicenseAdmin.BusinessLayer.Models
         public string AnnouncementType { get; set; }
 
         public List<string> SurveyOptions { get; set; }
+
+        public int DailyShowCount { get; set; }
+
+        public bool IsLocked { get; set; }
 
     }// A.End Class
 }

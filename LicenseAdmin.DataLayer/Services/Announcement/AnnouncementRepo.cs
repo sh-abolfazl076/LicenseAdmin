@@ -20,7 +20,8 @@ namespace LicenseAdmin.DataLayer.Services
     ///   GetById      -> یک پیام همراه با جواب‌هایش.
     ///   Add / Update -> افزودن و ویرایش.
     ///   UpdateStatus -> فعال یا غیرفعال کردن.
-    ///   GetUnreadForLicense -> پیام‌های فعال و داخل بازه که این لایسنس هنوز نخوانده (برای API).
+    ///   GetForLicense -> پیام‌های فعال و داخل بازه برای این لایسنس (برای API): پیام ساده هر روز تا تاریخ پایان
+    ///                    دوباره می‌آید؛ نظرسنجی‌ای که این لایسنس جواب داده دیگر نمی‌آید.
     ///   SaveAnswer   -> ثبت «دیده شد» یا جواب یک لایسنس (برای هر پیام و لایسنس یک ردیف).
     /// </summary>
     public class AnnouncementRepo
@@ -87,6 +88,8 @@ namespace LicenseAdmin.DataLayer.Services
                 old.StartDate = announcement.StartDate;
                 old.EndDate = announcement.EndDate;
                 old.IsActive = announcement.IsActive;
+                old.DailyShowCount = announcement.DailyShowCount;
+                old.IsLocked = announcement.IsLocked;
                 old.UpdatedAt = DateTime.UtcNow;
 
                 context.SaveChanges();
@@ -113,9 +116,10 @@ namespace LicenseAdmin.DataLayer.Services
 
 
 
-        // پیام‌های فعال که امروز در بازه‌شان است، برای همه یا این مشتری، و این لایسنس هنوز نخوانده
-        // پیام‌های فعال که امروز در بازه‌شان است، برای همه یا این مشتری (حتی اگر این لایسنس قبلاً دیده باشد)
-        public List<Announcements> GetUnreadForLicense(int licenseId, int customerId, DateTime today)
+        // پیام‌های فعال که امروز در بازه‌شان است، برای همه یا این مشتری.
+        // پیام ساده هر روز دوباره می‌آید (دیده‌شدن جلویش را نمی‌گیرد)؛
+        // نظرسنجی‌ای که این لایسنس جواب داده دیگر برگردانده نمی‌شود.
+        public List<Announcements> GetForLicense(int licenseId, int customerId, DateTime today)
         {
             DateTime dayStart = today.Date;
             DateTime nextDay = dayStart.AddDays(1);
@@ -126,8 +130,11 @@ namespace LicenseAdmin.DataLayer.Services
                     .Where(x => x.IsActive
                         && x.StartDate < nextDay
                         && (x.EndDate == null || x.EndDate >= dayStart)
-                        && (x.CustomerId == null || x.CustomerId == customerId))
-                    .OrderBy(x => x.StartDate)
+                        && (x.CustomerId == null || x.CustomerId == customerId)
+                        && !x.AnnouncementAnswers.Any(a => a.LicenseId == licenseId
+                                                           && a.Answer != null && a.Answer != ""))
+                    .OrderByDescending(x => x.IsLocked)
+                    .ThenBy(x => x.StartDate)
                     .ToList();
             }
         }// End Method

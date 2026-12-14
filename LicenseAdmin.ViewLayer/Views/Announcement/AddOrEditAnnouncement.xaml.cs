@@ -17,7 +17,7 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
     /// فرم افزودن یا ویرایش یک پیام یا نظرسنجی.
     ///
     /// یک فرم برای دو کار:
-    ///   - new AddOrEditAnnouncement()               -> پیام جدید (شروع = امروز ، فعال ، برای همه).
+    ///   - new AddOrEditAnnouncement()               -> پیام جدید (شروع = امروز ، فعال ، برای همه ، روزی 1 بار).
     ///   - new AddOrEditAnnouncement(announcement)   -> ویرایش پیام موجود.
     ///
     /// نوع «نظرسنجی» کادر گزینه‌ها را نشان می‌دهد (هر گزینه در یک خط).
@@ -25,9 +25,17 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
     /// فقط یک مشتری را هدف می‌گیرد و «همه» دوباره به همه برمی‌گرداند.
     /// تاریخ‌ها با DatePicker (میلادی) گرفته می‌شوند و زیر هر کدام معادل شمسی‌اش نشان داده می‌شود.
     ///
+    /// نحوه نمایش در برنامه مشتری:
+    ///   - تعداد نمایش در روز (1 تا 10): با هر بار باز شدن برنامه تا همین تعداد نشان داده می‌شود.
+    ///   - قفل برنامه: کاربر فقط دکمه «خروج از برنامه» را می‌بیند. فقط برای پیام ساده است؛
+    ///     با انتخاب نظرسنجی غیرفعال می‌شود و با تیک خوردنش تعداد نمایش در روز غیرفعال می‌شود
+    ///     (پیام قفل‌شده همیشه نشان داده می‌شود).
+    ///
     /// قانون‌ها در AnnouncementService.Save بررسی می‌شوند و اگر مشکلی باشد همان متن
     /// نشان داده می‌شود. بعد از ذخیره موفق DialogResult = true می‌شود.
     /// پیام موفقیت نشان داده نمی‌شود؛ فقط مشکل‌ها گفته می‌شوند.
+    ///
+    /// چیدمان: خود پنجره چپ‌به‌راست و محتوای داخلش راست‌به‌چپ است (قانون فرم‌های LicenseAdmin).
     /// </summary>
     public partial class AddOrEditAnnouncement : Window
     {
@@ -50,9 +58,11 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
         public AddOrEditAnnouncement()
         {
             InitializeComponent();
+            FillDailyShowCount();
 
             Title = "پیام جدید";
             cmbType.SelectedIndex = 0;
+            cmbDailyShowCount.SelectedIndex = AppConstant.AnnouncementDefaultDailyShowCount - 1;
             dpStartDate.SelectedDate = DateTime.Today;
         }// End Constructor
 
@@ -61,6 +71,7 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
         public AddOrEditAnnouncement(AnnouncementInfo announcement)
         {
             InitializeComponent();
+            FillDailyShowCount();
 
             _announcement = announcement;
             _customerId = announcement.CustomerId;
@@ -74,17 +85,54 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
             dpStartDate.SelectedDate = announcement.StartDate;
             dpEndDate.SelectedDate = announcement.EndDate;
             chkActive.IsChecked = announcement.IsActive;
+
+            // اگر عدد ذخیره‌شده از بازه بیرون بود (دستی در دیتابیس) به نزدیک‌ترین مقدار می‌رود
+            int count = Math.Max(1, Math.Min(announcement.DailyShowCount, AppConstant.AnnouncementMaxDailyShowCount));
+            cmbDailyShowCount.SelectedIndex = count - 1;
+            chkLocked.IsChecked = announcement.IsLocked;
         }// End Constructor
+
+        #endregion
+
+
+        #region Initialization
+
+        // گزینه‌های «تعداد نمایش در روز»: 1 تا بیشترین مقدار
+        private void FillDailyShowCount()
+        {
+            for (int i = 1; i <= AppConstant.AnnouncementMaxDailyShowCount; i++)
+                cmbDailyShowCount.Items.Add(i + " بار در روز");
+        }// End Method
 
         #endregion
 
 
         #region Event Handlers
 
-        // کادر گزینه‌ها فقط برای نظرسنجی دیده می‌شود
+        // کادر گزینه‌ها فقط برای نظرسنجی دیده می‌شود؛ نظرسنجی قفل نمی‌شود
         private void cmbType_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            panelOptions.Visibility = cmbType.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+            bool isSurvey = cmbType.SelectedIndex == 1;
+
+            panelOptions.Visibility = isSurvey ? Visibility.Visible : Visibility.Collapsed;
+
+            if (chkLocked == null)
+                return;
+
+            if (isSurvey)
+                chkLocked.IsChecked = false;
+
+            chkLocked.IsEnabled = !isSurvey;
+        }// End Event
+
+
+        // با قفل شدن برنامه، تعداد نمایش در روز بی‌معنی است (پیام همیشه نشان داده می‌شود)
+        private void chkLocked_Changed(object sender, RoutedEventArgs e)
+        {
+            if (cmbDailyShowCount == null)
+                return;
+
+            cmbDailyShowCount.IsEnabled = chkLocked.IsChecked != true;
         }// End Event
 
 
@@ -138,7 +186,9 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
                 CustomerId = _customerId,
                 StartDate = dpStartDate.SelectedDate.Value,
                 EndDate = dpEndDate.SelectedDate,
-                IsActive = chkActive.IsChecked == true
+                IsActive = chkActive.IsChecked == true,
+                DailyShowCount = cmbDailyShowCount.SelectedIndex + 1,
+                IsLocked = chkLocked.IsChecked == true
             };
 
             try

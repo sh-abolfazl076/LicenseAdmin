@@ -13,6 +13,9 @@ namespace LicenseAdmin.BusinessLayer.Models
     ///   StatusText       -> فعال / غیرفعال / هنوز شروع نشده / تمام‌شده.
     ///   IsShowing        -> الان به مشتری نشان داده می‌شود (فعال و داخل بازه تاریخ).
     ///   AnswerCount      -> تعداد مشتری‌هایی که پیام را خوانده یا جواب داده‌اند.
+    ///   DailyShowCount   -> چند بار در روز (با هر بار باز شدن برنامه) نشان داده شود (1 تا 10).
+    ///   IsLocked         -> قفل برنامه: کاربر فقط دکمه «خروج از برنامه» را می‌بیند (همیشه نشان داده می‌شود).
+    ///   ShowText         -> متن ستون «نمایش» در لیست.
     /// </summary>
     public class AnnouncementInfo
     {
@@ -33,6 +36,9 @@ namespace LicenseAdmin.BusinessLayer.Models
         public string StatusText { get; set; }
         public bool IsShowing { get; set; }
         public int AnswerCount { get; set; }
+        public int DailyShowCount { get; set; }
+        public bool IsLocked { get; set; }
+        public string ShowText { get; set; }
 
     }// A.End Class
 }

@@ -23,6 +23,7 @@ namespace LicenseAdmin.BusinessLayer.Services
     ///   - نظرسنجی دست‌کم دو گزینه لازم دارد (هر گزینه در یک خط؛ نویسه | مجاز نیست).
     ///   - اگر کسی به پیام جواب داده باشد، نوع و گزینه‌های نظرسنجی دیگر عوض نمی‌شوند.
     ///   - مشتری خالی = پیام برای همه مشتری‌ها؛ اگر پر باشد باید فعال باشد.
+    ///   - تعداد نمایش در روز بین 1 و 10 است. «قفل برنامه» فقط برای پیام ساده است (نظرسنجی قفل نمی‌شود).
     ///
     /// متدها:
     ///   Search        -> لیست پیام‌ها (متن خالی = همه).
@@ -78,6 +79,15 @@ namespace LicenseAdmin.BusinessLayer.Services
                 options = string.Join("|", lines);
             }
 
+            // تعداد نمایش در روز؛ پیام قفل‌شده همیشه نشان داده می‌شود پس عددش 1 می‌ماند
+            int dailyShowCount = info.DailyShowCount;
+            if (dailyShowCount < 1 || dailyShowCount > AppConstant.AnnouncementMaxDailyShowCount)
+                return "تعداد نمایش در روز باید بین 1 و " + AppConstant.AnnouncementMaxDailyShowCount + " باشد.";
+            if (info.IsLocked && isSurvey)
+                return "نظرسنجی را نمی‌شود قفل کرد؛ قفل برنامه فقط برای پیام ساده است.";
+            if (info.IsLocked)
+                dailyShowCount = AppConstant.AnnouncementDefaultDailyShowCount;
+
             if (info.CustomerId.HasValue)
             {
                 Customers customer = _customerRepository.GetById(info.CustomerId.Value);
@@ -96,7 +106,9 @@ namespace LicenseAdmin.BusinessLayer.Services
                 CustomerId = info.CustomerId,
                 StartDate = info.StartDate.Date,
                 EndDate = info.EndDate.HasValue ? info.EndDate.Value.Date : (DateTime?)null,
-                IsActive = info.IsActive
+                IsActive = info.IsActive,
+                DailyShowCount = dailyShowCount,
+                IsLocked = info.IsLocked
             };
 
             if (info.AnnouncementId > 0)
@@ -223,7 +235,10 @@ namespace LicenseAdmin.BusinessLayer.Services
                 EndDateText = x.EndDate.HasValue ? PersianHelper.ToPersian(x.EndDate) : "بدون پایان",
                 StatusText = status,
                 IsShowing = status == "فعال",
-                AnswerCount = x.AnnouncementAnswers == null ? 0 : x.AnnouncementAnswers.Count
+                AnswerCount = x.AnnouncementAnswers == null ? 0 : x.AnnouncementAnswers.Count,
+                DailyShowCount = x.DailyShowCount,
+                IsLocked = x.IsLocked,
+                ShowText = x.IsLocked ? "قفل برنامه" : x.DailyShowCount + " بار در روز"
             };
         }// End Method
 

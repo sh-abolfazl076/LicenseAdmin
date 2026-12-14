@@ -74,6 +74,10 @@
         public const string AnnouncementMessage = "Message";
         public const string AnnouncementSurvey = "Survey";
 
+        // تعداد نمایش پیام در روز (ستون Announcements.DailyShowCount): پیش‌فرض و بیشترین مقدار
+        public const int AnnouncementDefaultDailyShowCount = 1;
+        public const int AnnouncementMaxDailyShowCount = 10;
+
         #endregion
 
         #region Admin Role

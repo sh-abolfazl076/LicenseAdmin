@@ -31,6 +31,8 @@ namespace Accounting.DataLayer.EntityModel
         public bool IsActive { get; set; }
         public System.DateTime CreatedAt { get; set; }
         public Nullable<System.DateTime> UpdatedAt { get; set; }
+        public int DailyShowCount { get; set; }
+        public bool IsLocked { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<AnnouncementAnswers> AnnouncementAnswers { get; set; }
