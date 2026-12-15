@@ -23,7 +23,8 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
     /// نوع «نظرسنجی» کادر گزینه‌ها را نشان می‌دهد (هر گزینه در یک خط).
     /// مخاطب: پیش‌فرض همه مشتری‌هاست؛ «انتخاب مشتری» (CustomerList در حالت انتخاب)
     /// فقط یک مشتری را هدف می‌گیرد و «همه» دوباره به همه برمی‌گرداند.
-    /// تاریخ‌ها با DatePicker (میلادی) گرفته می‌شوند و زیر هر کدام معادل شمسی‌اش نشان داده می‌شود.
+    /// تاریخ‌ها با PersianDateBox (تقویم شمسی) گرفته می‌شوند؛ مقدارشان میلادی است.
+    /// فرم دو سربرگ دارد: «محتوای پیام» و «مخاطب و نمایش»؛ خطای ذخیره سربرگ مربوط را باز می‌کند.
     ///
     /// نحوه نمایش در برنامه مشتری:
     ///   - تعداد نمایش در روز (1 تا 10): با هر بار باز شدن برنامه تا همین تعداد نشان داده می‌شود.
@@ -136,13 +137,6 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
         }// End Event
 
 
-        // با تغییر تاریخ، معادل شمسی زیرش نشان داده می‌شود
-        private void datePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
-        {
-            txtStartDatePersian.Text = PersianHelper.ToPersian(dpStartDate.SelectedDate);
-            txtEndDatePersian.Text = PersianHelper.ToPersian(dpEndDate.SelectedDate);
-        }// End Event
-
 
         // مشتری هدف را از فهرست مشتری‌های فعال انتخاب می‌کند
         private void btnSelectCustomer_Click(object sender, RoutedEventArgs e)
@@ -171,6 +165,7 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
         {
             if (!dpStartDate.SelectedDate.HasValue)
             {
+                tabMain.SelectedIndex = 1;
                 CustomMessageBox.Show("تاریخ شروع نمایش را انتخاب کنید.", "هشدار",
                     CustomMessageType.Warning, CustomMessageButtons.OK);
                 return;
@@ -198,6 +193,12 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
 
                 if (error != null)
                 {
+                    // عنوان و گزینه‌ها در سربرگ اول‌اند ؛ تاریخ ، تعداد نمایش ، قفل و مشتری در سربرگ دوم
+                    if (error.Contains("عنوان") || error.Contains("گزینه"))
+                        tabMain.SelectedIndex = 0;
+                    else if (error.Contains("تاریخ") || error.Contains("تعداد") || error.Contains("قفل") || error.Contains("مشتری"))
+                        tabMain.SelectedIndex = 1;
+
                     CustomMessageBox.Show(error, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
                     return;
                 }

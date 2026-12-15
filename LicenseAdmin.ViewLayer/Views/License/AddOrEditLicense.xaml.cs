@@ -122,15 +122,6 @@ namespace LicenseAdmin.ViewLayer.Views.License
         }// End Event
 
 
-        // با عوض شدن هر تاریخ، معادل شمسی همه‌ی تاریخ‌ها زیرشان نوشته می‌شود
-        private void datePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
-        {
-            txtStartDatePersian.Text = PersianHelper.ToPersian(dpStartDate.SelectedDate);
-            txtExpirationDatePersian.Text = PersianHelper.ToPersian(dpExpirationDate.SelectedDate);
-            txtSupportStartPersian.Text = PersianHelper.ToPersian(dpSupportStart.SelectedDate);
-            txtSupportEndPersian.Text = PersianHelper.ToPersian(dpSupportEnd.SelectedDate);
-        }// End Event
-
 
         // اطلاعات فرم را برمی‌دارد و ذخیره می‌کند
         private void btnSave_Click(object sender, RoutedEventArgs e)
@@ -146,6 +137,7 @@ namespace LicenseAdmin.ViewLayer.Views.License
                 {
                     CustomMessageBox.Show("سقف دستگاه باید فقط عدد باشد.", "هشدار",
                         CustomMessageType.Warning, CustomMessageButtons.OK);
+                    tabMain.SelectedIndex = 0;
                     txtMaxDevices.Focus();
                     return;
                 }
@@ -159,6 +151,7 @@ namespace LicenseAdmin.ViewLayer.Views.License
                 {
                     CustomMessageBox.Show("سقف انتقال باید فقط عدد باشد.", "هشدار",
                         CustomMessageType.Warning, CustomMessageButtons.OK);
+                    tabMain.SelectedIndex = 0;
                     txtTransferLimit.Focus();
                     return;
                 }
@@ -188,6 +181,9 @@ namespace LicenseAdmin.ViewLayer.Views.License
 
                 if (error != null)
                 {
+                    // خطای پشتیبانی در سربرگ دوم است ؛ بقیه در سربرگ اول
+                    tabMain.SelectedIndex = error.Contains("پشتیبانی") ? 1 : 0;
+
                     CustomMessageBox.Show(error, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
                     return;
                 }
