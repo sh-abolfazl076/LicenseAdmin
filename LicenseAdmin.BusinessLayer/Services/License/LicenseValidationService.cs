@@ -127,6 +127,12 @@ namespace LicenseAdmin.BusinessLayer.Services
                     license.LicenseKey,
                     license.ExpirationDate);
 
+            // Customer code and package number (shown in the client).
+            result.CustomerCode =
+                license.Customers?.CustomerCode;
+            result.PackageNumber =
+                license.Customers?.PackageNumber?.ToString();
+
             // Support card (None / Active / Expired).
             result.SupportPlanName =
                 license.SupportPlanName;

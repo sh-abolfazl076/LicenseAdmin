@@ -25,6 +25,8 @@ namespace LicenseAdmin.BusinessLayer.Services
 
         private const string AnnouncementAnswerPath =
             "/api/announcement/answer";
+        private const string DeactivationPath =
+            "/api/license/deactivate";
 
         private readonly HttpListener _listener;
 
@@ -214,6 +216,16 @@ namespace LicenseAdmin.BusinessLayer.Services
                         context,
                         response);
 
+                    return;
+                }
+
+                if (path.Equals(
+                    DeactivationPath,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    HandleDeactivation(
+                        context,
+                        response);
                     return;
                 }
 
@@ -436,6 +448,72 @@ namespace LicenseAdmin.BusinessLayer.Services
                 {
                     IsSuccess = error == null,
                     Message = error ?? "ثبت شد."
+                });
+        }
+
+        // Deactivates the device of a license (POST /api/license/deactivate).
+        private void HandleDeactivation(
+            HttpListenerContext context,
+            HttpListenerResponse response)
+        {
+            if (!context.Request.HttpMethod
+                .Equals(
+                    "POST",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                WriteResponse(
+                    response,
+                    HttpStatusCode.MethodNotAllowed,
+                    new
+                    {
+                        IsSuccess = false,
+                        Message =
+                            "فقط درخواست POST مجاز است."
+                    });
+
+                return;
+            }
+
+            LicenseValidationRequest request =
+                ReadRequest<LicenseValidationRequest>(
+                    context.Request);
+
+            if (request == null)
+            {
+                WriteResponse(
+                    response,
+                    HttpStatusCode.BadRequest,
+                    new
+                    {
+                        IsSuccess = false,
+                        Message =
+                            "اطلاعات درخواست معتبر نیست."
+                    });
+
+                return;
+            }
+
+            string ipAddress =
+                context.Request.RemoteEndPoint
+                    ?.Address
+                    ?.ToString();
+
+            // null means done, otherwise the reason.
+            string error =
+                _activationService.Deactivate(
+                    request.LicenseKey,
+                    request.DeviceFingerprint,
+                    ipAddress);
+
+            WriteResponse(
+                response,
+                error == null
+                    ? HttpStatusCode.OK
+                    : HttpStatusCode.BadRequest,
+                new
+                {
+                    IsSuccess = error == null,
+                    Message = error ?? "دستگاه غیرفعال شد."
                 });
         }
 

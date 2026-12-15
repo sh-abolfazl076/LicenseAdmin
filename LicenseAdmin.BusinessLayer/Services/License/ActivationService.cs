@@ -243,6 +243,75 @@ namespace LicenseAdmin.BusinessLayer.Services
         }
 
         /// <summary>
+        /// Deactivates this device for the license. The client asks it, for example to use the
+        /// same license on another computer. Returns null when it is done, otherwise the reason.
+        /// A deactivated device can be activated again later (it needs a free slot).
+        /// </summary>
+        public string Deactivate(
+            string licenseKey,
+            string deviceFingerprint,
+            string ipAddress)
+        {
+            if (string.IsNullOrWhiteSpace(
+                licenseKey) ||
+                string.IsNullOrWhiteSpace(
+                    deviceFingerprint))
+            {
+                return "کلید لایسنس و شناسه دستگاه الزامی است.";
+            }
+
+            Licenses license =
+                _licenseRepository.GetByLicenseKey(
+                    licenseKey.Trim());
+
+            if (license == null)
+            {
+                return "لایسنس مورد نظر پیدا نشد.";
+            }
+
+            Devices device =
+                _deviceRepository.GetByFingerprint(
+                    license.LicenseId,
+                    deviceFingerprint.Trim());
+
+            if (device == null)
+            {
+                return "این دستگاه برای لایسنس ثبت نشده است.";
+            }
+
+            // A blocked device is only changed by the admin.
+            if (string.Equals(
+                device.Status,
+                AppConstant.DeviceBlocked,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return "این دستگاه توسط مدیر مسدود شده است.";
+            }
+
+            // Already deactivated: nothing to do, and it is a success.
+            if (!string.Equals(
+                device.Status,
+                AppConstant.DeviceActive,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
+            _deviceRepository.UpdateStatus(
+                device.DeviceId,
+                AppConstant.DeviceDeactivated);
+
+            AddHistory(
+                license.LicenseId,
+                device.DeviceId,
+                AppConstant.HistoryDeactivated,
+                "دستگاه توسط خود کاربر غیرفعال شد.",
+                ipAddress);
+
+            return null;
+        }
+
+        /// <summary>
         /// Returns the customer display name.
         /// </summary>
         private string GetCustomerName(

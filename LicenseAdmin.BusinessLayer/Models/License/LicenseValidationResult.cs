@@ -26,6 +26,16 @@ namespace LicenseAdmin.BusinessLayer.Models
 
         public string CustomerName { get; set; }
 
+        /// <summary>
+        /// Customer code (the client keeps it in ServerInfo.CustomerCode).
+        /// </summary>
+        public string CustomerCode { get; set; }
+
+        /// <summary>
+        /// Package number of the customer (shown in the software info window).
+        /// </summary>
+        public string PackageNumber { get; set; }
+
         public string LicenseKey { get; set; }
 
         public string ExpirationDate { get; set; }
