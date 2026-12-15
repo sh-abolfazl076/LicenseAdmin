@@ -1,44 +1,68 @@
 ﻿// System
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
 using LicenseAdmin.BusinessLayer.Services;
 using LicenseAdmin.ViewLayer.Container;
+using MaterialDesignThemes.Wpf;
 
 namespace LicenseAdmin.ViewLayer.Views.Customer
 {
     /// <summary>
-    /// فهرست مشتری‌ها (جایگزین CustomerList قدیمی که UserControl بود).
+    /// پنجره مدیریت مشتری‌ها و انتخاب مشتری برای فرم‌های دیگر (طراحی Material Design).
     ///
-    /// یک پنجره است که از MainWindow با ShowDialog باز می‌شود و این کارها را دارد:
-    ///   - جستجو (با Enter یا دکمه «جستجو») در کد مشتری، شماره بسته، نام، موبایل و تلفن.
-    ///   - «مشتری جدید»: AddOrEditCustomer را بدون ورودی باز می‌کند.
-    ///   - «ویرایش» یا دوبار کلیک روی ردیف: AddOrEditCustomer را با مشتری انتخاب‌شده باز می‌کند.
-    ///   - «غیرفعال/فعال کردن»: وضعیت مشتری را عوض می‌کند (قبلش تأیید می‌گیرد).
+    /// دو حالت دارد:
+    ///   حالت عادی (new CustomerList())      -> لیست کامل با افزودن، ویرایش، حذف و فعال/غیرفعال کردن.
+    ///   حالت انتخاب (new CustomerList(true)) -> فقط مشتری‌های فعال؛ کاربر یکی را انتخاب می‌کند و
+    ///                                          نتیجه در SelectedCustomer می‌ماند (DialogResult = true).
     ///
-    /// دو دکمه ویرایش و وضعیت فقط وقتی فعال‌اند که یک ردیف انتخاب شده باشد.
-    /// بعد از ذخیره در AddOrEditCustomer لیست دوباره خوانده می‌شود.
-    /// جزئیات مشتری همان فرم ویرایش است و فرم جداگانه ندارد.
+    /// نحوه کار:
+    ///   - خواندن لیست و کارت‌های خلاصه در پس‌زمینه انجام می‌شود تا پنجره هنگام خواندن از دیتابیس قفل نکند.
+    ///   - جستجو با کمی تأخیر (بعد از ۳۵۰ میلی‌ثانیه مکث در تایپ) خودکار اجرا می‌شود؛ Enter فوری اجرا می‌کند.
+    ///   - فیلتر وضعیت (همه / فعال / غیرفعال) روی لیست خوانده‌شده اعمال می‌شود و دوباره از دیتابیس نمی‌خواند.
     ///
-    /// حالت انتخاب: new CustomerList(true) همین پنجره را برای انتخاب یک مشتری باز می‌کند
-    /// (مثلاً هنگام ساخت لایسنس). در این حالت فقط مشتری‌های فعال نشان داده می‌شوند، دکمه‌های
-    /// جدید/ویرایش/وضعیت پنهان‌اند و با «انتخاب» یا دوبار کلیک، مشتری در SelectedCustomer
-    /// می‌ماند و DialogResult = true می‌شود. این حالت جای CustomerSelection قدیمی را می‌گیرد.
+    /// کلیدهای میانبر: Esc (پاک کردن جستجو، اگر خالی بود بستن) ، F5 (بروزرسانی) ، Ctrl+N (مشتری جدید) ،
+    /// Ctrl+F (رفتن به جستجو) ، Delete (حذف مشتری انتخاب‌شده، فقط وقتی فوکوس روی جدول است).
     /// </summary>
     public partial class CustomerList : Window
     {
         #region Fields
 
+        // وضعیتی که لیست بر اساس آن فیلتر می‌شود
+        private enum StatusFilter
+        {
+            All,
+            Active,
+            Inactive
+        }
+
+        // سرویس مشتری (تمام کار با دیتابیس از طریق همین سرویس انجام می‌شود)
         private readonly CustomerService _customerService = new CustomerService();
 
-        // true = پنجره فقط برای انتخاب یک مشتری باز شده است
+        // آیا پنجره برای انتخاب مشتری باز شده است؟
         private readonly bool _selectMode;
 
-        // مشتری انتخاب‌شده در حالت انتخاب (بعد از DialogResult = true)
+        // زمان‌سنج تأخیر جستجو؛ با هر تایپ دوباره شروع می‌شود تا برای هر حرف یک بار از دیتابیس نخوانیم
+        private readonly DispatcherTimer _searchTimer = new DispatcherTimer();
+
+        // همه مشتری‌هایی که با متن جستجوی فعلی از دیتابیس خوانده شده‌اند (قبل از فیلتر وضعیت)
+        private List<CustomerInfo> _allCustomers = new List<CustomerInfo>();
+
+        // فیلتر وضعیت فعلی
+        private StatusFilter _statusFilter = StatusFilter.All;
+
+        // شماره‌ی آخرین درخواست خواندن؛ اگر درخواست قدیمی دیرتر تمام شود، نتیجه‌اش دور ریخته می‌شود
+        private int _loadVersion;
+
+        // مشتری انتخاب‌شده در حالت انتخاب (برای فرم فراخواننده)
         public CustomerInfo SelectedCustomer { get; private set; }
 
         #endregion
@@ -46,55 +70,198 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
 
         #region Constructor
 
-        // حالت عادی: مدیریت مشتری‌ها
+        /// <summary>
+        /// سازنده‌ی بدون ورودی؛ پنجره را در حالت عادی (مدیریت مشتری‌ها) باز می‌کند.
+        /// </summary>
         public CustomerList() : this(false)
         {
         }// End Constructor
 
 
-        // پنجره را می‌سازد؛ selectMode = true برای انتخاب یک مشتری فعال
+        /// <summary>
+        /// پنجره را در حالت مدیریت (selectMode = false) یا انتخاب مشتری (selectMode = true) آماده می‌کند.
+        /// در حالت انتخاب عنوان‌ها عوض می‌شوند، دکمه‌های افزودن/ویرایش/حذف/وضعیت و کارت‌های خلاصه
+        /// و فیلتر وضعیت پنهان می‌شوند و دکمه «انتخاب» نمایش داده می‌شود.
+        /// همچنین زمان‌سنج تأخیر جستجو تنظیم می‌شود.
+        /// </summary>
         public CustomerList(bool selectMode)
         {
             InitializeComponent();
-
             _selectMode = selectMode;
 
-            if (selectMode)
+            _searchTimer.Interval = TimeSpan.FromMilliseconds(350);
+            _searchTimer.Tick += SearchTimer_Tick;
+
+            if (_selectMode)
             {
                 Title = "انتخاب مشتری";
                 txtTitle.Text = "انتخاب مشتری";
+                txtSubtitle.Text = "مشتری مورد نظر را انتخاب کنید (فقط مشتری‌های فعال)";
 
                 btnNew.Visibility = Visibility.Collapsed;
                 btnEdit.Visibility = Visibility.Collapsed;
+                btnDelete.Visibility = Visibility.Collapsed;
                 btnStatus.Visibility = Visibility.Collapsed;
                 btnSelect.Visibility = Visibility.Visible;
-            }
 
-            Loaded += (s, e) => LoadCustomers();
+                pnlSummary.Visibility = Visibility.Collapsed;
+                pnlFilter.Visibility = Visibility.Collapsed;
+            }
         }// End Constructor
 
         #endregion
 
 
-        #region Loading Method
+        #region Loading
 
-        // مشتری‌ها را با متن جستجو می‌خواند (متن خالی = همه) و در گرید می‌گذارد
-        private void LoadCustomers()
+        /// <summary>
+        /// مشتری‌ها (با متن جستجوی فعلی) و در حالت عادی تعداد کل/فعال/غیرفعال را در پس‌زمینه از دیتابیس
+        /// می‌خواند، سپس لیست و کارت‌ها را پر می‌کند. هنگام خواندن نوار بارگذاری بالای جدول دیده می‌شود.
+        /// اگر در حین خواندن درخواست جدیدتری شروع شده باشد (مثلاً کاربر دوباره تایپ کرده)،
+        /// نتیجه‌ی درخواست قدیمی نادیده گرفته می‌شود. خطای خواندن با پیام نشان داده می‌شود.
+        /// </summary>
+        private async Task LoadCustomersAsync()
         {
+            int version = ++_loadVersion;
+            string searchText = txtSearch.Text;
+            bool selectMode = _selectMode;
+
+            prgLoading.Visibility = Visibility.Visible;
+
             try
             {
-                var customers = _selectMode
-                    ? _customerService.SearchActive(txtSearch.Text)
-                    : _customerService.Search(txtSearch.Text);
+                List<CustomerInfo> customers = null;
+                int total = 0;
+                int active = 0;
+                int inactive = 0;
 
-                gridCustomers.ItemsSource = customers;
-                txtCount.Text = "تعداد: " + customers.Count;
+                await Task.Run(() =>
+                {
+                    customers = selectMode
+                        ? _customerService.SearchActive(searchText)
+                        : _customerService.Search(searchText);
+
+                    if (!selectMode)
+                    {
+                        total = _customerService.GetCount();
+                        active = _customerService.GetActiveCount();
+                        inactive = _customerService.GetInactiveCount();
+                    }
+                });
+
+                // درخواست جدیدتری شروع شده؛ این نتیجه قدیمی است
+                if (version != _loadVersion)
+                    return;
+
+                _allCustomers = customers;
+
+                txtTotalCount.Text = total.ToString("N0");
+                txtActiveCount.Text = active.ToString("N0");
+                txtInactiveCount.Text = inactive.ToString("N0");
+
+                ApplyFilter();
             }
             catch (Exception ex)
             {
-                CustomMessageBox.Show("خواندن مشتری‌ها انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
-                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+                if (version == _loadVersion)
+                {
+                    CustomMessageBox.Show("خواندن مشتری‌ها انجام نشد:" + Environment.NewLine +
+                        ex.GetBaseException().Message, "خطا",
+                        CustomMessageType.Error, CustomMessageButtons.OK);
+                }
             }
+            finally
+            {
+                if (version == _loadVersion)
+                    prgLoading.Visibility = Visibility.Hidden;
+            }
+        }// End Method
+
+
+        /// <summary>
+        /// فیلتر وضعیت (همه / فعال / غیرفعال) را روی مشتری‌های خوانده‌شده اعمال و در جدول نمایش می‌دهد.
+        /// ردیفِ انتخاب‌شده‌ی قبلی (اگر هنوز در لیست باشد) دوباره انتخاب می‌شود تا بعد از بروزرسانی
+        /// انتخاب کاربر از بین نرود. تعداد ردیف‌ها، حالت خالی و وضعیت دکمه‌ها هم همین‌جا به‌روز می‌شوند.
+        /// </summary>
+        private void ApplyFilter()
+        {
+            CustomerInfo current = gridCustomers.SelectedItem as CustomerInfo;
+            int selectedId = current == null ? 0 : current.CustomerId;
+
+            List<CustomerInfo> visible = _allCustomers
+                .Where(c => _statusFilter == StatusFilter.All
+                         || (_statusFilter == StatusFilter.Active ? c.IsActive : !c.IsActive))
+                .ToList();
+
+            gridCustomers.ItemsSource = visible;
+
+            if (selectedId != 0)
+                gridCustomers.SelectedItem = visible.FirstOrDefault(c => c.CustomerId == selectedId);
+
+            txtCount.Text = visible.Count.ToString("N0");
+            pnlEmpty.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            UpdateButtons();
+        }// End Method
+
+        #endregion
+
+
+        #region Helper Methods
+
+        /// <summary>
+        /// فعال یا غیرفعال بودن دکمه‌ها را بر اساس ردیفِ انتخاب‌شده تنظیم می‌کند.
+        /// بدون انتخاب، دکمه‌های ویرایش، حذف، وضعیت و انتخاب غیرفعال‌اند.
+        /// نوشته و آیکن دکمه‌ی وضعیت هم با وضعیت مشتری عوض می‌شود
+        /// (مشتری فعال: «غیرفعال کردن» ، مشتری غیرفعال: «فعال کردن»).
+        /// </summary>
+        private void UpdateButtons()
+        {
+            CustomerInfo customer = gridCustomers.SelectedItem as CustomerInfo;
+            bool hasSelection = customer != null;
+
+            btnSelect.IsEnabled = hasSelection;
+            btnEdit.IsEnabled = hasSelection;
+            btnDelete.IsEnabled = hasSelection;
+            btnStatus.IsEnabled = hasSelection;
+
+            if (customer != null)
+            {
+                txtStatusCaption.Text = customer.IsActive ? "غیرفعال کردن" : "فعال کردن";
+                iconStatus.Kind = customer.IsActive
+                    ? PackIconKind.AccountCancelOutline
+                    : PackIconKind.AccountCheckOutline;
+            }
+        }// End Method
+
+
+        /// <summary>
+        /// فرم افزودن (customer = null) یا ویرایش مشتری را به‌صورت پنجره‌ی مودال باز می‌کند.
+        /// اگر کاربر با موفقیت ذخیره کرد، لیست دوباره خوانده می‌شود.
+        /// </summary>
+        private async Task OpenCustomerFormAsync(CustomerInfo customer)
+        {
+            AddOrEditCustomer window = customer == null
+                ? new AddOrEditCustomer()
+                : new AddOrEditCustomer(customer);
+
+            window.Owner = this;
+
+            if (window.ShowDialog() == true)
+                await LoadCustomersAsync();
+        }// End Method
+
+
+        /// <summary>
+        /// مشتریِ انتخاب‌شده در جدول را در SelectedCustomer می‌گذارد و پنجره را با نتیجه‌ی «تأیید» می‌بندد.
+        /// فقط در حالت انتخاب مشتری استفاده می‌شود و اگر ردیفی انتخاب نشده باشد کاری نمی‌کند.
+        /// </summary>
+        private void SelectCustomer()
+        {
+            SelectedCustomer = gridCustomers.SelectedItem as CustomerInfo;
+
+            if (SelectedCustomer != null)
+                DialogResult = true;
         }// End Method
 
         #endregion
@@ -102,99 +269,205 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
 
         #region Event Handlers
 
-        // با Enter در کادر جستجو، جستجو انجام می‌شود
-        private void txtSearch_KeyDown(object sender, KeyEventArgs e)
+        /// <summary>
+        /// بعد از باز شدن پنجره اجرا می‌شود؛ لیست مشتری‌ها را می‌خواند و مکان‌نما را در کادر جستجو می‌گذارد.
+        /// </summary>
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            if (e.Key == Key.Enter)
-                LoadCustomers();
+            txtSearch.Focus();
+            await LoadCustomersAsync();
         }// End Event
 
 
-        private void btnSearch_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// هنگام بسته شدن پنجره زمان‌سنج جستجو را متوقف می‌کند تا بعد از بسته شدن پنجره اجرا نشود.
+        /// </summary>
+        private void Window_Closed(object sender, EventArgs e)
         {
-            LoadCustomers();
+            _searchTimer.Stop();
         }// End Event
 
 
-        // جستجو را پاک می‌کند و همه را دوباره می‌خواند
-        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// کلیدهای میانبر پنجره را مدیریت می‌کند:
+        /// Esc = پاک کردن متن جستجو (اگر خالی بود، بستن پنجره) ؛ F5 = بروزرسانی ؛
+        /// Ctrl+N = مشتری جدید (فقط حالت عادی) ؛ Ctrl+F = رفتن به کادر جستجو ؛
+        /// Delete = حذف مشتری انتخاب‌شده، فقط وقتی فوکوس روی جدول است
+        /// (تا حذف یک حرف در کادر جستجو به‌اشتباه مشتری را حذف نکند).
+        /// </summary>
+        private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+
+                if (txtSearch.Text.Length > 0)
+                    txtSearch.Clear();
+                else
+                    Close();
+            }
+            else if (e.Key == Key.F5)
+            {
+                e.Handled = true;
+                await LoadCustomersAsync();
+            }
+            else if (ctrl && e.Key == Key.N && !_selectMode)
+            {
+                e.Handled = true;
+                await OpenCustomerFormAsync(null);
+            }
+            else if (ctrl && e.Key == Key.F)
+            {
+                e.Handled = true;
+                txtSearch.Focus();
+                txtSearch.SelectAll();
+            }
+            else if (e.Key == Key.Delete && !_selectMode && gridCustomers.IsKeyboardFocusWithin && btnDelete.IsEnabled)
+            {
+                e.Handled = true;
+                btnDelete_Click(sender, e);
+            }
+        }// End Event
+
+
+        /// <summary>
+        /// با هر تغییر متن جستجو زمان‌سنج را دوباره شروع می‌کند؛ جستجو بعد از ۳۵۰ میلی‌ثانیه مکث در تایپ
+        /// اجرا می‌شود (نه با هر حرف).
+        /// </summary>
+        private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            _searchTimer.Stop();
+            _searchTimer.Start();
+        }// End Event
+
+
+        /// <summary>
+        /// وقتی مهلت تایپ تمام شد، زمان‌سنج را می‌ایستاند و لیست را با متن جستجوی فعلی دوباره می‌خواند.
+        /// </summary>
+        private async void SearchTimer_Tick(object sender, EventArgs e)
+        {
+            _searchTimer.Stop();
+            await LoadCustomersAsync();
+        }// End Event
+
+
+        /// <summary>
+        /// با فشردن Enter در کادر جستجو بدون منتظر ماندن برای زمان‌سنج، فوراً جستجو را اجرا می‌کند.
+        /// </summary>
+        private async void txtSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter)
+                return;
+
+            _searchTimer.Stop();
+            await LoadCustomersAsync();
+        }// End Event
+
+
+        /// <summary>
+        /// متن جستجو را پاک می‌کند و مکان‌نما را به کادر جستجو برمی‌گرداند
+        /// (خالی شدن متن خودش جستجوی جدید را از طریق زمان‌سنج اجرا می‌کند).
+        /// </summary>
+        private void btnClearSearch_Click(object sender, RoutedEventArgs e)
         {
             txtSearch.Clear();
-            LoadCustomers();
+            txtSearch.Focus();
         }// End Event
 
 
-        // فرم مشتری جدید؛ اگر ذخیره شد لیست دوباره خوانده می‌شود
-        private void btnNew_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// لیست و کارت‌های خلاصه را با همان متن جستجوی فعلی دوباره از دیتابیس می‌خواند.
+        /// </summary>
+        private async void btnRefresh_Click(object sender, RoutedEventArgs e)
         {
-            AddOrEditCustomer window = new AddOrEditCustomer();
-            window.Owner = this;
-
-            if (window.ShowDialog() == true)
-                LoadCustomers();
+            await LoadCustomersAsync();
         }// End Event
 
 
-        // فرم ویرایش برای مشتری انتخاب‌شده
-        private void btnEdit_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// وقتی کاربر یکی از چیپ‌های فیلتر وضعیت (همه / فعال / غیرفعال) را می‌زند،
+        /// فیلتر را عوض می‌کند و روی لیست خوانده‌شده اعمال می‌کند (بدون خواندن دوباره از دیتابیس).
+        /// </summary>
+        private void rbFilter_Click(object sender, RoutedEventArgs e)
         {
-            CustomerInfo customer = gridCustomers.SelectedItem as CustomerInfo;
-
-            if (customer == null)
-                return;
-
-            AddOrEditCustomer window = new AddOrEditCustomer(customer);
-            window.Owner = this;
-
-            if (window.ShowDialog() == true)
-                LoadCustomers();
-        }// End Event
-
-
-        // دوبار کلیک روی ردیف = ویرایش (فقط اگر روی یک ردیف کلیک شده باشد)
-        private void gridCustomers_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-        {
-            DependencyObject source = e.OriginalSource as DependencyObject;
-
-            while (source != null && !(source is DataGridRow))
-                source = System.Windows.Media.VisualTreeHelper.GetParent(source);
-
-            if (source == null)
-                return;
-
-            if (_selectMode)
-                btnSelect_Click(sender, e);
+            if (sender == rbActive)
+                _statusFilter = StatusFilter.Active;
+            else if (sender == rbInactive)
+                _statusFilter = StatusFilter.Inactive;
             else
-                btnEdit_Click(sender, e);
+                _statusFilter = StatusFilter.All;
+
+            ApplyFilter();
         }// End Event
 
 
-        // با انتخاب ردیف، دکمه‌ها فعال می‌شوند و متن دکمه وضعیت درست می‌شود
-        private void gridCustomers_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        /// <summary>
+        /// فرم ثبت مشتری جدید را باز می‌کند.
+        /// </summary>
+        private async void btnNew_Click(object sender, RoutedEventArgs e)
+        {
+            await OpenCustomerFormAsync(null);
+        }// End Event
+
+
+        /// <summary>
+        /// فرم ویرایش مشتری انتخاب‌شده را باز می‌کند؛ بدون ردیف انتخاب‌شده کاری نمی‌کند.
+        /// </summary>
+        private async void btnEdit_Click(object sender, RoutedEventArgs e)
         {
             CustomerInfo customer = gridCustomers.SelectedItem as CustomerInfo;
-
-            btnSelect.IsEnabled = customer != null;
-            btnEdit.IsEnabled = customer != null;
-            btnStatus.IsEnabled = customer != null;
 
             if (customer != null)
-                txtStatusButton.Text = customer.IsActive ? "غیرفعال کردن" : "فعال کردن";
+                await OpenCustomerFormAsync(customer);
         }// End Event
 
 
-        // حالت انتخاب: مشتری را نگه می‌دارد و پنجره را می‌بندد
+        /// <summary>
+        /// دابل‌کلیک روی یک ردیف: در حالت انتخاب، مشتری را برمی‌گرداند و در حالت عادی فرم ویرایش را باز می‌کند.
+        /// دابل‌کلیک روی سرستون‌ها یا فضای خالی جدول نادیده گرفته می‌شود.
+        /// </summary>
+        private async void gridCustomers_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            DataGridRow row = ItemsControl.ContainerFromElement(
+                gridCustomers, e.OriginalSource as DependencyObject) as DataGridRow;
+
+            if (row == null)
+                return;
+
+            gridCustomers.SelectedItem = row.Item;
+
+            if (_selectMode)
+                SelectCustomer();
+            else
+                await OpenCustomerFormAsync(row.Item as CustomerInfo);
+        }// End Event
+
+
+        /// <summary>
+        /// با تغییر ردیفِ انتخاب‌شده، دکمه‌ها (و نوشته‌ی دکمه‌ی فعال/غیرفعال) را به‌روز می‌کند.
+        /// </summary>
+        private void gridCustomers_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateButtons();
+        }// End Event
+
+
+        /// <summary>
+        /// دکمه‌ی «انتخاب» (حالت انتخاب مشتری): مشتریِ انتخاب‌شده را به فرم فراخواننده برمی‌گرداند.
+        /// </summary>
         private void btnSelect_Click(object sender, RoutedEventArgs e)
         {
-            SelectedCustomer = gridCustomers.SelectedItem as CustomerInfo;
-
-            if (SelectedCustomer != null)
-                DialogResult = true;
+            SelectCustomer();
         }// End Event
 
 
-        // وضعیت مشتری را عوض می‌کند (فعال ↔ غیرفعال) بعد از تأیید
-        private void btnStatus_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// وضعیت فعال/غیرفعال مشتری انتخاب‌شده را بعد از تأیید کاربر برعکس می‌کند و لیست را دوباره می‌خواند.
+        /// تغییر وضعیت در پس‌زمینه انجام می‌شود؛ خطای احتمالی با پیام نشان داده می‌شود.
+        /// </summary>
+        private async void btnStatus_Click(object sender, RoutedEventArgs e)
         {
             CustomerInfo customer = gridCustomers.SelectedItem as CustomerInfo;
 
@@ -202,7 +475,6 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
                 return;
 
             string action = customer.IsActive ? "غیرفعال" : "فعال";
-
             MessageBoxResult answer = CustomMessageBox.Show(
                 "مشتری «" + customer.FullName + "» " + action + " شود؟",
                 "تأیید", CustomMessageType.Question, CustomMessageButtons.YesNo);
@@ -212,14 +484,71 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
 
             try
             {
-                _customerService.UpdateStatus(customer.CustomerId, !customer.IsActive);
-                LoadCustomers();
+                int customerId = customer.CustomerId;
+                bool newStatus = !customer.IsActive;
+
+                await Task.Run(() => _customerService.UpdateStatus(customerId, newStatus));
+                await LoadCustomersAsync();
             }
             catch (Exception ex)
             {
-                CustomMessageBox.Show("تغییر وضعیت انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
-                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+                CustomMessageBox.Show("تغییر وضعیت انجام نشد:" + Environment.NewLine +
+                    ex.GetBaseException().Message, "خطا",
+                    CustomMessageType.Error, CustomMessageButtons.OK);
             }
+        }// End Event
+
+
+        /// <summary>
+        /// مشتری انتخاب‌شده را بعد از تأیید کاربر حذف می‌کند.
+        /// قانون حذف در CustomerService است: مشتری‌ای که لایسنس یا پیام دارد حذف نمی‌شود
+        /// و دلیلش (که سرویس برمی‌گرداند) در یک پیام هشدار نشان داده می‌شود.
+        /// بعد از حذف موفق، لیست دوباره خوانده می‌شود.
+        /// </summary>
+        private async void btnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            CustomerInfo customer = gridCustomers.SelectedItem as CustomerInfo;
+
+            if (customer == null)
+                return;
+
+            MessageBoxResult answer = CustomMessageBox.Show(
+                "آیا از حذف مشتری «" + customer.FullName + "» مطمئن هستید؟" +
+                Environment.NewLine + "این عملیات قابل بازگشت نیست.",
+                "تأیید حذف", CustomMessageType.Question, CustomMessageButtons.YesNo);
+
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                int customerId = customer.CustomerId;
+                string error = await Task.Run(() => _customerService.Delete(customerId));
+
+                if (error != null)
+                {
+                    CustomMessageBox.Show(error, "امکان حذف وجود ندارد",
+                        CustomMessageType.Warning, CustomMessageButtons.OK);
+                    return;
+                }
+
+                await LoadCustomersAsync();
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("حذف مشتری انجام نشد:" + Environment.NewLine +
+                    ex.GetBaseException().Message, "خطا",
+                    CustomMessageType.Error, CustomMessageButtons.OK);
+            }
+        }// End Event
+
+
+        /// <summary>
+        /// پنجره را می‌بندد (در حالت انتخاب، بدون انتخاب مشتری).
+        /// </summary>
+        private void btnClose_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }// End Event
 
         #endregion

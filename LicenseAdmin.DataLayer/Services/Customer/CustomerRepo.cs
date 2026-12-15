@@ -11,8 +11,8 @@ namespace LicenseAdmin.DataLayer.Services
     /// <summary>
     /// دسترسی به جدول مشتری‌ها (Customers).
     ///
-    /// فقط خواندن و نوشتن ساده با EF؛ قانون‌های کسب‌وکار (مثل لازم بودن نام) در
-    /// CustomerService هستند. زمان‌ها به وقت UTC در دیتابیس ذخیره می‌شوند.
+    /// فقط خواندن و نوشتن ساده با EF؛ قانون‌های کسب‌وکار (مثل لازم بودن نام یا ممنوع بودن حذف)
+    /// در CustomerService هستند. زمان‌ها به وقت UTC در دیتابیس ذخیره می‌شوند.
     ///
     /// متدها:
     ///   GetById            -> یک مشتری با شناسه (اگر نبود null).
@@ -24,7 +24,10 @@ namespace LicenseAdmin.DataLayer.Services
     ///   Create             -> مشتری جدید را با کد خودکار ذخیره می‌کند.
     ///   Update             -> اطلاعات یک مشتری را ویرایش می‌کند (کد و وضعیت عوض نمی‌شوند).
     ///   UpdateStatus       -> مشتری را فعال یا غیرفعال می‌کند.
-    ///   GetCount / GetActiveCount / GetInactiveCount -> تعدادها برای داشبورد.
+    ///   HasLicenses        -> آیا برای این مشتری لایسنس ثبت شده است.
+    ///   HasAnnouncements   -> آیا برای این مشتری پیام یا نظرسنجی ثبت شده است.
+    ///   Delete             -> مشتری را از دیتابیس پاک می‌کند (قانون‌های حذف در CustomerService است).
+    ///   GetCount / GetActiveCount / GetInactiveCount -> تعدادها برای داشبورد و کارت‌های لیست.
     /// </summary>
     public class CustomerRepo
     {
@@ -48,7 +51,12 @@ namespace LicenseAdmin.DataLayer.Services
         }// End Method
 
 
-        // جستجو در کد مشتری، شماره بسته، نام، نام خانوادگی، موبایل و تلفن
+        /// <summary>
+        /// جستجو در کد مشتری، شماره بسته، نام کامل، نام، نام خانوادگی، کد ملی، موبایل، تلفن و ایمیل.
+        /// جستجوی «نام کامل» باعث می‌شود عبارتی مثل «علی رضایی» (نام و نام خانوادگی با هم) هم پیدا شود.
+        /// متن خالی همه را می‌دهد و نتیجه بر اساس کد مشتری مرتب است.
+        /// onlyActive = true فقط مشتری‌های فعال را برمی‌گرداند (برای انتخاب مشتری در فرم‌های دیگر).
+        /// </summary>
         public List<Customers> Search(string searchText, bool onlyActive)
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
@@ -67,12 +75,15 @@ namespace LicenseAdmin.DataLayer.Services
                     bool isNumber = long.TryParse(value, out packageNumber);
 
                     query = query.Where(x =>
-                        x.CustomerCode == value ||
+                        x.CustomerCode.Contains(value) ||
                         (isNumber && x.PackageNumber == packageNumber) ||
+                        x.Name.Contains(value) ||
                         x.FirstName.Contains(value) ||
                         x.LastName.Contains(value) ||
+                        x.NationalId.Contains(value) ||
                         x.Mobile.Contains(value) ||
-                        x.Phone.Contains(value));
+                        x.Phone.Contains(value) ||
+                        x.Email.Contains(value));
                 }
 
                 return query.OrderBy(x => x.CustomerCode).ToList();
@@ -85,18 +96,29 @@ namespace LicenseAdmin.DataLayer.Services
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
-                int maxCode = 999;
-
-                foreach (string text in context.Customers.Select(x => x.CustomerCode).ToList())
-                {
-                    int code;
-
-                    if (int.TryParse(text, out code) && code > maxCode)
-                        maxCode = code;
-                }
-
-                return maxCode + 1;
+                return GetNextCustomerCode(context);
             }
+        }// End Method
+
+
+        /// <summary>
+        /// کد بعدی مشتری را با همان context که از بیرون داده شده حساب می‌کند.
+        /// Create از همین متد استفاده می‌کند تا خواندن کد و ذخیره مشتری در یک اتصال انجام شود
+        /// و فاصله زمانی بین «گرفتن کد» و «ذخیره» کمتر شود.
+        /// </summary>
+        private int GetNextCustomerCode(LicenseServerDbEntities context)
+        {
+            int maxCode = 999;
+
+            foreach (string text in context.Customers.Select(x => x.CustomerCode).ToList())
+            {
+                int code;
+
+                if (int.TryParse(text, out code) && code > maxCode)
+                    maxCode = code;
+            }
+
+            return maxCode + 1;
         }// End Method
 
 
@@ -111,13 +133,13 @@ namespace LicenseAdmin.DataLayer.Services
         }// End Method
 
 
-        // مشتری جدید را ذخیره می‌کند و کد بعدی را به آن می‌دهد
+        // مشتری جدید را ذخیره می‌کند و کد بعدی را به آن می‌دهد (خواندن کد و ذخیره در یک context)
         public Customers Create(Customers customer)
         {
-            customer.CustomerCode = GetNextCustomerCode().ToString();
-
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
             {
+                customer.CustomerCode = GetNextCustomerCode(context).ToString();
+
                 context.Customers.Add(customer);
                 context.SaveChanges();
             }
@@ -166,6 +188,46 @@ namespace LicenseAdmin.DataLayer.Services
                 customer.IsActive = isActive;
                 customer.UpdatedAt = DateTime.UtcNow;
 
+                context.SaveChanges();
+            }
+        }// End Method
+
+
+        // آیا برای این مشتری حداقل یک لایسنس ثبت شده است؟
+        public bool HasLicenses(int customerId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                return context.Licenses.Any(x => x.CustomerId == customerId);
+            }
+        }// End Method
+
+
+        // آیا حداقل یک پیام یا نظرسنجی مخصوص این مشتری ثبت شده است؟
+        public bool HasAnnouncements(int customerId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                return context.Announcements.Any(x => x.CustomerId == customerId);
+            }
+        }// End Method
+
+
+        /// <summary>
+        /// مشتری را برای همیشه از دیتابیس پاک می‌کند. اگر مشتری پیدا نشود کاری نمی‌کند.
+        /// این متد هیچ قانونی بررسی نمی‌کند؛ ممنوع بودن حذف مشتری‌ای که لایسنس یا پیام دارد
+        /// در CustomerService.Delete چک می‌شود و فقط بعد از آن این متد صدا زده می‌شود.
+        /// </summary>
+        public void Delete(int customerId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                Customers customer = context.Customers.FirstOrDefault(x => x.CustomerId == customerId);
+
+                if (customer == null)
+                    return;
+
+                context.Customers.Remove(customer);
                 context.SaveChanges();
             }
         }// End Method

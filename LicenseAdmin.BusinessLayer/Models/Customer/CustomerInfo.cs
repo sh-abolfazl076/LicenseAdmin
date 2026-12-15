@@ -1,6 +1,9 @@
 ﻿// System
 using System;
 
+// Internal
+using LicenseAdmin.BusinessLayer.Utilities;
+
 namespace LicenseAdmin.BusinessLayer.Models
 {
     /// <summary>
@@ -9,6 +12,8 @@ namespace LicenseAdmin.BusinessLayer.Models
     /// فقط داده نگه می‌دارد و توسط CustomerService از روی جدول Customers پر می‌شود.
     ///   FullName -> نام و نام خانوادگی کنار هم.
     ///   Status   -> «فعال» یا «غیرفعال» (متن آماده برای ستون وضعیت گرید).
+    ///   Initial  -> حرف اول نام (برای دایره‌ی کنار نام در لیست).
+    ///   CreatedAtText -> تاریخ ثبت به شمسی (مثل 1405/09/16) برای ستون تاریخ گرید.
     /// </summary>
     public class CustomerInfo
     {
@@ -35,6 +40,23 @@ namespace LicenseAdmin.BusinessLayer.Models
         public string Status
         {
             get { return IsActive ? "فعال" : "غیرفعال"; }
+        }
+
+        // حرف اول نام کامل؛ اگر نامی نبود علامت سؤال
+        public string Initial
+        {
+            get
+            {
+                string name = FullName;
+
+                return name.Length == 0 ? "؟" : name.Substring(0, 1);
+            }
+        }
+
+        // تاریخ ثبت مشتری به شمسی (فقط تاریخ، بدون ساعت)
+        public string CreatedAtText
+        {
+            get { return PersianHelper.ToPersian(CreatedAt); }
         }
     }// A.End Class
 }

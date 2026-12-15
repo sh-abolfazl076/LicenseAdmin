@@ -25,6 +25,8 @@ namespace LicenseAdmin.BusinessLayer.Services
     ///   GetNextCustomerCode   -> کدی که مشتری جدید می‌گیرد (برای نمایش در فرم).
     ///   Save                  -> افزودن (CustomerId = 0) یا ویرایش؛ null = موفق.
     ///   UpdateStatus          -> فعال یا غیرفعال کردن مشتری.
+    ///   Delete                -> حذف مشتری؛ فقط اگر لایسنس یا پیام نداشته باشد (null = حذف شد، وگرنه متن دلیل).
+    ///   GetCount / GetActiveCount / GetInactiveCount -> تعداد کل، فعال و غیرفعال برای کارت‌های بالای لیست.
     /// </summary>
     public class CustomerService
     {
@@ -78,6 +80,10 @@ namespace LicenseAdmin.BusinessLayer.Services
                     return "این شماره بسته برای مشتری دیگری ثبت شده است.";
             }
 
+            // در حالت ویرایش، اگر مشتری در این فاصله حذف شده باشد نباید «ذخیره موفق» نشان داده شود
+            if (info.CustomerId != 0 && _customerRepository.GetById(info.CustomerId) == null)
+                return "این مشتری پیدا نشد؛ ممکن است قبلاً حذف شده باشد.";
+
             Customers customer = new Customers
             {
                 CustomerId = info.CustomerId,
@@ -114,6 +120,52 @@ namespace LicenseAdmin.BusinessLayer.Services
         public void UpdateStatus(int customerId, bool isActive)
         {
             _customerRepository.UpdateStatus(customerId, isActive);
+        }// End Method
+
+
+        /// <summary>
+        /// مشتری را حذف می‌کند و مثل Save یک متن برمی‌گرداند: null یعنی حذف شد،
+        /// در غیر این صورت دلیلِ حذف نشدن که فرم همان را به کاربر نشان می‌دهد.
+        /// قانون‌ها: مشتری باید وجود داشته باشد؛ مشتری‌ای که لایسنس دارد یا برایش پیام/نظرسنجی ثبت شده
+        /// حذف نمی‌شود (چون سابقه لایسنس و دستگاه‌ها از بین می‌رود)؛ برای آن‌ها باید «غیرفعال کردن» استفاده شود.
+        /// </summary>
+        public string Delete(int customerId)
+        {
+            if (_customerRepository.GetById(customerId) == null)
+                return "این مشتری پیدا نشد؛ ممکن است قبلاً حذف شده باشد.";
+
+            if (_customerRepository.HasLicenses(customerId))
+                return "برای این مشتری لایسنس ثبت شده است و حذف نمی‌شود." + Environment.NewLine +
+                       "اگر دیگر نیازی به او ندارید، مشتری را غیرفعال کنید.";
+
+            if (_customerRepository.HasAnnouncements(customerId))
+                return "برای این مشتری پیام یا نظرسنجی ثبت شده است و حذف نمی‌شود." + Environment.NewLine +
+                       "اگر دیگر نیازی به او ندارید، مشتری را غیرفعال کنید.";
+
+            _customerRepository.Delete(customerId);
+
+            return null;
+        }// End Method
+
+
+        // تعداد همه مشتری‌ها (کارت «کل مشتری‌ها»)
+        public int GetCount()
+        {
+            return _customerRepository.GetCount();
+        }// End Method
+
+
+        // تعداد مشتری‌های فعال (کارت «فعال»)
+        public int GetActiveCount()
+        {
+            return _customerRepository.GetActiveCount();
+        }// End Method
+
+
+        // تعداد مشتری‌های غیرفعال (کارت «غیرفعال»)
+        public int GetInactiveCount()
+        {
+            return _customerRepository.GetInactiveCount();
         }// End Method
 
 

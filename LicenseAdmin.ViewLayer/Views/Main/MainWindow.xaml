@@ -134,8 +134,8 @@
 
         <!-- ===== دکمهٔ منوی کناری (متن سفید روی پس‌زمینه آبی) ===== -->
         <Style x:Key="NavButton" TargetType="Button">
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -306,71 +306,88 @@
                                    Foreground="#FFFFFF" HorizontalAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- دکمه‌های منو (بر اساس دسترسی کاربر از کد نمایش داده می‌شوند) -->
-                    <StackPanel Grid.Row="1">
-                        <Button x:Name="btnNavDashboard" Style="{StaticResource NavButton}" Click="btnNavDashboard_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconHome}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="داشبورد" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                    <!-- منوی اصلی: اسکرول‌پذیر تا همه گزینه‌ها، از جمله مدیریت کاربران، نمایش داده شوند -->
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  CanContentScroll="True"
+                                  Focusable="False">
+                        <StackPanel>
+                            <Button x:Name="btnNavDashboard" Style="{StaticResource NavButton}" Click="btnNavDashboard_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconHome}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="داشبورد" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavCustomers" Style="{StaticResource NavButton}" Click="btnNavCustomers_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconUser}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="مشتریان" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                            <Button x:Name="btnNavCustomers" Style="{StaticResource NavButton}" Click="btnNavCustomers_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconUser}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="مشتریان" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavLicenses" Style="{StaticResource NavButton}" Click="btnNavLicenses_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconKey}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="لایسنس‌ها" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                            <Button x:Name="btnNavLicenses" Style="{StaticResource NavButton}" Click="btnNavLicenses_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconKey}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="لایسنس‌ها" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavSettings" Style="{StaticResource NavButton}" Click="btnNavSettings_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconTune}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="تنظیمات سرور" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                            <Button x:Name="btnNavSettings" Style="{StaticResource NavButton}" Click="btnNavSettings_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconTune}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="تنظیمات سرور" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavFeatures" Style="{StaticResource NavButton}" Click="btnNavFeatures_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconPuzzle}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="افزونه‌ها" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                            <Button x:Name="btnNavFeatures" Style="{StaticResource NavButton}" Click="btnNavFeatures_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconPuzzle}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="افزونه‌ها" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavAnnouncements" Style="{StaticResource NavButton}" Click="btnNavAnnouncements_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconMail}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="پیام‌ها و نظرسنجی" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                            <Button x:Name="btnNavAnnouncements" Style="{StaticResource NavButton}" Click="btnNavAnnouncements_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconMail}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="پیام‌ها و نظرسنجی" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavSupport" Style="{StaticResource NavButton}" Click="btnNavSupport_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconHelp}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="پنل پشتیبان" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
+                            <Button x:Name="btnNavSupport" Style="{StaticResource NavButton}" Click="btnNavSupport_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconHelp}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="پنل پشتیبان" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
 
-                        <Button x:Name="btnNavUsers" Style="{StaticResource NavButton}" Click="btnNavUsers_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconUser}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
-                                <TextBlock Text="مدیریت کاربران" Margin="12,0,0,0"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+                            <Button x:Name="btnNavUsers" Style="{StaticResource NavButton}" Click="btnNavUsers_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconUser}" Fill="#FFFFFF" Width="18" Height="18" Stretch="Uniform"/>
+                                    <TextBlock Text="مدیریت کاربران" Margin="12,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
 
                     <!-- کاربر فعلی و خروج -->
                     <StackPanel Grid.Row="2">
                         <Border CornerRadius="12" Background="#26FFFFFF" Padding="12,10" Margin="0,0,0,10">
                             <StackPanel>
-                                <TextBlock x:Name="txtUserName" FontSize="13.5" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                                <TextBlock x:Name="txtUserRole" FontSize="11.5" Opacity="0.85" Foreground="#FFFFFF" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="txtUserName"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#FFFFFF"
+                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap"/>
+                                <TextBlock x:Name="txtUserRole"
+                                           FontSize="11.5"
+                                           Opacity="0.85"
+                                           Foreground="#FFFFFF"
+                                           Margin="0,2,0,0"
+                                           TextTrimming="CharacterEllipsis"
+                                           TextWrapping="NoWrap"/>
                             </StackPanel>
                         </Border>
 

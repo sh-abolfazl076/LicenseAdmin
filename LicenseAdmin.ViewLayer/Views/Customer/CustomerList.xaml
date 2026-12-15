@@ -1,233 +1,132 @@
 ﻿<Window x:Class="LicenseAdmin.ViewLayer.Views.Customer.CustomerList"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="مشتریان"
-        Width="1050"
-        Height="620"
-        MinWidth="820"
-        MinHeight="420"
-        FontFamily="Segoe UI, Tahoma"
-        FontSize="13.5"
+        Width="1180" Height="720" MinWidth="980" MinHeight="560"
+        FontFamily="Segoe UI, Tahoma" FontSize="13"
         FlowDirection="RightToLeft"
         WindowStartupLocation="CenterOwner"
-        Background="#F4F7FD">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        TextElement.Foreground="{DynamicResource TextMainBrush}"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
-    <!-- لیست مشتریان: مثل Login و AddOrEditCustomer مستقل است و همه رنگ‌ها و استایل‌ها همین‌جا تعریف شده‌اند. -->
+    <!-- این پنجره با Material Design ساخته شده؛ تم متریال فقط داخل همین پنجره بارگذاری می‌شود
+         تا ظاهر بقیه‌ی پنجره‌های برنامه تغییر نکند. رنگ‌ها همان پالت آبی LicenseAdmin هستند.
+         جهت پنجره RTL است؛ در RTL مقدار Left/Right برای Margin و Dock یعنی «ابتدا/انتها» (سمت راست = ابتدا). -->
 
     <Window.Resources>
+        <ResourceDictionary>
 
-        <!-- ===== رنگ‌ها (تم آبی) ===== -->
-        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#D6E0F5"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#0D47A1"/>
-        <SolidColorBrush x:Key="AccentPressedBrush" Color="#0A3680"/>
-        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#14213D"/>
-        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5B6B8C"/>
-        <SolidColorBrush x:Key="IconBoxBackgroundBrush" Color="#EAF1FF"/>
-        <SolidColorBrush x:Key="IconBoxBorderBrush" Color="#C9D9F7"/>
-        <SolidColorBrush x:Key="IconBoxHoverBrush" Color="#D9E6FD"/>
-        <SolidColorBrush x:Key="InputBackgroundBrush" Color="#F4F7FD"/>
-        <SolidColorBrush x:Key="InputBorderBrush" Color="#CBD7EE"/>
-        <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D32"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#E53935"/>
+            <ResourceDictionary.MergedDictionaries>
+                <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="Blue" SecondaryColor="LightBlue"/>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Defaults.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <!-- ===== آیکن‌ها (شکل برداری، بدون پکیج) ===== -->
-        <Geometry x:Key="IconUser">M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z</Geometry>
-        <Geometry x:Key="IconCheck">M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z</Geometry>
-        <Geometry x:Key="IconPlus">M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z</Geometry>
-        <Geometry x:Key="IconEdit">M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z</Geometry>
-        <Geometry x:Key="IconLock">M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z</Geometry>
-        <Geometry x:Key="IconSearch">M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z</Geometry>
-        <Geometry x:Key="IconRefresh">M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z</Geometry>
+            <!-- ===== رنگ‌ها (پالت آبی برنامه) ===== -->
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F2F6FD"/>
+            <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
+            <SolidColorBrush x:Key="TextMainBrush" Color="#14213D"/>
+            <SolidColorBrush x:Key="TextMutedBrush" Color="#5B6B8C"/>
+            <SolidColorBrush x:Key="IconBoxBackgroundBrush" Color="#EAF1FF"/>
+            <SolidColorBrush x:Key="DividerBrush" Color="#E6ECF8"/>
+            <SolidColorBrush x:Key="HeaderCellBrush" Color="#F1F5FD"/>
+            <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D32"/>
+            <SolidColorBrush x:Key="SuccessBackgroundBrush" Color="#E8F5E9"/>
+            <SolidColorBrush x:Key="DangerBrush" Color="#C62828"/>
+            <SolidColorBrush x:Key="DangerBackgroundBrush" Color="#FDECEC"/>
+            <SolidColorBrush x:Key="DangerBorderBrush" Color="#F5B5B5"/>
 
-        <!-- آیکن داخل دکمه‌ها: رنگش از رنگ متن دکمه گرفته می‌شود -->
-        <Style x:Key="ButtonIcon" TargetType="Path">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="Height" Value="16"/>
-            <Setter Property="Stretch" Value="Uniform"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-        </Style>
+            <LinearGradientBrush x:Key="HeaderBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0D47A1" Offset="0"/>
+                <GradientStop Color="#1E88E5" Offset="1"/>
+            </LinearGradientBrush>
 
-        <!-- ===== کارت ===== -->
-        <Style x:Key="CardBorder" TargetType="Border">
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
+            <!-- ===== استایل‌ها ===== -->
 
-        <!-- ===== کادر جستجو (با متن راهنما) ===== -->
-        <Style x:Key="AppTextBox" TargetType="TextBox">
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="bd" CornerRadius="12" BorderThickness="1.5"
-                                Background="{StaticResource InputBackgroundBrush}"
-                                BorderBrush="{StaticResource InputBorderBrush}"
-                                Padding="{TemplateBinding Padding}">
-                            <Grid>
-                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              HorizontalScrollBarVisibility="Hidden"
-                                              VerticalScrollBarVisibility="Hidden"/>
-                                <TextBlock x:Name="placeholder" Text="{TemplateBinding Tag}"
-                                           IsHitTestVisible="False" Opacity="0.7"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                           Visibility="Collapsed"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="Text" Value="">
-                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="bd" Property="Background" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <!-- کادر آیکن کارت‌های خلاصه -->
+            <Style x:Key="SummaryIconBox" TargetType="Border">
+                <Setter Property="Width" Value="48"/>
+                <Setter Property="Height" Value="48"/>
+                <Setter Property="CornerRadius" Value="14"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
 
-        <!-- ===== دکمهٔ اصلی (آبی پر) ===== -->
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" CornerRadius="12" Background="{TemplateBinding Background}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentPressedBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <!-- عنوان کوچک کارت خلاصه -->
+            <Style x:Key="SummaryLabel" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+            </Style>
 
-        <!-- ===== دکمهٔ ثانویه (آبی روشن با حاشیه) ===== -->
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" CornerRadius="12" BorderThickness="1"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{StaticResource IconBoxBorderBrush}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <!-- عدد درشت کارت خلاصه -->
+            <Style x:Key="SummaryValue" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="22"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Margin" Value="0,2,0,0"/>
+            </Style>
 
-        <!-- ===== سرستون گرید ===== -->
-        <Style x:Key="GridHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="HorizontalContentAlignment" Value="Right"/>
-        </Style>
+            <!-- دکمه‌های خط‌دار پایین صفحه -->
+            <Style x:Key="FooterButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+                <Setter Property="Width" Value="140"/>
+                <Setter Property="Height" Value="38"/>
+                <Setter Property="Margin" Value="5,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+            </Style>
 
-        <!-- ===== ردیف گرید: با ماوس و انتخاب رنگ می‌شود ===== -->
-        <Style x:Key="GridRow" TargetType="DataGridRow">
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F0F5FF"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+            <!-- دکمه‌ی اصلی پایین صفحه (آبی پر) -->
+            <Style x:Key="FooterPrimaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+                <Setter Property="Width" Value="150"/>
+                <Setter Property="Height" Value="38"/>
+                <Setter Property="Margin" Value="5,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+            </Style>
 
-        <!-- ===== خانهٔ گرید: بدون کادر آبی پیش‌فرض ===== -->
-        <Style x:Key="GridCell" TargetType="DataGridCell">
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="DataGridCell">
-                        <Border Padding="{TemplateBinding Padding}" Background="Transparent">
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <!-- سرستون‌های جدول -->
+            <Style x:Key="GridHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
+                <Setter Property="Background" Value="{StaticResource HeaderCellBrush}"/>
+                <Setter Property="Foreground" Value="{StaticResource TextMainBrush}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+            </Style>
 
-        <!-- ===== متن ستون وضعیت: فعال سبز ، غیرفعال قرمز ===== -->
-        <Style x:Key="StatusText" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsActive}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
+            <!-- متن عددی داخل جدول (کد، شماره، تلفن، تاریخ): چپ‌به‌راست ولی از سمت ابتدا چیده می‌شود -->
+            <Style x:Key="NumberText" TargetType="TextBlock">
+                <Setter Property="FlowDirection" Value="LeftToRight"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
 
+            <!-- دکمه‌ی پاک کردن جستجو: فقط وقتی متن جستجو خالی نیست دیده می‌شود -->
+            <Style x:Key="ClearSearchButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignIconButton}">
+                <Setter Property="Width" Value="32"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+                <Setter Property="Margin" Value="0,0,6,0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Text, ElementName=txtSearch}" Value="">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+        </ResourceDictionary>
     </Window.Resources>
 
     <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- ===== نوار بالا: عنوان یک‌خطی + جستجو + دکمه‌ها ===== -->
-        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="16,12" Margin="0,0,0,14">
+        <!-- ================= هدر: عنوان ، جستجو ، بروزرسانی ================= -->
+        <materialDesign:Card Grid.Row="0" Margin="0,0,0,14" Padding="22,14"
+                             UniformCornerRadius="16"
+                             materialDesign:ElevationAssist.Elevation="Dp4"
+                             Background="{StaticResource HeaderBackgroundBrush}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -235,114 +134,346 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- عنوان -->
+                <!-- آیکن و عنوان -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Data="{StaticResource IconUser}" Fill="{StaticResource AccentBrush}"
-                          Width="22" Height="22" Stretch="Uniform" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="txtTitle" Text="مشتریان" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0"
-                               VerticalAlignment="Center" Foreground="{StaticResource PrimaryTextBrush}"/>
+                    <Border Width="50" Height="50" CornerRadius="14" Background="#26FFFFFF">
+                        <materialDesign:PackIcon Kind="AccountGroup" Width="30" Height="30"
+                                                 Foreground="White"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="txtTitle" Text="مدیریت مشتریان" FontSize="19" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock x:Name="txtSubtitle" Text="مشتری‌ها را ثبت، جستجو و مدیریت کنید" FontSize="12"
+                                   Margin="0,3,0,0" Foreground="White" Opacity="0.85"/>
+                    </StackPanel>
                 </StackPanel>
 
-                <!-- جستجو: با Enter یا دکمه جستجو انجام می‌شود -->
-                <Grid Grid.Column="1" Margin="20,0">
+                <!-- نوار جستجو -->
+                <Border Grid.Column="1" Height="44" CornerRadius="22" Background="White"
+                        MaxWidth="560" Margin="28,0" VerticalAlignment="Center">
+                    <DockPanel LastChildFill="True">
+                        <materialDesign:PackIcon DockPanel.Dock="Left" Kind="Magnify" Width="22" Height="22"
+                                                 Margin="16,0,6,0" VerticalAlignment="Center"
+                                                 Foreground="{StaticResource AccentBrush}"/>
+                        <Button DockPanel.Dock="Right" x:Name="btnClearSearch" Click="btnClearSearch_Click"
+                                Style="{StaticResource ClearSearchButton}" ToolTip="پاک کردن جستجو (Esc)">
+                            <materialDesign:PackIcon Kind="Close" Width="18" Height="18"/>
+                        </Button>
+                        <TextBox x:Name="txtSearch"
+                                 Style="{StaticResource MaterialDesignTextBox}"
+                                 materialDesign:HintAssist.Hint="جستجو در کد، شماره بسته، نام، موبایل، تلفن یا ایمیل"
+                                 materialDesign:TextFieldAssist.DecorationVisibility="Collapsed"
+                                 BorderThickness="0" Background="Transparent" FontSize="14"
+                                 VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                 TextChanged="txtSearch_TextChanged"
+                                 KeyDown="txtSearch_KeyDown"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- بروزرسانی -->
+                <Button Grid.Column="2" x:Name="btnRefresh" Click="btnRefresh_Click"
+                        Style="{StaticResource MaterialDesignIconButton}"
+                        Width="44" Height="44" Foreground="White"
+                        ToolTip="بروزرسانی لیست (F5)">
+                    <materialDesign:PackIcon Kind="Refresh" Width="24" Height="24"/>
+                </Button>
+            </Grid>
+        </materialDesign:Card>
+
+        <!-- ================= کارت‌های خلاصه ================= -->
+        <UniformGrid x:Name="pnlSummary" Grid.Row="1" Columns="3" Margin="-6,0,-6,14">
+
+            <!-- کل مشتری‌ها -->
+            <materialDesign:Card Margin="6,0" Padding="16" UniformCornerRadius="14"
+                                 materialDesign:ElevationAssist.Elevation="Dp2"
+                                 Background="{StaticResource CardBackgroundBrush}">
+                <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource SummaryIconBox}" Background="{StaticResource IconBoxBackgroundBrush}">
+                        <materialDesign:PackIcon Kind="AccountMultipleOutline" Width="26" Height="26"
+                                                 Foreground="{StaticResource AccentBrush}"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="کل مشتری‌ها" Style="{StaticResource SummaryLabel}"/>
+                        <TextBlock x:Name="txtTotalCount" Text="0" Style="{StaticResource SummaryValue}"
+                                   Foreground="{StaticResource AccentBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:Card>
+
+            <!-- مشتری‌های فعال -->
+            <materialDesign:Card Margin="6,0" Padding="16" UniformCornerRadius="14"
+                                 materialDesign:ElevationAssist.Elevation="Dp2"
+                                 Background="{StaticResource CardBackgroundBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource SummaryIconBox}" Background="{StaticResource SuccessBackgroundBrush}">
+                        <materialDesign:PackIcon Kind="AccountCheckOutline" Width="26" Height="26"
+                                                 Foreground="{StaticResource SuccessBrush}"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="مشتری‌های فعال" Style="{StaticResource SummaryLabel}"/>
+                        <TextBlock x:Name="txtActiveCount" Text="0" Style="{StaticResource SummaryValue}"
+                                   Foreground="{StaticResource SuccessBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:Card>
+
+            <!-- مشتری‌های غیرفعال -->
+            <materialDesign:Card Margin="6,0" Padding="16" UniformCornerRadius="14"
+                                 materialDesign:ElevationAssist.Elevation="Dp2"
+                                 Background="{StaticResource CardBackgroundBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource SummaryIconBox}" Background="{StaticResource DangerBackgroundBrush}">
+                        <materialDesign:PackIcon Kind="AccountCancelOutline" Width="26" Height="26"
+                                                 Foreground="{StaticResource DangerBrush}"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="مشتری‌های غیرفعال" Style="{StaticResource SummaryLabel}"/>
+                        <TextBlock x:Name="txtInactiveCount" Text="0" Style="{StaticResource SummaryValue}"
+                                   Foreground="{StaticResource DangerBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:Card>
+        </UniformGrid>
+
+        <!-- ================= کارت جدول ================= -->
+        <materialDesign:Card Grid.Row="2" UniformCornerRadius="16"
+                             materialDesign:ElevationAssist.Elevation="Dp2"
+                             Background="{StaticResource CardBackgroundBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- نوار بالای جدول: فیلتر وضعیت و تعداد -->
+                <Grid Grid.Row="0" Margin="16,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBox x:Name="txtSearch" Grid.Column="0" Style="{StaticResource AppTextBox}"
-                             Tag="جستجو: کد مشتری، شماره بسته، نام، موبایل یا تلفن"
-                             KeyDown="txtSearch_KeyDown"/>
+                    <StackPanel x:Name="pnlFilter" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <RadioButton x:Name="rbAll" GroupName="StatusFilter" IsChecked="True" Content="همه"
+                                     Margin="0,0,8,0" Click="rbFilter_Click"
+                                     Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineRadioButton}"/>
+                        <RadioButton x:Name="rbActive" GroupName="StatusFilter" Content="فعال"
+                                     Margin="0,0,8,0" Click="rbFilter_Click"
+                                     Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineRadioButton}"/>
+                        <RadioButton x:Name="rbInactive" GroupName="StatusFilter" Content="غیرفعال"
+                                     Click="rbFilter_Click"
+                                     Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineRadioButton}"/>
+                    </StackPanel>
 
-                    <Button x:Name="btnSearch" Grid.Column="1" Style="{StaticResource SecondaryButton}"
-                            Margin="8,0,0,0" Click="btnSearch_Click">
+                    <Border Grid.Column="2" CornerRadius="14" Padding="12,6"
+                            Background="{StaticResource IconBoxBackgroundBrush}" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconSearch}"/>
-                            <TextBlock Text="جستجو" VerticalAlignment="Center"/>
+                            <materialDesign:PackIcon Kind="FormatListBulleted" Width="18" Height="18"
+                                                     Margin="0,0,6,0" VerticalAlignment="Center"
+                                                     Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="تعداد نمایش‌داده‌شده:" Foreground="{StaticResource TextMutedBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="txtCount" Text="0" FontWeight="Bold"
+                                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Button>
-
-                    <Button x:Name="btnRefresh" Grid.Column="2" Style="{StaticResource SecondaryButton}"
-                            Margin="8,0,0,0" Click="btnRefresh_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconRefresh}"/>
-                            <TextBlock Text="بروزرسانی" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                    </Border>
                 </Grid>
 
-                <!-- دکمه‌های کار روی مشتری -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button x:Name="btnNew" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="btnNew_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconPlus}"/>
-                            <TextBlock Text="مشتری جدید" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                <!-- نوار بارگذاری (هنگام خواندن از دیتابیس دیده می‌شود؛ جایش همیشه رزرو است تا صفحه نپرد) -->
+                <ProgressBar x:Name="prgLoading" Grid.Row="1" Height="3" IsIndeterminate="True"
+                             Visibility="Hidden" BorderThickness="0"
+                             Background="{StaticResource DividerBrush}"
+                             Foreground="{StaticResource AccentBrush}"/>
 
-                    <Button x:Name="btnEdit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
-                            IsEnabled="False" Click="btnEdit_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconEdit}"/>
-                            <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                <Grid Grid.Row="2">
+                    <DataGrid x:Name="gridCustomers"
+                              Style="{StaticResource MaterialDesignDataGrid}"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" SelectionUnit="FullRow"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="{StaticResource DividerBrush}"
+                              BorderThickness="0" Background="Transparent"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                              RowHeight="54"
+                              materialDesign:DataGridAssist.CellPadding="14,6"
+                              materialDesign:DataGridAssist.ColumnHeaderPadding="14,10"
+                              ColumnHeaderStyle="{StaticResource GridHeader}"
+                              SelectionChanged="gridCustomers_SelectionChanged"
+                              MouseDoubleClick="gridCustomers_MouseDoubleClick">
+                        <DataGrid.Columns>
 
-                    <!-- فقط در حالت انتخاب مشتری دیده می‌شود (مثلاً هنگام ساخت لایسنس) -->
-                    <Button x:Name="btnSelect" Style="{StaticResource PrimaryButton}" Visibility="Collapsed"
-                            IsEnabled="False" Click="btnSelect_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconCheck}"/>
-                            <TextBlock Text="انتخاب" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                            <DataGridTextColumn Header="کد مشتری" Binding="{Binding CustomerCode}" Width="105"
+                                                ElementStyle="{StaticResource NumberText}"/>
 
-                    <!-- متن این دکمه از کد عوض می‌شود: «غیرفعال کردن» یا «فعال کردن» -->
-                    <Button x:Name="btnStatus" Style="{StaticResource SecondaryButton}"
-                            IsEnabled="False" Click="btnStatus_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconLock}"/>
-                            <TextBlock x:Name="txtStatusButton" Text="غیرفعال کردن" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                            <DataGridTextColumn Header="شماره بسته" Binding="{Binding PackageNumber}" Width="120"
+                                                ElementStyle="{StaticResource NumberText}"/>
+
+                            <!-- نام: دایره‌ی حرف اول + نام کامل + ایمیل (اگر ثبت شده باشد) -->
+                            <DataGridTemplateColumn Header="نام و نام خانوادگی" Width="*" MinWidth="240" SortMemberPath="FullName">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="36" Height="36" CornerRadius="18"
+                                                    Background="{StaticResource IconBoxBackgroundBrush}">
+                                                <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="Bold"
+                                                           Foreground="{StaticResource AccentBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FullName}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Email}" FontSize="11.5"
+                                                           FlowDirection="LeftToRight" HorizontalAlignment="Left"
+                                                           Foreground="{StaticResource TextMutedBrush}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Email}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Email}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="موبایل" Binding="{Binding Mobile}" Width="140"
+                                                ElementStyle="{StaticResource NumberText}"/>
+
+                            <DataGridTextColumn Header="تلفن" Binding="{Binding Phone}" Width="130"
+                                                ElementStyle="{StaticResource NumberText}"/>
+
+                            <DataGridTextColumn Header="تاریخ ثبت" Binding="{Binding CreatedAtText}" Width="120"
+                                                SortMemberPath="CreatedAt"
+                                                ElementStyle="{StaticResource NumberText}"/>
+
+                            <!-- وضعیت: برچسب رنگی (سبز فعال / قرمز غیرفعال) -->
+                            <DataGridTemplateColumn Header="وضعیت" Width="120" SortMemberPath="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="badge" CornerRadius="12" Padding="10,3"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                Background="{StaticResource DangerBackgroundBrush}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse x:Name="dot" Width="7" Height="7" Margin="0,0,6,0"
+                                                         VerticalAlignment="Center"
+                                                         Fill="{StaticResource DangerBrush}"/>
+                                                <TextBlock x:Name="lbl" Text="{Binding Status}" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource DangerBrush}"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                <Setter TargetName="badge" Property="Background" Value="{StaticResource SuccessBackgroundBrush}"/>
+                                                <Setter TargetName="dot" Property="Fill" Value="{StaticResource SuccessBrush}"/>
+                                                <Setter TargetName="lbl" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- حالت خالی: وقتی هیچ مشتری‌ای برای نمایش نیست -->
+                    <StackPanel x:Name="pnlEmpty" Visibility="Collapsed" IsHitTestVisible="False"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Width="88" Height="88" CornerRadius="44" HorizontalAlignment="Center"
+                                Background="{StaticResource IconBoxBackgroundBrush}">
+                            <materialDesign:PackIcon Kind="AccountSearchOutline" Width="46" Height="46"
+                                                     Foreground="{StaticResource AccentBrush}"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="مشتری‌ای پیدا نشد" FontSize="16" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                        <TextBlock Text="عبارت جستجو یا فیلتر وضعیت را تغییر دهید، یا مشتری جدید ثبت کنید."
+                                   HorizontalAlignment="Center" Foreground="{StaticResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
-        </Border>
+        </materialDesign:Card>
 
-        <!-- ===== جدول مشتریان ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="2" ClipToBounds="True">
-            <DataGrid x:Name="gridCustomers"
-                      AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      SelectionMode="Single"
-                      SelectionUnit="FullRow"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      HorizontalGridLinesBrush="#E6ECF8"
-                      BorderThickness="0"
-                      Background="Transparent"
-                      CanUserAddRows="False"
-                      CanUserResizeRows="False"
-                      ColumnHeaderStyle="{StaticResource GridHeader}"
-                      RowStyle="{StaticResource GridRow}"
-                      CellStyle="{StaticResource GridCell}"
-                      SelectionChanged="gridCustomers_SelectionChanged"
-                      MouseDoubleClick="gridCustomers_MouseDoubleClick">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="کد مشتری" Binding="{Binding CustomerCode}" Width="100"/>
-                    <DataGridTextColumn Header="شماره بسته" Binding="{Binding PackageNumber}" Width="120"/>
-                    <DataGridTextColumn Header="نام و نام خانوادگی" Binding="{Binding FullName}" Width="*"/>
-                    <DataGridTextColumn Header="موبایل" Binding="{Binding Mobile}" Width="140"/>
-                    <DataGridTextColumn Header="تلفن" Binding="{Binding Phone}" Width="130"/>
-                    <DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="100"
-                                        ElementStyle="{StaticResource StatusText}"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
+        <!-- ================= دکمه‌های پایین ================= -->
+        <materialDesign:Card Grid.Row="3" Margin="0,14,0,0" Padding="14,12" UniformCornerRadius="16"
+                             materialDesign:ElevationAssist.Elevation="Dp2"
+                             Background="{StaticResource CardBackgroundBrush}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
 
-        <!-- ===== تعداد ردیف‌ها ===== -->
-        <TextBlock x:Name="txtCount" Grid.Row="2" Margin="6,10,0,0" FontSize="12.5"
-                   Foreground="{StaticResource SecondaryTextBrush}"/>
+                <Button x:Name="btnNew" Click="btnNew_Click" Style="{StaticResource FooterPrimaryButton}"
+                        ToolTip="مشتری جدید (Ctrl+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="PlusBold" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="مشتری جدید" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnEdit" Click="btnEdit_Click" IsEnabled="False" Style="{StaticResource FooterButton}"
+                        ToolTip="ویرایش مشتری انتخاب‌شده (دابل‌کلیک روی ردیف)">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Edit" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnDelete" Click="btnDelete_Click" IsEnabled="False" Style="{StaticResource FooterButton}"
+                        Foreground="{StaticResource DangerBrush}" BorderBrush="{StaticResource DangerBorderBrush}"
+                        ToolTip="حذف مشتری انتخاب‌شده (Delete)">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Delete" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="حذف" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnStatus" Click="btnStatus_Click" IsEnabled="False" Style="{StaticResource FooterButton}"
+                        Width="160" ToolTip="فعال یا غیرفعال کردن مشتری انتخاب‌شده">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon x:Name="iconStatus" Kind="AccountCancelOutline" Width="20" Height="20"
+                                                 Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="txtStatusCaption" Text="غیرفعال کردن" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnSelect" Click="btnSelect_Click" IsEnabled="False" Visibility="Collapsed"
+                        Style="{StaticResource FooterPrimaryButton}" ToolTip="انتخاب مشتری (دابل‌کلیک روی ردیف)">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Check" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="انتخاب" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnClose" Click="btnClose_Click" Style="{StaticResource FooterButton}"
+                        ToolTip="بستن پنجره (Esc)">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ExitToApp" Width="20" Height="20" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="بستن" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+            </StackPanel>
+        </materialDesign:Card>
+
     </Grid>
 </Window>

@@ -10,39 +10,23 @@ using LicenseAdmin.ViewLayer.Container;
 namespace LicenseAdmin.ViewLayer.Views.Customer
 {
     /// <summary>
-    /// فرم افزودن یا ویرایش یک مشتری (فایل AddOrEditCustomer.xaml بدون تغییر مانده است).
-    ///
-    /// یک فرم برای دو کار:
-    ///   - new AddOrEditCustomer()          -> مشتری جدید (کد مشتری خودکار نشان داده می‌شود).
-    ///   - new AddOrEditCustomer(customer)  -> ویرایش مشتری موجود.
-    ///
-    /// «شماره بسته» همان کد پشتیبانی مشتری است که پشتیبان در پنل پشتیبان می‌زند.
-    /// این فرم فقط متن‌ها را می‌خواند و به CustomerService.Save می‌دهد؛ قانون‌ها
-    /// (نام لازم است، شماره بسته یکتا باشد) آنجا بررسی می‌شوند و اگر مشکلی باشد همان
-    /// متن را نشان می‌دهیم.
-    ///
-    /// بعد از ذخیره موفق DialogResult = true می‌شود تا لیست دوباره خوانده شود.
-    /// پیام موفقیت نشان داده نمی‌شود؛ فقط مشکل‌ها گفته می‌شوند.
+    /// فرم فشرده افزودن و ویرایش مشتری.
     /// </summary>
     public partial class AddOrEditCustomer : Window
     {
         #region Fields
 
         private readonly CustomerService _customerService = new CustomerService();
-
-        // مشتری در حال ویرایش (در حالت افزودن null است)
         private readonly CustomerInfo _customer;
 
         #endregion
 
+        #region Constructors
 
-        #region Constructor
-
-        // حالت افزودن
+        // فرم مشتری جدید را آماده می‌کند.
         public AddOrEditCustomer()
         {
             InitializeComponent();
-
             Title = "مشتری جدید";
 
             try
@@ -51,22 +35,22 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
             }
             catch (Exception ex)
             {
-                CustomMessageBox.Show("خواندن اطلاعات انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
-                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+                CustomMessageBox.Show("دریافت کد مشتری انجام نشد:" + Environment.NewLine +
+                    ex.GetBaseException().Message, "خطا",
+                    CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Constructor
 
-
-        // حالت ویرایش
+        // فرم را با اطلاعات مشتری موجود پر می‌کند.
         public AddOrEditCustomer(CustomerInfo customer)
         {
             InitializeComponent();
-
             _customer = customer;
             Title = "ویرایش مشتری";
 
             txtCode.Text = customer.CustomerCode;
-            txtPackageNumber.Text = customer.PackageNumber.HasValue ? customer.PackageNumber.Value.ToString() : string.Empty;
+            txtPackageNumber.Text = customer.PackageNumber.HasValue
+                ? customer.PackageNumber.Value.ToString() : string.Empty;
             txtFirstName.Text = customer.FirstName;
             txtLastName.Text = customer.LastName;
             txtNationalId.Text = customer.NationalId;
@@ -79,24 +63,21 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
 
         #endregion
 
-
         #region Event Handlers
 
-        // اطلاعات فرم را برمی‌دارد و ذخیره می‌کند
+        // اطلاعات ورودی را اعتبارسنجی و ذخیره می‌کند.
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
-            // شماره بسته اختیاری است، ولی اگر نوشته شده باید عدد باشد
             long? packageNumber = null;
             string packageText = txtPackageNumber.Text.Trim();
 
             if (packageText.Length > 0)
             {
                 long parsed;
-
                 if (!long.TryParse(packageText, out parsed))
                 {
-                    CustomMessageBox.Show("شماره بسته باید فقط عدد باشد.", "هشدار",
-                        CustomMessageType.Warning, CustomMessageButtons.OK);
+                    CustomMessageBox.Show("شماره بسته باید فقط شامل عدد باشد.",
+                        "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
                     txtPackageNumber.Focus();
                     return;
                 }
@@ -120,12 +101,12 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
 
             try
             {
-                // null یعنی ذخیره شد ، وگرنه دلیل ذخیره نشدن
                 string error = _customerService.Save(info);
 
                 if (error != null)
                 {
-                    CustomMessageBox.Show(error, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
+                    CustomMessageBox.Show(error, "هشدار",
+                        CustomMessageType.Warning, CustomMessageButtons.OK);
                     return;
                 }
 
@@ -133,18 +114,18 @@ namespace LicenseAdmin.ViewLayer.Views.Customer
             }
             catch (Exception ex)
             {
-                CustomMessageBox.Show("ذخیره‌سازی انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
-                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+                CustomMessageBox.Show("ذخیره‌سازی انجام نشد:" + Environment.NewLine +
+                    ex.GetBaseException().Message, "خطا",
+                    CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event
 
-
+        // فرم را بدون ذخیره می‌بندد.
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
         }// End Event
 
         #endregion
-
     }// A.End Class
 }
