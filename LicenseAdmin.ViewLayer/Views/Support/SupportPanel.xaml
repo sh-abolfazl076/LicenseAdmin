@@ -593,47 +593,76 @@
         </Grid>
 
         <!-- ================= هدر رنگی: تمام عرض فرم ================= -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,14">
+        <!-- ================= هدر گرادیانی (ارتفاع کم) ================= -->
+        <Border Grid.Row="0" Padding="20,8">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2B1B5E" Offset="0"/>
+                    <GradientStop Color="#1A2A6C" Offset="0.45"/>
+                    <GradientStop Color="#0E3A4F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Border.Effect>
-                <DropShadowEffect Color="#0A3680" BlurRadius="12" ShadowDepth="2" Opacity="0.28"/>
+                <DropShadowEffect Color="#0A1028" BlurRadius="10" ShadowDepth="2" Opacity="0.28"/>
             </Border.Effect>
-            <StackPanel Orientation="Horizontal">
-                <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFFF">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#0A3680" BlurRadius="10" ShadowDepth="2" Opacity="0.35"/>
-                    </Border.Effect>
-                    <materialDesign:PackIcon Kind="Headset" Width="28" Height="28" Foreground="{StaticResource AccentBrush}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="پنل پشتیبان" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                    <TextBlock Text="وضعیت لایسنس و پشتیبانی مشتری با شماره بسته" FontSize="12"
-                               Margin="0,3,0,0" Foreground="{StaticResource HeaderSubTextBrush}"/>
+
+            <Grid>
+                <Ellipse Width="120" Height="120" Fill="#18FFFFFF"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-45,-50,0,0" IsHitTestVisible="False"/>
+                <Ellipse Width="70" Height="70" Fill="#12FFFFFF"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Margin="0,0,-25,-30" IsHitTestVisible="False"/>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="#F2B33D">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.25"/>
+                        </Border.Effect>
+                        <materialDesign:PackIcon Kind="Headset"
+                                         Width="20" Height="20"
+                                         Foreground="#1E1B4B"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center"
+                                         FlowDirection="LeftToRight"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="پنل پشتیبان"
+                           FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                        <TextBlock Text="وضعیت لایسنس و پشتیبانی مشتری با شماره بسته"
+                           FontSize="11" Margin="0,1,0,0"
+                           Foreground="{StaticResource HeaderSubTextBrush}"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </Grid>
         </Border>
 
         <!-- ================= نوار جستجو: شماره بسته (Enter) و خروج (Esc) ================= -->
+        <!-- ================= نوار جستجو ================= -->
         <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="18,14,18,0" Padding="12,10">
-            <DockPanel LastChildFill="False">
-                <TextBox x:Name="txtPackage" Width="340" Style="{StaticResource AppTextBox}"
-                         Tag="شماره بسته مشتری را بنویسید" KeyDown="txtPackage_KeyDown"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
 
-                <Button x:Name="btnSearch" Style="{StaticResource PrimaryButton}" Width="130" Margin="10,0,0,0"
-                        IsDefault="True" Click="btnSearch_Click">
+                <TextBox x:Name="txtPackage" Width="340" Style="{StaticResource AppTextBox}"
+                 Margin="0,0,10,0"
+                 Tag="شماره بسته مشتری را بنویسید" KeyDown="txtPackage_KeyDown"/>
+
+                <Button x:Name="btnSearch" Style="{StaticResource PrimaryButton}"
+                Width="130" Margin="0,0,8,0"
+                IsDefault="True" Click="btnSearch_Click">
                     <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
                         <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Magnify"/>
-                        <TextBlock Text="جستجو"/>
+                        <TextBlock Text="جستجو" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
 
-                <Button DockPanel.Dock="Right" Style="{StaticResource NeutralButton}" Width="120" IsCancel="True">
+                <Button Style="{StaticResource NeutralButton}" Width="120" IsCancel="True">
                     <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
                         <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="ExitToApp"/>
-                        <TextBlock Text="خروج"/>
+                        <TextBlock Text="خروج" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-            </DockPanel>
+
+            </StackPanel>
         </Border>
 
         <!-- ===== نتیجه: اطلاعات مشتری + نتیجه‌گیری برای پشتیبان (قبل از جستجو پنهان است) ===== -->

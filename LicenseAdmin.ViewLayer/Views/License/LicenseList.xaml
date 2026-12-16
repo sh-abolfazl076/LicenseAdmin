@@ -56,11 +56,6 @@
         <SolidColorBrush x:Key="RowHoverBrush" Color="#EEF4FF"/>
         <SolidColorBrush x:Key="RowSelectedBrush" Color="#8FBCF6"/>
 
-        <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#1976D2" Offset="0"/>
-            <GradientStop Color="#0D47A1" Offset="1"/>
-        </LinearGradientBrush>
-
         <!-- پس‌زمینه‌ی پنجره: گرادیان آبی بسیار روشن + حباب‌های محو -->
         <LinearGradientBrush x:Key="WindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#E6EFFD" Offset="0"/>
@@ -121,7 +116,7 @@
             </Setter>
         </Style>
 
-        <!-- ===== دکمه‌ها: بلند (۴۲) و گرد ، مثل AddOrEditLicense ===== -->
+        <!-- ===== دکمه‌ها: بلند (۴۰) و گرد ، مثل AddOrEditLicense ===== -->
 
         <!-- آیکن داخل دکمه: رنگش از رنگ متن دکمه گرفته می‌شود (داخل پنل چپ‌به‌راست ، آیکن سمت چپ متن) -->
         <Style x:Key="ButtonIcon" TargetType="materialDesign:PackIcon">
@@ -167,8 +162,7 @@
             </Setter>
         </Style>
 
-        <!-- پایه‌ی دکمه‌های رنگی: رنگ متن ، پس‌زمینه و حاشیه از استایل‌های رنگی زیر می‌آید.
-             با ماوس ، حاشیه هم‌رنگ متن می‌شود و یک لایه‌ی تیره‌ی کم‌رنگ روی دکمه می‌افتد -->
+        <!-- پایه‌ی دکمه‌های رنگی -->
         <Style x:Key="ToneButton" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
@@ -263,7 +257,7 @@
             <Setter Property="BorderBrush" Value="#CFD8DC"/>
         </Style>
 
-        <!-- ===== کادر جستجو (همان AppTextBox فرم‌ها ، با متن راهنما از Tag) ===== -->
+        <!-- ===== کادر جستجو ===== -->
         <Style x:Key="AppTextBox" TargetType="TextBox">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="12,0"/>
@@ -310,7 +304,7 @@
             </Setter>
         </Style>
 
-        <!-- دکمه‌ی کوچک پاک کردن جستجو: فقط وقتی متن جستجو خالی نیست دیده می‌شود -->
+        <!-- دکمه‌ی کوچک پاک کردن جستجو -->
         <Style x:Key="ClearSearchButton" TargetType="Button">
             <Setter Property="Width" Value="28"/>
             <Setter Property="Height" Value="28"/>
@@ -339,8 +333,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- چیپ فیلتر وضعیت: گرد ، با نقطه‌ی رنگی ؛ با ماوس لبه‌اش پررنگ می‌شود ؛ انتخاب‌شده با رنگ خودش پر می‌شود.
-             رنگ اصلی هر چیپ در Tag نگه داشته می‌شود (استایل‌های رنگی زیر آن را می‌دهند) -->
+        <!-- چیپ فیلتر وضعیت -->
         <Style x:Key="FilterChip" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
@@ -419,9 +412,7 @@
             <Setter Property="Tag" Value="{StaticResource PurpleBrush}"/>
         </Style>
 
-        <!-- ===== جدول: ستون‌ها و ردیف‌ها با خط جداکننده ===== -->
-
-        <!-- دستگیره‌ی تغییر عرض ستون (نامرئی) -->
+        <!-- ===== جدول ===== -->
         <Style x:Key="HeaderGripper" TargetType="Thumb">
             <Setter Property="Width" Value="8"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -435,7 +426,6 @@
             </Setter>
         </Style>
 
-        <!-- سرستون: پس‌زمینه‌ی آبی روشن ، خط پایین و خط بین ستون‌ها ، فلش مرتب‌سازی -->
         <Style x:Key="GridHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,0"/>
@@ -484,7 +474,6 @@
             </Setter>
         </Style>
 
-        <!-- ردیف: راه‌راه ، رنگ هنگام موس و انتخاب ؛ لایسنس قفل‌شده کم‌رنگ‌تر است -->
         <Style x:Key="GridRow" TargetType="DataGridRow">
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
@@ -516,7 +505,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- خانه: خط راست و پایین ، تا هر ستون و هر ردیف از هم جدا دیده شوند -->
         <Style x:Key="GridCell" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="{StaticResource GridLineBrush}"/>
@@ -540,14 +528,12 @@
             </Setter>
         </Style>
 
-        <!-- متن داخل خانه‌های عددی (کد، شماره، تاریخ): وسط‌چین و چپ‌به‌راست -->
         <Style x:Key="NumberText" TargetType="TextBlock">
             <Setter Property="FlowDirection" Value="LeftToRight"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- ستون سریال: فونت ثابت‌عرض و چپ‌به‌راست تا سریال درست خوانده شود -->
         <Style x:Key="SerialText" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="12.5"/>
@@ -556,7 +542,6 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- ستون پشتیبانی: «ندارد» کم‌رنگ ، «تمام شده» قرمز -->
         <Style x:Key="SupportText" TargetType="TextBlock">
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -573,7 +558,7 @@
 
     </Window.Resources>
 
-    <!-- Grid ریشه RightToLeft است ؛ همه‌ی محتوا از راست شروع می‌شود -->
+    <!-- Grid ریشه RightToLeft است -->
     <Grid FlowDirection="RightToLeft">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -582,7 +567,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- ================= پس‌زمینه‌ی تزئینی (حباب‌های محو) ================= -->
+        <!-- ================= پس‌زمینه‌ی تزئینی ================= -->
         <Grid Grid.Row="0" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
             <Ellipse Width="520" Height="520" Fill="{StaticResource BlobBlueBrush}"
                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-160,40,0,0"/>
@@ -590,30 +575,50 @@
                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-140,-120"/>
         </Grid>
 
-        <!-- ================= هدر رنگی: تمام عرض فرم ================= -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,14">
+        <!-- ================= هدر گرادیانی (ارتفاع کمتر) ================= -->
+        <!-- ================= هدر گرادیانی (ارتفاع کم) ================= -->
+        <Border Grid.Row="0" Padding="20,8">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2B1B5E" Offset="0"/>
+                    <GradientStop Color="#1A2A6C" Offset="0.45"/>
+                    <GradientStop Color="#0E3A4F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Border.Effect>
-                <DropShadowEffect Color="#0A3680" BlurRadius="12" ShadowDepth="2" Opacity="0.28"/>
+                <DropShadowEffect Color="#0A1028" BlurRadius="10" ShadowDepth="2" Opacity="0.28"/>
             </Border.Effect>
-            <StackPanel Orientation="Horizontal">
-                <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFFF">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#0A3680" BlurRadius="10" ShadowDepth="2" Opacity="0.35"/>
-                    </Border.Effect>
-                    <Image Source="{StaticResource WindowLogo}" Width="32" Height="32"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="مدیریت لایسنس‌ها" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                    <TextBlock Text="سریال‌ها، دستگاه‌ها، افزونه‌ها و پشتیبانی مشتری‌ها" FontSize="12"
-                               Margin="0,3,0,0" Foreground="{StaticResource HeaderSubTextBrush}"/>
-                </StackPanel>
-            </StackPanel>
-        </Border>
 
-        <!-- ================= یک ردیف برای همه‌ی دکمه‌ها (بالای صفحه) =================
-             همه‌ی دکمه‌ها هم‌اندازه‌اند (UniformGrid) و با کوچک شدن پنجره کوچک می‌شوند ؛ متن و آیکن داخل دکمه
-             هم با Viewbox کوچک می‌شود تا بریده نشود. دکمه‌ی پنهان (مثلاً افزونه‌ها بدون دسترسی) جا نمی‌گیرد. -->
+            <Grid>
+                <Ellipse Width="120" Height="120" Fill="#18FFFFFF"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-45,-50,0,0" IsHitTestVisible="False"/>
+                <Ellipse Width="70" Height="70" Fill="#12FFFFFF"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Margin="0,0,-25,-30" IsHitTestVisible="False"/>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="#F2B33D">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.25"/>
+                        </Border.Effect>
+                        <materialDesign:PackIcon Kind="ShieldKeyOutline"
+                                         Width="20" Height="20"
+                                         Foreground="#1E1B4B"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center"
+                                         FlowDirection="LeftToRight"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="مدیریت لایسنس‌ها" FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                        <TextBlock Text="سریال‌ها، دستگاه‌ها، افزونه‌ها و پشتیبانی مشتری‌ها" FontSize="11"
+                           Margin="0,1,0,0" Foreground="{StaticResource HeaderSubTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
+        <!-- ================= یک ردیف برای همه‌ی دکمه‌ها ================= -->
         <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="18,14,18,0" Padding="10,9">
             <UniformGrid Rows="1" MaxWidth="1700" HorizontalAlignment="Stretch">
 
@@ -730,7 +735,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- جستجو: آیکن + کادر ورودی + دکمه‌ی پاک کردن -->
+                    <!-- جستجو -->
                     <DockPanel Grid.Column="0" LastChildFill="True">
                         <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" BorderThickness="1"
                                 Margin="0,0,10,0" VerticalAlignment="Center"
@@ -770,7 +775,7 @@
                                      Style="{StaticResource ChipPurple}" Click="rbFilter_Click"/>
                     </StackPanel>
 
-                    <!-- تعداد ردیف‌های نمایش‌داده‌شده -->
+                    <!-- تعداد -->
                     <Border Grid.Column="2" CornerRadius="9" Padding="10,4" VerticalAlignment="Center"
                             Background="{StaticResource IconBoxBackgroundBrush}"
                             BorderBrush="{StaticResource IconBoxBorderBrush}" BorderThickness="1">
@@ -783,7 +788,7 @@
                     </Border>
                 </Grid>
 
-                <!-- نوار بارگذاری (جایش همیشه رزرو است تا صفحه نپرد) -->
+                <!-- نوار بارگذاری -->
                 <ProgressBar x:Name="prgLoading" Grid.Row="1" Height="3" IsIndeterminate="True"
                              Visibility="Hidden" BorderThickness="0"
                              Background="{StaticResource DividerBrush}"
@@ -835,7 +840,6 @@
                                                 SortMemberPath="SupportEndDate"
                                                 ElementStyle="{StaticResource NumberText}"/>
 
-                            <!-- وضعیت امروز لایسنس: سبز = قابل استفاده ، قرمز = قفل‌شده ، نارنجی = منقضی یا هنوز شروع نشده -->
                             <DataGridTemplateColumn Header="وضعیت" Width="125" SortMemberPath="ValidityText">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -869,7 +873,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- حالت خالی: وقتی هیچ لایسنسی برای نمایش نیست -->
+                    <!-- حالت خالی -->
                     <StackPanel x:Name="pnlEmpty" Visibility="Collapsed" IsHitTestVisible="False"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="80" Height="80" CornerRadius="40" HorizontalAlignment="Center"
@@ -887,8 +891,7 @@
             </Grid>
         </Border>
 
-        <!-- ================= پایین صفحه: یک کارت بزرگ که چهار کارت آمار داخل آن است =================
-             هر کارت آمار سه بخش دارد: لوگو | متن | عدد (با نسبت‌های ستاره‌ای ، پس با اندازه‌ی پنجره می‌کوچکند) -->
+        <!-- ================= پایین صفحه: کارت‌های آمار ================= -->
         <Border x:Name="pnlSummary" Grid.Row="3" Style="{StaticResource CardBorder}" Margin="18,12,18,16" Padding="6,8">
             <UniformGrid Rows="1">
 
@@ -900,22 +903,16 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource IconBoxBackgroundBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="KeyVariant" Width="26" Height="26"
                                                          Foreground="{StaticResource AccentBrush}"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="کل لایسنس‌ها" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource IconBoxBackgroundBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtTotalCount" Text="0" FontSize="22" FontWeight="Bold"
@@ -933,22 +930,16 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource SuccessSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="26" Height="26"
                                                          Foreground="{StaticResource SuccessBrush}"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="لایسنس‌های فعال" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource SuccessSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtActiveCount" Text="0" FontSize="22" FontWeight="Bold"
@@ -966,22 +957,16 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource DangerSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="LockOutline" Width="26" Height="26"
                                                          Foreground="{StaticResource DangerBrush}"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="لایسنس‌های قفل‌شده" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource DangerSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtLockedCount" Text="0" FontSize="22" FontWeight="Bold"
@@ -999,22 +984,16 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource WarningSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="Headset" Width="26" Height="26"
                                                          Foreground="{StaticResource WarningBrush}"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="پشتیبانی تمام‌شده" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource WarningSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtSupportExpiredCount" Text="0" FontSize="22" FontWeight="Bold"

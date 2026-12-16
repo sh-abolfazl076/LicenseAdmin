@@ -15,16 +15,13 @@
         Loaded="Window_Loaded"
         Closed="Window_Closed"
         PreviewKeyDown="Window_PreviewKeyDown">
-    <!-- لیست مشتریان ، هم‌سبک LicenseList (همان رنگ‌ها ، دکمه‌های بلند ۴۰ و کارت‌های گرد).
-         جهت خود پنجره چپ‌به‌راست است ؛ همه‌ی محتوای داخل (Grid ریشه) راست‌به‌چپ است
-         (در محتوای RTL ، Left و Right برای Margin و Dock و Alignment یعنی «ابتدا» و «انتها»).
-         چیدمان: هدر تمام‌عرض ← یک ردیف همه‌ی دکمه‌ها ← کارت جدول (جستجو و فیلتر بالای جدول) ← کارت آمار.
-         فقط آیکن‌ها از Material (PackIcon) می‌آیند و بقیه‌ی استایل‌ها همین‌جا تعریف شده‌اند.
-         نام کنترل‌ها و رویدادها با کد پشت فرم یکی است ؛ فقط ظاهر عوض شده است. -->
+
+    <!-- لیست مشتریان ، هم‌سبک LicenseList
+         هدر گرادیانی کوتاه + دکمه‌های UniformGrid + آیکن‌های Material Design -->
 
     <Window.Resources>
 
-        <!-- ===== رنگ‌ها (همان تم آبی LicenseList) ===== -->
+        <!-- ===== رنگ‌ها ===== -->
         <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="CardBorderBrush" Color="#D6E0F5"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
@@ -51,12 +48,7 @@
         <SolidColorBrush x:Key="RowHoverBrush" Color="#EEF4FF"/>
         <SolidColorBrush x:Key="RowSelectedBrush" Color="#8FBCF6"/>
 
-        <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#1976D2" Offset="0"/>
-            <GradientStop Color="#0D47A1" Offset="1"/>
-        </LinearGradientBrush>
-
-        <!-- پس‌زمینه‌ی پنجره: گرادیان آبی بسیار روشن + حباب‌های محو -->
+        <!-- پس‌زمینه پنجره -->
         <LinearGradientBrush x:Key="WindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#E6EFFD" Offset="0"/>
             <GradientStop Color="#F6F9FF" Offset="0.5"/>
@@ -71,7 +63,7 @@
             <GradientStop Color="#003949AB" Offset="1"/>
         </RadialGradientBrush>
 
-        <!-- ===== لوگوی فرم: سپر آبی با کلید سفید (آیکن نوار عنوان) ===== -->
+        <!-- لوگوی فرم -->
         <DrawingImage x:Key="WindowLogo">
             <DrawingImage.Drawing>
                 <DrawingGroup>
@@ -102,7 +94,7 @@
             </DrawingImage.Drawing>
         </DrawingImage>
 
-        <!-- ===== کارت ===== -->
+        <!-- کارت -->
         <Style x:Key="CardBorder" TargetType="Border">
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
@@ -116,18 +108,17 @@
             </Setter>
         </Style>
 
-        <!-- ===== دکمه‌ها: بلند (۴۰) و گرد ===== -->
-
-        <!-- آیکن داخل دکمه: رنگش از رنگ متن دکمه گرفته می‌شود (داخل پنل چپ‌به‌راست ، آیکن سمت چپ متن) -->
+        <!-- آیکن دکمه (Material + بدون آینه در RTL) -->
         <Style x:Key="ButtonIcon" TargetType="materialDesign:PackIcon">
             <Setter Property="Width" Value="19"/>
             <Setter Property="Height" Value="19"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
             <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
         </Style>
 
-        <!-- دکمه‌ی اصلی (آبی پر): «مشتری جدید» و «انتخاب» -->
+        <!-- دکمه اصلی -->
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
@@ -162,8 +153,7 @@
             </Setter>
         </Style>
 
-        <!-- پایه‌ی دکمه‌های رنگی: رنگ متن ، پس‌زمینه و حاشیه از استایل‌های رنگی زیر می‌آید.
-             با ماوس ، حاشیه هم‌رنگ متن می‌شود و یک لایه‌ی تیره‌ی کم‌رنگ روی دکمه می‌افتد -->
+        <!-- پایه دکمه‌های رنگی -->
         <Style x:Key="ToneButton" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
@@ -234,7 +224,7 @@
             <Setter Property="BorderBrush" Value="#CFD8DC"/>
         </Style>
 
-        <!-- ===== کادر جستجو (با متن راهنما از Tag) ===== -->
+        <!-- کادر جستجو -->
         <Style x:Key="AppTextBox" TargetType="TextBox">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="12,0"/>
@@ -281,7 +271,6 @@
             </Setter>
         </Style>
 
-        <!-- دکمه‌ی کوچک پاک کردن جستجو: فقط وقتی متن جستجو خالی نیست دیده می‌شود -->
         <Style x:Key="ClearSearchButton" TargetType="Button">
             <Setter Property="Width" Value="28"/>
             <Setter Property="Height" Value="28"/>
@@ -310,8 +299,7 @@
             </Style.Triggers>
         </Style>
 
-        <!-- چیپ فیلتر وضعیت: گرد ، با نقطه‌ی رنگی ؛ با ماوس لبه‌اش پررنگ می‌شود ؛ انتخاب‌شده با رنگ خودش پر می‌شود.
-             رنگ اصلی هر چیپ در Tag نگه داشته می‌شود (استایل‌های رنگی زیر آن را می‌دهند) -->
+        <!-- چیپ فیلتر -->
         <Style x:Key="FilterChip" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
@@ -376,9 +364,7 @@
             <Setter Property="Tag" Value="{StaticResource DangerBrush}"/>
         </Style>
 
-        <!-- ===== جدول: ستون‌ها و ردیف‌ها با خط جداکننده ===== -->
-
-        <!-- دستگیره‌ی تغییر عرض ستون (نامرئی) -->
+        <!-- جدول -->
         <Style x:Key="HeaderGripper" TargetType="Thumb">
             <Setter Property="Width" Value="8"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -392,7 +378,6 @@
             </Setter>
         </Style>
 
-        <!-- سرستون: پس‌زمینه‌ی آبی روشن ، خط پایین و خط بین ستون‌ها ، فلش مرتب‌سازی -->
         <Style x:Key="GridHeader" TargetType="DataGridColumnHeader">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,0"/>
@@ -441,7 +426,6 @@
             </Setter>
         </Style>
 
-        <!-- ردیف: راه‌راه ، رنگ هنگام موس و انتخاب ؛ مشتری غیرفعال کم‌رنگ‌تر است -->
         <Style x:Key="GridRow" TargetType="DataGridRow">
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
@@ -473,7 +457,6 @@
             </Style.Triggers>
         </Style>
 
-        <!-- خانه: خط راست و پایین ، تا هر ستون و هر ردیف از هم جدا دیده شوند -->
         <Style x:Key="GridCell" TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="{StaticResource GridLineBrush}"/>
@@ -497,21 +480,18 @@
             </Setter>
         </Style>
 
-        <!-- متن داخل خانه‌های عددی (کد، شماره، تلفن، تاریخ): وسط‌چین و چپ‌به‌راست -->
         <Style x:Key="NumberText" TargetType="TextBlock">
             <Setter Property="FlowDirection" Value="LeftToRight"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
-        <!-- ایمیل: مثل متن عددی چپ‌به‌راست و وسط‌چین است ؛ اگر بلند باشد با «...» کوتاه می‌شود -->
         <Style x:Key="EmailText" TargetType="TextBlock" BasedOn="{StaticResource NumberText}">
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
 
     </Window.Resources>
 
-    <!-- Grid ریشه RightToLeft است ؛ همه‌ی محتوا از راست شروع می‌شود -->
     <Grid FlowDirection="RightToLeft">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -520,7 +500,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- ================= پس‌زمینه‌ی تزئینی (حباب‌های محو) ================= -->
+        <!-- پس‌زمینه تزئینی -->
         <Grid Grid.Row="0" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
             <Ellipse Width="520" Height="520" Fill="{StaticResource BlobBlueBrush}"
                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-160,40,0,0"/>
@@ -528,31 +508,51 @@
                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-140,-120"/>
         </Grid>
 
-        <!-- ================= هدر رنگی: تمام عرض فرم ================= -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,14">
+        <!-- ================= هدر گرادیانی (ارتفاع کم) ================= -->
+        <Border Grid.Row="0" Padding="20,8">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2B1B5E" Offset="0"/>
+                    <GradientStop Color="#1A2A6C" Offset="0.45"/>
+                    <GradientStop Color="#0E3A4F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Border.Effect>
-                <DropShadowEffect Color="#0A3680" BlurRadius="12" ShadowDepth="2" Opacity="0.28"/>
+                <DropShadowEffect Color="#0A1028" BlurRadius="10" ShadowDepth="2" Opacity="0.28"/>
             </Border.Effect>
-            <StackPanel Orientation="Horizontal">
-                <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFFF">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#0A3680" BlurRadius="10" ShadowDepth="2" Opacity="0.35"/>
-                    </Border.Effect>
-                    <materialDesign:PackIcon Kind="AccountGroup" Width="30" Height="30"
-                                             Foreground="{StaticResource AccentBrush}"
-                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="txtTitle" Text="مدیریت مشتریان" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                    <TextBlock x:Name="txtSubtitle" Text="مشتری‌ها را ثبت، جستجو و مدیریت کنید" FontSize="12"
-                               Margin="0,3,0,0" Foreground="{StaticResource HeaderSubTextBrush}"/>
+
+            <Grid>
+                <Ellipse Width="120" Height="120" Fill="#18FFFFFF"
+                         HorizontalAlignment="Left" VerticalAlignment="Top"
+                         Margin="-45,-50,0,0" IsHitTestVisible="False"/>
+                <Ellipse Width="70" Height="70" Fill="#12FFFFFF"
+                         HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                         Margin="0,0,-25,-30" IsHitTestVisible="False"/>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="#F2B33D">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.25"/>
+                        </Border.Effect>
+                        <materialDesign:PackIcon Kind="AccountGroup"
+                                                 Width="20" Height="20"
+                                                 Foreground="#1E1B4B"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Center"
+                                                 FlowDirection="LeftToRight"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="txtTitle" Text="مدیریت مشتریان"
+                                   FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                        <TextBlock x:Name="txtSubtitle" Text="مشتری‌ها را ثبت، جستجو و مدیریت کنید"
+                                   FontSize="11" Margin="0,1,0,0"
+                                   Foreground="{StaticResource HeaderSubTextBrush}"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </Grid>
         </Border>
 
-        <!-- ================= یک ردیف برای همه‌ی دکمه‌ها (بالای صفحه) =================
-             همه‌ی دکمه‌ها هم‌اندازه‌اند (UniformGrid) و با کوچک شدن پنجره کوچک می‌شوند ؛ متن و آیکن داخل دکمه
-             هم با Viewbox کوچک می‌شود تا بریده نشود. دکمه‌ی پنهان (در حالت انتخاب مشتری) جا نمی‌گیرد. -->
+        <!-- ================= دکمه‌ها (مثل لایسنس) ================= -->
         <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="18,14,18,0" Padding="10,9">
             <UniformGrid Rows="1" MaxWidth="1500" HorizontalAlignment="Stretch">
 
@@ -565,7 +565,6 @@
                     </Viewbox>
                 </Button>
 
-                <!-- فقط در حالت انتخاب مشتری دیده می‌شود (کد پشت فرم آن را نشان می‌دهد) -->
                 <Button x:Name="btnSelect" Click="btnSelect_Click" IsEnabled="False" Visibility="Collapsed"
                         Style="{StaticResource PrimaryButton}" Margin="4,0" ToolTip="انتخاب مشتری (دابل‌کلیک روی ردیف)">
                     <Viewbox StretchDirection="DownOnly" Stretch="Uniform" Margin="2,0">
@@ -579,13 +578,12 @@
                 <Button x:Name="btnEdit" Click="btnEdit_Click" IsEnabled="False" Style="{StaticResource IndigoButton}" Margin="4,0" ToolTip="ویرایش مشتری انتخاب‌شده (دابل‌کلیک روی ردیف)">
                     <Viewbox StretchDirection="DownOnly" Stretch="Uniform" Margin="2,0">
                         <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Edit"/>
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="PencilOutline"/>
                             <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Viewbox>
                 </Button>
 
-                <!-- آیکن و نوشته‌ی این دکمه با وضعیت مشتری عوض می‌شود: «غیرفعال کردن» یا «فعال کردن» -->
                 <Button x:Name="btnStatus" Click="btnStatus_Click" IsEnabled="False" Style="{StaticResource OrangeButton}" Margin="4,0" ToolTip="فعال یا غیرفعال کردن مشتری انتخاب‌شده">
                     <Viewbox StretchDirection="DownOnly" Stretch="Uniform" Margin="2,0">
                         <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
@@ -598,7 +596,7 @@
                 <Button x:Name="btnDelete" Click="btnDelete_Click" IsEnabled="False" Style="{StaticResource DangerButton}" Margin="4,0" ToolTip="حذف مشتری انتخاب‌شده (Delete)">
                     <Viewbox StretchDirection="DownOnly" Stretch="Uniform" Margin="2,0">
                         <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Delete"/>
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="TrashCanOutline"/>
                             <TextBlock Text="حذف" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Viewbox>
@@ -624,7 +622,7 @@
             </UniformGrid>
         </Border>
 
-        <!-- ================= کارت جدول: جستجو و فیلتر بالای جدول ================= -->
+        <!-- ================= کارت جدول ================= -->
         <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="18,12,18,0" Padding="0">
             <Grid>
                 <Grid.RowDefinitions>
@@ -633,7 +631,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- نوار بالای جدول: جستجو | چیپ‌های فیلتر | تعداد -->
                 <Grid Grid.Row="0" Margin="14,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="400"/>
@@ -641,7 +638,6 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- جستجو: آیکن + کادر ورودی + دکمه‌ی پاک کردن -->
                     <DockPanel Grid.Column="0" LastChildFill="True">
                         <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" BorderThickness="1"
                                 Margin="0,0,10,0" VerticalAlignment="Center"
@@ -649,7 +645,8 @@
                                 BorderBrush="{StaticResource IconBoxBorderBrush}">
                             <materialDesign:PackIcon Kind="Magnify" Width="20" Height="20"
                                                      Foreground="{StaticResource AccentBrush}"
-                                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     FlowDirection="LeftToRight"/>
                         </Border>
                         <Grid>
                             <TextBox x:Name="txtSearch" Style="{StaticResource AppTextBox}"
@@ -661,12 +658,11 @@
                             <Button x:Name="btnClearSearch" Click="btnClearSearch_Click"
                                     Style="{StaticResource ClearSearchButton}" Width="24" Height="24"
                                     HorizontalAlignment="Right" Margin="0,0,6,0" ToolTip="پاک کردن جستجو (Esc)">
-                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14" FlowDirection="LeftToRight"/>
                             </Button>
                         </Grid>
                     </DockPanel>
 
-                    <!-- چیپ‌های فیلتر وضعیت (در حالت انتخاب مشتری پنهان می‌شوند) -->
                     <StackPanel x:Name="pnlFilter" Grid.Column="1" Orientation="Horizontal"
                                 Margin="18,0,0,0" VerticalAlignment="Center">
                         <RadioButton x:Name="rbAll" GroupName="StatusFilter" IsChecked="True" Content="همه"
@@ -677,7 +673,6 @@
                                      Style="{StaticResource ChipRed}" Click="rbFilter_Click"/>
                     </StackPanel>
 
-                    <!-- تعداد ردیف‌های نمایش‌داده‌شده -->
                     <Border Grid.Column="2" CornerRadius="9" Padding="10,4" VerticalAlignment="Center"
                             Background="{StaticResource IconBoxBackgroundBrush}"
                             BorderBrush="{StaticResource IconBoxBorderBrush}" BorderThickness="1">
@@ -690,7 +685,6 @@
                     </Border>
                 </Grid>
 
-                <!-- نوار بارگذاری (جایش همیشه رزرو است تا صفحه نپرد) -->
                 <ProgressBar x:Name="prgLoading" Grid.Row="1" Height="3" IsIndeterminate="True"
                              Visibility="Hidden" BorderThickness="0"
                              Background="{StaticResource DividerBrush}"
@@ -719,7 +713,6 @@
                             <DataGridTextColumn Header="شماره بسته" Binding="{Binding PackageNumber}" Width="105"
                                                 ElementStyle="{StaticResource NumberText}"/>
 
-                            <!-- نام: دایره‌ی حرف اول + نام کامل -->
                             <DataGridTemplateColumn Header="نام و نام خانوادگی" Width="*" MinWidth="190" SortMemberPath="FullName">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -750,7 +743,6 @@
                                                 SortMemberPath="CreatedAt"
                                                 ElementStyle="{StaticResource NumberText}"/>
 
-                            <!-- وضعیت: برچسب رنگی (سبز فعال / قرمز غیرفعال) -->
                             <DataGridTemplateColumn Header="وضعیت" Width="115" SortMemberPath="Status">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -779,14 +771,14 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- حالت خالی: وقتی هیچ مشتری‌ای برای نمایش نیست -->
                     <StackPanel x:Name="pnlEmpty" Visibility="Collapsed" IsHitTestVisible="False"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="80" Height="80" CornerRadius="40" HorizontalAlignment="Center"
                                 Background="{StaticResource IconBoxBackgroundBrush}">
                             <materialDesign:PackIcon Kind="AccountSearchOutline" Width="42" Height="42"
                                                      Foreground="{StaticResource AccentBrush}"
-                                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     FlowDirection="LeftToRight"/>
                         </Border>
                         <TextBlock Text="مشتری‌ای پیدا نشد" FontSize="15" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" Margin="0,12,0,4"/>
@@ -797,9 +789,7 @@
             </Grid>
         </Border>
 
-        <!-- ================= پایین صفحه: یک کارت بزرگ که سه کارت آمار داخل آن است =================
-             هر کارت آمار سه بخش دارد: لوگو | متن | عدد (با نسبت‌های ستاره‌ای ، پس با اندازه‌ی پنجره می‌کوچکند).
-             در حالت انتخاب مشتری کل این کارت پنهان می‌شود. -->
+        <!-- ================= کارت‌های آمار ================= -->
         <Border x:Name="pnlSummary" Grid.Row="3" Style="{StaticResource CardBorder}" Margin="18,12,18,16" Padding="6,8">
             <UniformGrid Rows="1">
 
@@ -811,22 +801,17 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource IconBoxBackgroundBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="AccountMultipleOutline" Width="26" Height="26"
-                                                         Foreground="{StaticResource AccentBrush}"/>
+                                                         Foreground="{StaticResource AccentBrush}"
+                                                         FlowDirection="LeftToRight"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="کل مشتری‌ها" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource IconBoxBackgroundBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtTotalCount" Text="0" FontSize="22" FontWeight="Bold"
@@ -844,22 +829,17 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource SuccessSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="AccountCheckOutline" Width="26" Height="26"
-                                                         Foreground="{StaticResource SuccessBrush}"/>
+                                                         Foreground="{StaticResource SuccessBrush}"
+                                                         FlowDirection="LeftToRight"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="مشتری‌های فعال" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource SuccessSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtActiveCount" Text="0" FontSize="22" FontWeight="Bold"
@@ -877,22 +857,17 @@
                             <ColumnDefinition Width="2.4*"/>
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
-
-                        <!-- بخش ۱: لوگو -->
                         <Border Grid.Column="0" CornerRadius="11,0,0,11" Background="{StaticResource DangerSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="10">
                                 <materialDesign:PackIcon Kind="AccountCancelOutline" Width="26" Height="26"
-                                                         Foreground="{StaticResource DangerBrush}"/>
+                                                         Foreground="{StaticResource DangerBrush}"
+                                                         FlowDirection="LeftToRight"/>
                             </Viewbox>
                         </Border>
-
-                        <!-- بخش ۲: متن -->
                         <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
                             <TextBlock Text="مشتری‌های غیرفعال" FontSize="13.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource SecondaryTextBrush}"/>
                         </Viewbox>
-
-                        <!-- بخش ۳: عدد -->
                         <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource DangerSoftBrush}">
                             <Viewbox StretchDirection="DownOnly" Margin="8,6">
                                 <TextBlock x:Name="txtInactiveCount" Text="0" FontSize="22" FontWeight="Bold"

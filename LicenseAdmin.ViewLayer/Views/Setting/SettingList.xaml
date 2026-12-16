@@ -557,70 +557,96 @@
         </Grid>
 
         <!-- ================= هدر رنگی: تمام عرض فرم ================= -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,14">
+        <!-- ================= هدر گرادیانی (ارتفاع کم) ================= -->
+        <Border Grid.Row="0" Padding="20,8">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2B1B5E" Offset="0"/>
+                    <GradientStop Color="#1A2A6C" Offset="0.45"/>
+                    <GradientStop Color="#0E3A4F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
             <Border.Effect>
-                <DropShadowEffect Color="#0A3680" BlurRadius="12" ShadowDepth="2" Opacity="0.28"/>
+                <DropShadowEffect Color="#0A1028" BlurRadius="10" ShadowDepth="2" Opacity="0.28"/>
             </Border.Effect>
-            <StackPanel Orientation="Horizontal">
-                <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFFF">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#0A3680" BlurRadius="10" ShadowDepth="2" Opacity="0.35"/>
-                    </Border.Effect>
-                    <materialDesign:PackIcon Kind="Cog" Width="28" Height="28" Foreground="{StaticResource AccentBrush}"
-                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="تنظیمات سرور" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                    <TextBlock Text="تنظیم‌هایی که برنامه‌ی مشتری هنگام چک لایسنس از سرور می‌گیرد" FontSize="12"
-                               Margin="0,3,0,0" Foreground="{StaticResource HeaderSubTextBrush}"/>
+
+            <Grid>
+                <Ellipse Width="120" Height="120" Fill="#18FFFFFF"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-45,-50,0,0" IsHitTestVisible="False"/>
+                <Ellipse Width="70" Height="70" Fill="#12FFFFFF"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Margin="0,0,-25,-30" IsHitTestVisible="False"/>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="#F2B33D">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="6" ShadowDepth="1" Opacity="0.25"/>
+                        </Border.Effect>
+                        <materialDesign:PackIcon Kind="Cog"
+                                         Width="20" Height="20"
+                                         Foreground="#1E1B4B"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center"
+                                         FlowDirection="LeftToRight"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="تنظیمات سرور"
+                           FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                        <TextBlock Text="تنظیم‌هایی که برنامه‌ی مشتری هنگام چک لایسنس از سرور می‌گیرد"
+                           FontSize="11" Margin="0,1,0,0"
+                           Foreground="{StaticResource HeaderSubTextBrush}"/>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </Grid>
         </Border>
 
         <!-- ================= ردیف دکمه‌ها ================= -->
+        <!-- ================= ردیف دکمه‌ها (راست‌چین) ================= -->
         <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="18,14,18,0" Padding="10,9">
-            <UniformGrid Rows="1" MaxWidth="1100">
-                <Button x:Name="btnNew" Click="btnNew_Click" Style="{StaticResource PrimaryButton}" Margin="4,0" ToolTip="تنظیم جدید (Ctrl+N)">
-                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
-                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="PlusBold"/>
-                            <TextBlock Text="تنظیم جدید" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Viewbox>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+
+                <Button x:Name="btnNew" Click="btnNew_Click" Style="{StaticResource PrimaryButton}"
+                Margin="0,0,8,0" MinWidth="120" ToolTip="تنظیم جدید (Ctrl+N)">
+                    <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                        <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="PlusBold"/>
+                        <TextBlock Text="تنظیم جدید" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
-                <Button x:Name="btnEdit" Click="btnEdit_Click" Style="{StaticResource IndigoButton}" Margin="4,0" ToolTip="ویرایش تنظیم انتخاب‌شده (دابل‌کلیک روی ردیف)" IsEnabled="False">
-                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
-                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Edit"/>
-                            <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Viewbox>
+
+                <Button x:Name="btnEdit" Click="btnEdit_Click" Style="{StaticResource IndigoButton}"
+                Margin="0,0,8,0" MinWidth="100" ToolTip="ویرایش تنظیم انتخاب‌شده (دابل‌کلیک روی ردیف)" IsEnabled="False">
+                    <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                        <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="PencilOutline"/>
+                        <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
-                <Button x:Name="btnDelete" Click="btnDelete_Click" Style="{StaticResource DangerButton}" Margin="4,0" ToolTip="حذف تنظیم انتخاب‌شده (Delete)" IsEnabled="False">
-                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
-                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Delete"/>
-                            <TextBlock Text="حذف" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Viewbox>
+
+                <Button x:Name="btnDelete" Click="btnDelete_Click" Style="{StaticResource DangerButton}"
+                Margin="0,0,8,0" MinWidth="100" ToolTip="حذف تنظیم انتخاب‌شده (Delete)" IsEnabled="False">
+                    <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                        <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="TrashCanOutline"/>
+                        <TextBlock Text="حذف" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
-                <Button x:Name="btnRefresh" Click="btnRefresh_Click" Style="{StaticResource SlateButton}" Margin="4,0" ToolTip="بروزرسانی لیست (F5)">
-                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
-                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Refresh"/>
-                            <TextBlock Text="بروزرسانی" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Viewbox>
+
+                <Button x:Name="btnRefresh" Click="btnRefresh_Click" Style="{StaticResource SlateButton}"
+                Margin="0,0,8,0" MinWidth="110" ToolTip="بروزرسانی لیست (F5)">
+                    <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                        <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Refresh"/>
+                        <TextBlock Text="بروزرسانی" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
-                <Button x:Name="btnClose" Click="btnClose_Click" Style="{StaticResource NeutralButton}" Margin="4,0" ToolTip="بستن پنجره (Esc)">
-                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
-                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="ExitToApp"/>
-                            <TextBlock Text="خروج" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Viewbox>
+
+                <Button x:Name="btnClose" Click="btnClose_Click" Style="{StaticResource NeutralButton}"
+                Margin="0" MinWidth="100" ToolTip="بستن پنجره (Esc)">
+                    <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                        <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="ExitToApp"/>
+                        <TextBlock Text="خروج" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
-            </UniformGrid>
+
+            </StackPanel>
         </Border>
 
         <!-- ================= کارت جدول ================= -->
