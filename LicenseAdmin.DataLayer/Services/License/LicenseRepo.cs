@@ -23,7 +23,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   ExistsByLicenseKey     -> آیا این سریال قبلاً ثبت شده.
     ///   Update                 -> ویرایش تاریخ‌ها، سقف دستگاه و اطلاعات پشتیبانی (سریال و مشتری عوض نمی‌شوند).
     ///   UpdateStatus           -> قفل یا فعال کردن؛ ستون Status و IsActive با هم عوض می‌شوند.
-    ///   GetActiveCount / GetInactiveCount / GetExpiredSupportCount -> تعدادها برای داشبورد.
+    ///   GetCount / GetActiveCount / GetInactiveCount / GetExpiredSupportCount -> تعدادها برای داشبورد و کارت‌های لیست.
     /// </summary>
     public class LicenseRepo
     {
@@ -38,7 +38,11 @@ namespace LicenseAdmin.DataLayer.Services
         }// End Method
 
 
-        // جستجو در سریال، نام مشتری، کد مشتری و شماره بسته؛ متن خالی همه را می‌دهد
+        /// <summary>
+        /// جستجو در سریال، نام کامل مشتری، نام، نام خانوادگی، کد مشتری و شماره بسته؛ متن خالی همه را می‌دهد.
+        /// جستجوی «نام کامل» باعث می‌شود عبارتی مثل «علی رضایی» (نام و نام خانوادگی با هم) هم پیدا شود،
+        /// و کد مشتری به‌صورت جزئی جستجو می‌شود. جدیدترین لایسنس‌ها اول می‌آیند.
+        /// </summary>
         public List<Licenses> Search(string searchText)
         {
             using (LicenseServerDbEntities context = new LicenseServerDbEntities())
@@ -55,8 +59,9 @@ namespace LicenseAdmin.DataLayer.Services
 
                     query = query.Where(x =>
                         x.LicenseKey.Contains(value) ||
-                        x.Customers.CustomerCode == value ||
+                        x.Customers.CustomerCode.Contains(value) ||
                         (isNumber && x.Customers.PackageNumber == packageNumber) ||
+                        x.Customers.Name.Contains(value) ||
                         x.Customers.FirstName.Contains(value) ||
                         x.Customers.LastName.Contains(value));
                 }
@@ -164,6 +169,16 @@ namespace LicenseAdmin.DataLayer.Services
                 license.UpdatedAt = DateTime.UtcNow;
 
                 context.SaveChanges();
+            }
+        }// End Method
+
+
+        // تعداد همه لایسنس‌ها
+        public int GetCount()
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                return context.Licenses.Count();
             }
         }// End Method
 

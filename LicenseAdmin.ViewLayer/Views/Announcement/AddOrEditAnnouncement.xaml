@@ -5,7 +5,7 @@
         Title="پیام جدید"
         Icon="{DynamicResource WindowLogo}"
         Width="860"
-        Height="720"
+        Height="600"
         FontFamily="Segoe UI, Tahoma"
         FontSize="13.5"
         FlowDirection="LeftToRight"
@@ -15,7 +15,7 @@
 
     <!-- افزودن / ویرایش پیام یا نظرسنجی (همان سبک فرم لایسنس).
          قانون فرم‌های LicenseAdmin: خود پنجره (قاب و نوار عنوان) چپ‌به‌راست است و محتوای داخلش (Grid اصلی) راست‌به‌چپ.
-         ساختار: سرتیتر رنگی ، دو سربرگ (محتوای پیام ، مخاطب و نمایش) ، نوار دکمه‌ها (وسط‌چین).
+         ساختار: سرتیتر رنگی ، سه سربرگ (محتوای پیام ، مخاطب و زمان‌بندی ، نحوهٔ نمایش) ، نوار دکمه‌ها (وسط‌چین).
          تاریخ‌ها با کنترل PersianDateBox (تقویم شمسی) گرفته می‌شوند. اندازهٔ فرم ثابت است.
          نام کنترل‌ها و رویدادها با کد پشت فرم یکی است؛ فقط ظاهر عوض شده است. -->
 
@@ -484,14 +484,14 @@
         </Grid.RowDefinitions>
 
         <!-- ================= سرتیتر رنگی ================= -->
-        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,14">
+        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,10">
             <StackPanel Orientation="Horizontal">
-                <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFFF">
+                <Border Width="44" Height="44" CornerRadius="13" Background="#FFFFFF">
                     <Border.Effect>
                         <DropShadowEffect Color="#0A3680" BlurRadius="10" ShadowDepth="2" Opacity="0.35"/>
                     </Border.Effect>
                     <Path Data="{StaticResource IconBell}" Fill="{StaticResource AccentBrush}"
-                          Width="26" Height="26" Stretch="Uniform"
+                          Width="24" Height="24" Stretch="Uniform"
                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
@@ -514,7 +514,7 @@
                     </StackPanel>
                 </TabItem.Header>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,12">
                     <Border Style="{StaticResource CardBorder}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
@@ -564,7 +564,7 @@
                                 </Border>
                                 <StackPanel>
                                     <TextBlock Text="متن پیام" Style="{StaticResource LabelText}"/>
-                                    <TextBox x:Name="txtBody" Style="{StaticResource MultiLineTextBox}" Height="108"
+                                    <TextBox x:Name="txtBody" Style="{StaticResource MultiLineTextBox}" Height="80"
                                              Tag="متنی که مشتری می‌بیند"/>
                                 </StackPanel>
                             </DockPanel>
@@ -576,7 +576,7 @@
                                 </Border>
                                 <StackPanel>
                                     <TextBlock Text="گزینه‌ها (هر گزینه در یک خط، دست‌کم دو گزینه)" Style="{StaticResource LabelText}"/>
-                                    <TextBox x:Name="txtOptions" Style="{StaticResource MultiLineTextBox}" Height="88"
+                                    <TextBox x:Name="txtOptions" Style="{StaticResource MultiLineTextBox}" Height="58"
                                              Tag="هر گزینه در یک خط"/>
                                 </StackPanel>
                             </DockPanel>
@@ -585,147 +585,155 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- ========== سربرگ ۲: مخاطب و نمایش ========== -->
+            <!-- ========== سربرگ ۲: مخاطب و زمان‌بندی ========== -->
             <TabItem>
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <Path Style="{StaticResource TabIcon}" Data="{StaticResource IconUser}"/>
-                        <TextBlock Text="مخاطب و نمایش" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock Text="مخاطب و زمان‌بندی" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,16">
-                    <StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,12">
+                    <!-- ===== کارت مخاطب و زمان‌بندی ===== -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <Border Style="{StaticResource CardChip}">
+                                    <Path Data="{StaticResource IconCalendar}" Style="{StaticResource FieldIcon}" Width="18" Height="18"/>
+                                </Border>
+                                <TextBlock Text="مخاطب و زمان‌بندی" Style="{StaticResource CardTitle}"/>
+                            </StackPanel>
 
-                        <!-- ===== کارت مخاطب و زمان‌بندی ===== -->
-                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                                    <Border Style="{StaticResource CardChip}">
-                                        <Path Data="{StaticResource IconCalendar}" Style="{StaticResource FieldIcon}" Width="18" Height="18"/>
-                                    </Border>
-                                    <TextBlock Text="مخاطب و زمان‌بندی" Style="{StaticResource CardTitle}"/>
+                            <!-- مخاطب: پیش‌فرض همه مشتری‌ها ؛ «انتخاب مشتری» یک نفر را هدف می‌گیرد و «همه» برمی‌گرداند -->
+                            <DockPanel Margin="0,0,0,12">
+                                <Border Style="{StaticResource FieldIconBox}">
+                                    <Path Data="{StaticResource IconUser}" Style="{StaticResource FieldIcon}"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="مخاطب" Style="{StaticResource LabelText}"/>
+                                    <DockPanel>
+                                        <Button x:Name="btnAllCustomers" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}"
+                                                Margin="8,0,0,0" Padding="16,0" Click="btnAllCustomers_Click">
+                                            <TextBlock Text="همه" VerticalAlignment="Center"/>
+                                        </Button>
+                                        <Button x:Name="btnSelectCustomer" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}"
+                                                Margin="8,0,0,0" Padding="14,0" Click="btnSelectCustomer_Click">
+                                            <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                                                <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconSearch}"/>
+                                                <TextBlock Text="انتخاب مشتری" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <TextBox x:Name="txtCustomer" Style="{StaticResource AppTextBox}"
+                                                 IsReadOnly="True" Text="همه مشتری‌ها"/>
+                                    </DockPanel>
                                 </StackPanel>
+                            </DockPanel>
 
-                                <!-- مخاطب: پیش‌فرض همه مشتری‌ها ؛ «انتخاب مشتری» یک نفر را هدف می‌گیرد و «همه» برمی‌گرداند -->
-                                <DockPanel Margin="0,0,0,12">
+                            <!-- بازهٔ نمایش (تقویم شمسی) -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <DockPanel Grid.Column="0">
                                     <Border Style="{StaticResource FieldIconBox}">
-                                        <Path Data="{StaticResource IconUser}" Style="{StaticResource FieldIcon}"/>
+                                        <Path Data="{StaticResource IconCalendar}" Style="{StaticResource FieldIcon}"/>
                                     </Border>
                                     <StackPanel>
-                                        <TextBlock Text="مخاطب" Style="{StaticResource LabelText}"/>
-                                        <DockPanel>
-                                            <Button x:Name="btnAllCustomers" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}"
-                                                    Margin="8,0,0,0" Padding="16,0" Click="btnAllCustomers_Click">
-                                                <TextBlock Text="همه" VerticalAlignment="Center"/>
-                                            </Button>
-                                            <Button x:Name="btnSelectCustomer" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}"
-                                                    Margin="8,0,0,0" Padding="14,0" Click="btnSelectCustomer_Click">
-                                                <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
-                                                    <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconSearch}"/>
-                                                    <TextBlock Text="انتخاب مشتری" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </Button>
-                                            <TextBox x:Name="txtCustomer" Style="{StaticResource AppTextBox}"
-                                                     IsReadOnly="True" Text="همه مشتری‌ها"/>
-                                        </DockPanel>
+                                        <TextBlock Text="تاریخ شروع نمایش" Style="{StaticResource LabelText}"/>
+                                        <c:PersianDateBox x:Name="dpStartDate"/>
                                     </StackPanel>
                                 </DockPanel>
 
-                                <!-- بازهٔ نمایش (تقویم شمسی) -->
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <DockPanel Grid.Column="0">
-                                        <Border Style="{StaticResource FieldIconBox}">
-                                            <Path Data="{StaticResource IconCalendar}" Style="{StaticResource FieldIcon}"/>
-                                        </Border>
-                                        <StackPanel>
-                                            <TextBlock Text="تاریخ شروع نمایش" Style="{StaticResource LabelText}"/>
-                                            <c:PersianDateBox x:Name="dpStartDate"/>
-                                        </StackPanel>
-                                    </DockPanel>
-
-                                    <DockPanel Grid.Column="2">
-                                        <Border Style="{StaticResource FieldIconBox}">
-                                            <Path Data="{StaticResource IconCalendar}" Style="{StaticResource FieldIcon}"/>
-                                        </Border>
-                                        <StackPanel>
-                                            <TextBlock Text="تاریخ پایان نمایش (اختیاری)" Style="{StaticResource LabelText}"/>
-                                            <c:PersianDateBox x:Name="dpEndDate"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- ===== کارت نحوهٔ نمایش در برنامهٔ مشتری ===== -->
-                        <Border Style="{StaticResource CardBorder}">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                                    <Border Style="{StaticResource CardChip}">
-                                        <Path Data="{StaticResource IconBell}" Style="{StaticResource FieldIcon}" Width="18" Height="18"/>
+                                <DockPanel Grid.Column="2">
+                                    <Border Style="{StaticResource FieldIconBox}">
+                                        <Path Data="{StaticResource IconCalendar}" Style="{StaticResource FieldIcon}"/>
                                     </Border>
-                                    <TextBlock Text="نحوهٔ نمایش در برنامهٔ مشتری" Style="{StaticResource CardTitle}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="تاریخ پایان نمایش (اختیاری)" Style="{StaticResource LabelText}"/>
+                                        <c:PersianDateBox x:Name="dpEndDate"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ========== سربرگ ۳: نحوهٔ نمایش در برنامهٔ مشتری ========== -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource TabIcon}" Data="{StaticResource IconBell}"/>
+                        <TextBlock Text="نحوهٔ نمایش" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,12">
+                    <!-- ===== کارت نحوهٔ نمایش در برنامهٔ مشتری ===== -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                <Border Style="{StaticResource CardChip}">
+                                    <Path Data="{StaticResource IconBell}" Style="{StaticResource FieldIcon}" Width="18" Height="18"/>
+                                </Border>
+                                <TextBlock Text="نحوهٔ نمایش در برنامهٔ مشتری" Style="{StaticResource CardTitle}"/>
+                            </StackPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="1.15*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- تعداد نمایش در روز -->
+                                <StackPanel Grid.Column="0">
+                                    <DockPanel>
+                                        <Border Style="{StaticResource FieldIconBox}">
+                                            <Path Data="{StaticResource IconClock}" Style="{StaticResource FieldIcon}"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="تعداد نمایش در روز" Style="{StaticResource LabelText}"/>
+                                            <ComboBox x:Name="cmbDailyShowCount" Style="{StaticResource AppComboBox}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource CardHint}" Margin="52,8,2,0"
+                                               Text="پیام هر روز تا تاریخ پایان با هر بار باز شدن برنامه نشان داده می‌شود؛ عدد بالا یعنی اگر مشتری همان روز برنامه را دوباره باز کرد، همان‌قدر دوباره نشان داده شود."/>
                                 </StackPanel>
 
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="1.15*"/>
-                                    </Grid.ColumnDefinitions>
+                                <!-- قفل برنامه و فعال بودن -->
+                                <StackPanel Grid.Column="2">
+                                    <Border CornerRadius="12" Padding="14,0" Height="42"
+                                            Background="{StaticResource InputBackgroundBrush}"
+                                            BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1.5">
+                                        <CheckBox x:Name="chkLocked" Style="{StaticResource SwitchCheckBox}" VerticalAlignment="Center"
+                                                  Content="قفل برنامه (فقط دکمهٔ «خروج از برنامه»)"
+                                                  Checked="chkLocked_Changed" Unchecked="chkLocked_Changed"/>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource CardHint}" Margin="2,6,2,12"
+                                               Text="پیام قفل‌شده با هر بار باز شدن برنامه نشان داده می‌شود و تا غیرفعال کردن یا تمام شدنش کار با برنامه ممکن نیست. فقط برای پیام ساده است."/>
 
-                                    <!-- تعداد نمایش در روز -->
-                                    <StackPanel Grid.Column="0">
-                                        <DockPanel>
-                                            <Border Style="{StaticResource FieldIconBox}">
-                                                <Path Data="{StaticResource IconClock}" Style="{StaticResource FieldIcon}"/>
-                                            </Border>
-                                            <StackPanel>
-                                                <TextBlock Text="تعداد نمایش در روز" Style="{StaticResource LabelText}"/>
-                                                <ComboBox x:Name="cmbDailyShowCount" Style="{StaticResource AppComboBox}"/>
-                                            </StackPanel>
-                                        </DockPanel>
-                                        <TextBlock Style="{StaticResource CardHint}" Margin="52,8,2,0"
-                                                   Text="پیام هر روز تا تاریخ پایان با هر بار باز شدن برنامه نشان داده می‌شود؛ عدد بالا یعنی اگر مشتری همان روز برنامه را دوباره باز کرد، همان‌قدر دوباره نشان داده شود."/>
-                                    </StackPanel>
-
-                                    <!-- قفل برنامه و فعال بودن -->
-                                    <StackPanel Grid.Column="2">
-                                        <Border CornerRadius="12" Padding="14,0" Height="42"
-                                                Background="{StaticResource InputBackgroundBrush}"
-                                                BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1.5">
-                                            <CheckBox x:Name="chkLocked" Style="{StaticResource SwitchCheckBox}" VerticalAlignment="Center"
-                                                      Content="قفل برنامه (فقط دکمهٔ «خروج از برنامه»)"
-                                                      Checked="chkLocked_Changed" Unchecked="chkLocked_Changed"/>
-                                        </Border>
-                                        <TextBlock Style="{StaticResource CardHint}" Margin="2,6,2,12"
-                                                   Text="پیام قفل‌شده با هر بار باز شدن برنامه نشان داده می‌شود و تا غیرفعال کردن یا تمام شدنش کار با برنامه ممکن نیست. فقط برای پیام ساده است."/>
-
-                                        <Border CornerRadius="12" Padding="14,0" Height="42"
-                                                Background="{StaticResource InputBackgroundBrush}"
-                                                BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1.5">
-                                            <CheckBox x:Name="chkActive" Style="{StaticResource SwitchCheckBox}" VerticalAlignment="Center"
-                                                      Content="فعال (به مشتری‌ها نشان داده شود)" IsChecked="True"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                    </StackPanel>
+                                    <Border CornerRadius="12" Padding="14,0" Height="42"
+                                            Background="{StaticResource InputBackgroundBrush}"
+                                            BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1.5">
+                                        <CheckBox x:Name="chkActive" Style="{StaticResource SwitchCheckBox}" VerticalAlignment="Center"
+                                                  Content="فعال (به مشتری‌ها نشان داده شود)" IsChecked="True"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                 </ScrollViewer>
             </TabItem>
         </TabControl>
 
         <!-- ================= نوار دکمه‌ها (وسط‌چین ، با پس‌زمینه) ================= -->
         <Border Grid.Row="2" Background="{StaticResource FooterBrush}"
-                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="18,13">
+                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="18,10">
             <Border.Effect>
                 <DropShadowEffect Color="#1565C0" BlurRadius="12" ShadowDepth="0" Direction="90" Opacity="0.10"/>
             </Border.Effect>

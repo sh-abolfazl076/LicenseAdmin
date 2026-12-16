@@ -193,11 +193,13 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
 
                 if (error != null)
                 {
-                    // عنوان و گزینه‌ها در سربرگ اول‌اند ؛ تاریخ ، تعداد نمایش ، قفل و مشتری در سربرگ دوم
+                    // عنوان و گزینه‌ها در سربرگ اول‌اند ؛ مخاطب و تاریخ در سربرگ دوم ؛ تعداد نمایش و قفل در سربرگ سوم
                     if (error.Contains("عنوان") || error.Contains("گزینه"))
                         tabMain.SelectedIndex = 0;
-                    else if (error.Contains("تاریخ") || error.Contains("تعداد") || error.Contains("قفل") || error.Contains("مشتری"))
+                    else if (error.Contains("تاریخ") || error.Contains("مشتری"))
                         tabMain.SelectedIndex = 1;
+                    else if (error.Contains("تعداد") || error.Contains("قفل"))
+                        tabMain.SelectedIndex = 2;
 
                     CustomMessageBox.Show(error, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
                     return;

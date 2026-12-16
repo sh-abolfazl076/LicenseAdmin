@@ -17,8 +17,10 @@ namespace LicenseAdmin.BusinessLayer.Models
     ///   SupportStatus   -> «ندارد» / «فعال» / «تمام شده» (از روی SupportEndDate)
     ///                      و IsSupportExpired برای قرمز کردن در لیست.
     ///
-    /// سه متن آخر (StartDateText و ExpirationDateText و SupportEndDateText) را خود فرم
-    /// لیست با تاریخ شمسی پر می‌کند؛ سرویس به آن‌ها دست نمی‌زند.
+    ///   IsExpired       -> اعتبار لایسنس تمام شده (برای فیلتر «منقضی» در لیست).
+    ///
+    /// سه متن آخر (StartDateText و ExpirationDateText و SupportEndDateText) تاریخ شمسی‌اند
+    /// و LicenseService.MapToInfo آن‌ها را پر می‌کند (فرم‌هایی مثل پنل پشتیبان هم می‌توانند دوباره بنویسندشان).
     /// </summary>
     public class LicenseInfo
     {
@@ -54,6 +56,12 @@ namespace LicenseAdmin.BusinessLayer.Models
         public string StartDateText { get; set; }
         public string ExpirationDateText { get; set; }
         public string SupportEndDateText { get; set; }
+
+        // آیا اعتبار لایسنس تمام شده است؟ (فیلتر «منقضی» لیست)
+        public bool IsExpired
+        {
+            get { return ValidityText == AppConstant.ValidityExpired; }
+        }
 
         public string DeviceLimitText
         {

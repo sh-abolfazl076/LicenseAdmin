@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using Accounting.DataLayer.Context;
 using Accounting.DataLayer.EntityModel;
 using LicenseAdmin.BusinessLayer.Models;
+using LicenseAdmin.BusinessLayer.Utilities;
 using LicenseAdmin.DataLayer.Services;
 
 namespace LicenseAdmin.BusinessLayer.Services
@@ -29,6 +30,8 @@ namespace LicenseAdmin.BusinessLayer.Services
     ///   GetByPackageNumber -> لایسنس‌های یک مشتری با شماره بسته (برای پنل پشتیبان).
     ///   Save         -> افزودن (LicenseId = 0) یا ویرایش؛ null = موفق.
     ///   UpdateStatus -> قفل کردن (Suspended) یا فعال کردن (Active) لایسنس.
+    ///   Delete       -> حذف کامل لایسنس با همه اطلاعات وابسته‌اش (برگشت‌ناپذیر).
+    ///   GetCount / GetActiveCount / GetInactiveCount / GetExpiredSupportCount -> تعدادها برای کارت‌های بالای لیست.
     ///   CheckUsable  -> (static) آیا لایسنس الان قابل استفاده است؟ فعال‌سازی، بررسی و همگام‌سازی
     ///                   کلاینت همین قانون را به کار می‌برند. null = قابل استفاده، وگرنه دلیلش.
     /// </summary>
@@ -60,6 +63,10 @@ namespace LicenseAdmin.BusinessLayer.Services
         {
             bool isAdd = info.LicenseId == 0;
             string licenseKey = (info.LicenseKey ?? string.Empty).Trim();
+
+            // در حالت ویرایش، اگر لایسنس در این فاصله حذف شده باشد نباید «ذخیره موفق» نشان داده شود
+            if (!isAdd && _licenseRepository.GetById(info.LicenseId) == null)
+                return "این لایسنس پیدا نشد؛ ممکن است قبلاً حذف شده باشد.";
 
             if (isAdd)
             {
@@ -224,7 +231,12 @@ namespace LicenseAdmin.BusinessLayer.Services
                 IsSupportExpired = isSupportExpired,
 
                 IssuedAt = license.IssuedAt,
-                CreatedAt = license.CreatedAt
+                CreatedAt = license.CreatedAt,
+
+                // تاریخ‌های شمسی برای ستون‌های لیست (دیتابیس میلادی است)
+                StartDateText = PersianHelper.ToPersian(license.StartDate),
+                ExpirationDateText = PersianHelper.ToPersian(license.ExpirationDate),
+                SupportEndDateText = PersianHelper.ToPersian(license.SupportEndDate)
             };
         }// End Method
 
@@ -233,6 +245,34 @@ namespace LicenseAdmin.BusinessLayer.Services
         public void Delete(int licenseId)
         {
             _licenseRepository.Delete(licenseId);
+        }// End Method
+
+
+        // تعداد همه لایسنس‌ها (کارت «کل لایسنس‌ها»)
+        public int GetCount()
+        {
+            return _licenseRepository.GetCount();
+        }// End Method
+
+
+        // تعداد لایسنس‌های فعال، یعنی قفل نشده (کارت «فعال»)
+        public int GetActiveCount()
+        {
+            return _licenseRepository.GetActiveCount();
+        }// End Method
+
+
+        // تعداد لایسنس‌های قفل‌شده (کارت «قفل‌شده»)
+        public int GetInactiveCount()
+        {
+            return _licenseRepository.GetInactiveCount();
+        }// End Method
+
+
+        // تعداد لایسنس‌هایی که پشتیبانی‌شان تمام شده (کارت «پشتیبانی تمام‌شده»)
+        public int GetExpiredSupportCount()
+        {
+            return _licenseRepository.GetExpiredSupportCount();
         }// End Method
 
     }// A.End Class
