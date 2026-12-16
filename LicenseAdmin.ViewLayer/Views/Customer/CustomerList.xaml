@@ -4,7 +4,9 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="مشتریان"
         Icon="{DynamicResource WindowLogo}"
-        Width="1240" Height="740" MinWidth="1060" MinHeight="600"
+        Width="1240" Height="740"
+        MinWidth="1060" MinHeight="600"
+        WindowState="Maximized"
         FontFamily="Segoe UI, Tahoma" FontSize="13.5"
         FlowDirection="LeftToRight"
         WindowStartupLocation="CenterOwner"
@@ -13,7 +15,6 @@
         Loaded="Window_Loaded"
         Closed="Window_Closed"
         PreviewKeyDown="Window_PreviewKeyDown">
-
     <!-- لیست مشتریان ، هم‌سبک LicenseList (همان رنگ‌ها ، دکمه‌های بلند ۴۰ و کارت‌های گرد).
          جهت خود پنجره چپ‌به‌راست است ؛ همه‌ی محتوای داخل (Grid ریشه) راست‌به‌چپ است
          (در محتوای RTL ، Left و Right برای Margin و Dock و Alignment یعنی «ابتدا» و «انتها»).
