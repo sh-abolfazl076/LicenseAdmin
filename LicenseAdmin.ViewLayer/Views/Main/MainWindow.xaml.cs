@@ -133,12 +133,6 @@ namespace LicenseAdmin.ViewLayer.Views.Main
 
         #region Event Handlers
 
-        private void btnNavDashboard_Click(object sender, RoutedEventArgs e)
-        {
-            LoadDashboard();
-        }// End Event
-
-
         // لیست مشتریان را باز می‌کند؛ بعد از بستن، آمار داشبورد دوباره خوانده می‌شود
         private void btnNavCustomers_Click(object sender, RoutedEventArgs e)
         {
@@ -243,6 +237,14 @@ namespace LicenseAdmin.ViewLayer.Views.Main
             AddOrEditAnnouncement window = new AddOrEditAnnouncement();
             window.Owner = this;
             window.ShowDialog();
+        }// End Event
+
+
+        // بروزرسانی نرم‌افزار (روش بروزرسانی هنوز پیاده‌سازی نشده است)
+        private void btnUpdateApp_Click(object sender, RoutedEventArgs e)
+        {
+            CustomMessageBox.Show("بروزرسانی نرم‌افزار هنوز راه‌اندازی نشده است.",
+                "بروزرسانی نرم‌افزار", CustomMessageType.Information, CustomMessageButtons.OK);
         }// End Event
 
 
