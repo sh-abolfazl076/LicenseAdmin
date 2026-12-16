@@ -4,18 +4,20 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using MaterialDesignThemes.Wpf;
 
 namespace LicenseAdmin.ViewLayer.Container
 {
     /// <summary>
     /// نوع پیام؛ رنگ نوار بالای پنجره پیام را مشخص می‌کند.
+    /// Information و Question = سبز ، Error = قرمز ، Warning = نارنجی
     /// </summary>
     public enum CustomMessageType
     {
         Information,
         Error,
         Warning,
-        Question
+        Question      // نگه داشته شده برای سازگاری با کدهای قبلی (رنگ سبز می‌گیرد)
     }
 
     /// <summary>
@@ -29,18 +31,17 @@ namespace LicenseAdmin.ViewLayer.Container
     }
 
     /// <summary>
-    /// پنجره پیام مشترک (جایگزین MessageBox) ؛ همان کلاس CustomMessageBox نرم‌افزار
-    /// حسابداری، بدون تغییر در منطق.
+    /// پنجره پیام مشترک (جایگزین MessageBox)
     ///
     /// استفاده:
     ///   CustomMessageBox.Show("متن پیام", "عنوان", CustomMessageType.Warning, CustomMessageButtons.OK);
-    ///   if (CustomMessageBox.Show("حذف شود؟", "تأیید", CustomMessageType.Question,
+    ///   if (CustomMessageBox.Show("حذف شود؟", "تأیید", CustomMessageType.Error,
     ///       CustomMessageButtons.YesNo) == MessageBoxResult.Yes) { ... }
     ///
-    /// رنگ نوار بالا بر اساس نوع پیام عوض می‌شود (خطا قرمز، هشدار نارنجی، سؤال بنفش،
-    /// اطلاعات آبی). کلید Enter = بله/تأیید و کلید Esc = خیر/انصراف (یا تأیید اگر
-    /// فقط دکمه تأیید باشد). دکمه کپی، متن پیام را در کلیپ‌بورد می‌گذارد.
-    /// پنجره فعال برنامه، مالک پنجره پیام می‌شود تا وسط آن باز شود.
+    /// رنگ نوار بالا بر اساس نوع پیام عوض می‌شود:
+    /// خطا = قرمز ، هشدار = نارنجی ، اطلاعات/موفقیت/سوال = سبز
+    /// کلید Enter = بله/تأیید و کلید Esc = خیر/انصراف (یا تأیید اگر فقط دکمه تأیید باشد)
+    /// دکمه کپی، متن پیام را در کلیپ‌بورد می‌گذارد.
     /// </summary>
     public partial class CustomMessageBox : Window
     {
@@ -68,30 +69,55 @@ namespace LicenseAdmin.ViewLayer.Container
             Loaded += (s, e) => FocusDefaultButton();
         }// End Constructor
 
-        // رنگ نوار بالا و کادر بر اساس نوع پیام
+        // رنگ نوار بالا، حاشیه و آیکن بر اساس نوع پیام
         private void SetType(CustomMessageType type)
         {
-            Brush brush;
+            Color headerColor;
+            Color iconBgColor;
+            Color iconFgColor;
+            PackIconKind iconKind;
 
             switch (type)
             {
                 case CustomMessageType.Error:
-                    brush = Brushes.Red;
+                    // قرمز
+                    headerColor = (Color)ColorConverter.ConvertFromString("#DC2626");
+                    iconBgColor = (Color)ColorConverter.ConvertFromString("#FEE2E2");
+                    iconFgColor = (Color)ColorConverter.ConvertFromString("#B91C1C");
+                    iconKind = PackIconKind.CloseCircle;
                     break;
+
                 case CustomMessageType.Warning:
-                    brush = Brushes.Orange;
+                    // نارنجی / زرد
+                    headerColor = (Color)ColorConverter.ConvertFromString("#D97706");
+                    iconBgColor = (Color)ColorConverter.ConvertFromString("#FEF3C7");
+                    iconFgColor = (Color)ColorConverter.ConvertFromString("#B45309");
+                    iconKind = PackIconKind.Alert;
                     break;
+
                 case CustomMessageType.Question:
-                    brush = Brushes.MediumPurple;
-                    break;
+                case CustomMessageType.Information:
                 default:
-                    brush = new SolidColorBrush(
-                        (Color)ColorConverter.ConvertFromString("#2456A6"));
+                    // سبز (اطلاعات / موفقیت / سوال)
+                    headerColor = (Color)ColorConverter.ConvertFromString("#059669");
+                    iconBgColor = (Color)ColorConverter.ConvertFromString("#D1FAE5");
+                    iconFgColor = (Color)ColorConverter.ConvertFromString("#047857");
+                    iconKind = PackIconKind.CheckCircle;
                     break;
             }
 
-            MainBorder.BorderBrush = brush;
-            HeaderBar.Background = brush;
+            var headerBrush = new SolidColorBrush(headerColor);
+
+            MainBorder.BorderBrush = headerBrush;
+            HeaderBar.Background = headerBrush;
+
+            IconContainer.Background = new SolidColorBrush(iconBgColor);
+            StatusIcon.Kind = iconKind;
+            StatusIcon.Foreground = new SolidColorBrush(iconFgColor);
+
+            // رنگ دکمه اصلی با رنگ هدر یکی شود
+            btnOk.Background = headerBrush;
+            btnYes.Background = headerBrush;
         }// End Method
 
         // فقط دکمه‌های لازم را نشان می‌دهد
@@ -130,6 +156,7 @@ namespace LicenseAdmin.ViewLayer.Container
                     BtnYes_Click(btnYes, new RoutedEventArgs());
                 else if (btnOk.IsVisible)
                     BtnOk_Click(btnOk, new RoutedEventArgs());
+
                 e.Handled = true;
                 return;
             }
@@ -142,10 +169,12 @@ namespace LicenseAdmin.ViewLayer.Container
                     BtnNo_Click(btnNo, new RoutedEventArgs());
                 else if (btnOk.IsVisible)
                     BtnOk_Click(btnOk, new RoutedEventArgs());
+
                 e.Handled = true;
             }
         }// End Event
 
+        // فوکوس روی دکمه پیش‌فرض
         private void FocusDefaultButton()
         {
             if (btnYes.IsVisible)
@@ -216,5 +245,5 @@ namespace LicenseAdmin.ViewLayer.Container
             return msg.Result;
         }// End Method
 
-    }// A.End Class
+    }// End Class
 }
