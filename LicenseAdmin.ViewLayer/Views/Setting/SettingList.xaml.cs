@@ -1,8 +1,11 @@
 ﻿// System
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
@@ -17,7 +20,8 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
     /// نرم‌افزار حسابداری مشتری این تنظیم‌ها را هنگام چک لایسنس از سرور می‌گیرد
     /// (فاصله چک، مهلت آفلاین، رمز فرم پشتیبان، متن فوتر و درباره ما).
     /// پنجره از MainWindow با ShowDialog باز می‌شود و این کارها را دارد:
-    ///   - جستجو (با Enter یا دکمه «جستجو») در کلید، مقدار، توضیح و کلید لایسنس.
+    ///   - جستجوی زنده در کلید، مقدار، توضیح و کلید لایسنس ، و فیلتر با چیپ‌ها.
+    ///   - میانبرها: Ctrl+N ، Ctrl+F ، F5 ، Delete ، Esc.
     ///   - «تنظیم جدید»: AddOrEditSetting را بدون ورودی باز می‌کند.
     ///   - «ویرایش» یا دوبار کلیک روی ردیف: AddOrEditSetting را با تنظیم انتخاب‌شده باز می‌کند.
     ///   - «حذف»: بعد از تأیید؛ کلیدهای اصلی همگانی حذف نمی‌شوند.
@@ -31,6 +35,9 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
 
         private readonly SettingService _settingService = new SettingService();
 
+        // همه‌ی تنظیم‌ها ؛ جستجو و فیلتر روی همین لیست انجام می‌شود
+        private List<SettingInfo> _allSettings = new List<SettingInfo>();
+
         #endregion
 
 
@@ -39,24 +46,56 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
         public SettingList()
         {
             InitializeComponent();
-
-            Loaded += (s, e) => LoadSettings();
         }// End Constructor
+
+        #endregion
+
+
+        #region Filters Methods
+
+        // جستجو و چیپ انتخاب‌شده را روی لیست اعمال می‌کند
+        private void ApplyFilter()
+        {
+            SettingInfo current = gridSettings.SelectedItem as SettingInfo;
+            string text = txtSearch.Text.Trim();
+
+            // هش رمز در جستجو نمی‌آید
+            List<SettingInfo> visible = _allSettings.Where(s =>
+                (Contains(s.SettingKey, text) || Contains(s.Description, text) || Contains(s.LicenseKey, text)
+                    || (!s.IsPassword && Contains(s.SettingValue, text)))
+                && (rbGlobal.IsChecked != true || s.LicenseId == null)
+                && (rbPrivate.IsChecked != true || s.LicenseId != null)
+                && (rbMain.IsChecked != true || s.IsMainKey))
+                .ToList();
+
+            gridSettings.ItemsSource = visible;
+
+            // ردیف قبلی دوباره انتخاب می‌شود
+            if (current != null)
+                gridSettings.SelectedItem = visible.FirstOrDefault(s => s.SettingId == current.SettingId);
+
+            txtCount.Text = visible.Count.ToString();
+            pnlEmpty.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }// End Method
 
         #endregion
 
 
         #region Loading Method
 
-        // تنظیم‌ها را با متن جستجو می‌خواند (متن خالی = همه) و در گرید می‌گذارد
+        // همه‌ی تنظیم‌ها را می‌خواند و آمار و جدول را پر می‌کند
         private void LoadSettings()
         {
             try
             {
-                var settings = _settingService.Search(txtSearch.Text);
+                _allSettings = _settingService.Search(string.Empty);
 
-                gridSettings.ItemsSource = settings;
-                txtCount.Text = "تعداد: " + settings.Count;
+                txtTotalCount.Text = _allSettings.Count.ToString();
+                txtGlobalCount.Text = _allSettings.Count(s => s.LicenseId == null).ToString();
+                txtPrivateCount.Text = _allSettings.Count(s => s.LicenseId != null).ToString();
+                txtMainCount.Text = _allSettings.Count(s => s.IsMainKey).ToString();
+
+                ApplyFilter();
             }
             catch (Exception ex)
             {
@@ -70,25 +109,67 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
 
         #region Event Handlers
 
-        // با Enter در کادر جستجو، جستجو انجام می‌شود
-        private void txtSearch_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-                LoadSettings();
-        }// End Event
-
-
-        private void btnSearch_Click(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             LoadSettings();
         }// End Event
 
 
-        // جستجو را پاک می‌کند و همه را دوباره می‌خواند
-        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        // میانبرهای صفحه‌کلید
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+
+            if (e.Key == Key.Escape)
+            {
+                if (txtSearch.Text.Length > 0)
+                    txtSearch.Clear();
+                else
+                    Close();
+            }
+            else if (e.Key == Key.F5)
+                LoadSettings();
+            else if (ctrl && e.Key == Key.N)
+                btnNew_Click(sender, e);
+            else if (ctrl && e.Key == Key.F)
+                txtSearch.Focus();
+            else if (e.Key == Key.Delete && !txtSearch.IsKeyboardFocused)
+                btnDelete_Click(sender, e);
+            else
+                return;
+
+            e.Handled = true;
+        }// End Event
+
+
+        private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            ApplyFilter();
+        }// End Event
+
+
+        private void btnClearSearch_Click(object sender, RoutedEventArgs e)
         {
             txtSearch.Clear();
+            txtSearch.Focus();
+        }// End Event
+
+
+        private void rbFilter_Click(object sender, RoutedEventArgs e)
+        {
+            ApplyFilter();
+        }// End Event
+
+
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        {
             LoadSettings();
+        }// End Event
+
+
+        private void btnClose_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }// End Event
 
 
@@ -125,7 +206,7 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
             DependencyObject source = e.OriginalSource as DependencyObject;
 
             while (source != null && !(source is DataGridRow))
-                source = System.Windows.Media.VisualTreeHelper.GetParent(source);
+                source = VisualTreeHelper.GetParent(source);
 
             if (source == null)
                 return;
@@ -177,6 +258,17 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
                     "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event
+
+        #endregion
+
+
+        #region Helper Methods
+
+        // متن خالی با همه‌چیز جور است ؛ حروف بزرگ و کوچک فرقی ندارد
+        private static bool Contains(string value, string text)
+        {
+            return (value ?? string.Empty).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+        }// End Method
 
         #endregion
 

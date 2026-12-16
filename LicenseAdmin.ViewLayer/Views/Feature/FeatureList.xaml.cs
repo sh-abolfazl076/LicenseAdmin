@@ -1,8 +1,12 @@
 ﻿// System
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using MaterialDesignThemes.Wpf;
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
@@ -16,7 +20,8 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
     ///
     /// افزونه‌ها اینجا تعریف می‌شوند و بعد از پنجره «لایسنس‌ها ← افزونه‌ها» به هر لایسنس داده می‌شوند.
     /// پنجره از MainWindow با ShowDialog باز می‌شود و این کارها را دارد:
-    ///   - جستجو (با Enter یا دکمه «جستجو») در کد، نام و توضیح.
+    ///   - جستجوی زنده در کد، نام و توضیح ، و فیلتر با چیپ‌ها.
+    ///   - میانبرها: Ctrl+N ، Ctrl+F ، F5 ، Esc.
     ///   - «افزونه جدید»: AddOrEditFeature را بدون ورودی باز می‌کند.
     ///   - «ویرایش» یا دوبار کلیک روی ردیف: نام، توضیح و وضعیت را عوض می‌کند (کد ثابت است).
     ///   - «غیرفعال/فعال کردن»: افزونه‌ی غیرفعال به لایسنس داده نمی‌شود و به کلاینت هم نمی‌رسد.
@@ -29,6 +34,9 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
 
         private readonly FeatureService _featureService = new FeatureService();
 
+        // همه‌ی افزونه‌ها ؛ جستجو و فیلتر روی همین لیست انجام می‌شود
+        private List<FeatureInfo> _allFeatures = new List<FeatureInfo>();
+
         #endregion
 
 
@@ -37,24 +45,52 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
         public FeatureList()
         {
             InitializeComponent();
-
-            Loaded += (s, e) => LoadFeatures();
         }// End Constructor
+
+        #endregion
+
+
+        #region Filters Methods
+
+        // جستجو و چیپ انتخاب‌شده را روی لیست اعمال می‌کند
+        private void ApplyFilter()
+        {
+            FeatureInfo current = gridFeatures.SelectedItem as FeatureInfo;
+            string text = txtSearch.Text.Trim();
+
+            List<FeatureInfo> visible = _allFeatures.Where(f =>
+                (Contains(f.Code, text) || Contains(f.Name, text) || Contains(f.Description, text))
+                && (rbActive.IsChecked != true || f.IsActive)
+                && (rbInactive.IsChecked != true || !f.IsActive))
+                .ToList();
+
+            gridFeatures.ItemsSource = visible;
+
+            // ردیف قبلی دوباره انتخاب می‌شود
+            if (current != null)
+                gridFeatures.SelectedItem = visible.FirstOrDefault(f => f.FeatureId == current.FeatureId);
+
+            txtCount.Text = visible.Count.ToString();
+            pnlEmpty.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }// End Method
 
         #endregion
 
 
         #region Loading Method
 
-        // افزونه‌ها را با متن جستجو می‌خواند (متن خالی = همه) و در گرید می‌گذارد
+        // همه‌ی افزونه‌ها را می‌خواند و آمار و جدول را پر می‌کند
         private void LoadFeatures()
         {
             try
             {
-                var features = _featureService.Search(txtSearch.Text);
+                _allFeatures = _featureService.Search(string.Empty);
 
-                gridFeatures.ItemsSource = features;
-                txtCount.Text = "تعداد: " + features.Count;
+                txtTotalCount.Text = _allFeatures.Count.ToString();
+                txtActiveCount.Text = _allFeatures.Count(f => f.IsActive).ToString();
+                txtInactiveCount.Text = _allFeatures.Count(f => !f.IsActive).ToString();
+
+                ApplyFilter();
             }
             catch (Exception ex)
             {
@@ -68,25 +104,65 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
 
         #region Event Handlers
 
-        // با Enter در کادر جستجو، جستجو انجام می‌شود
-        private void txtSearch_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-                LoadFeatures();
-        }// End Event
-
-
-        private void btnSearch_Click(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             LoadFeatures();
         }// End Event
 
 
-        // جستجو را پاک می‌کند و همه را دوباره می‌خواند
-        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        // میانبرهای صفحه‌کلید
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+
+            if (e.Key == Key.Escape)
+            {
+                if (txtSearch.Text.Length > 0)
+                    txtSearch.Clear();
+                else
+                    Close();
+            }
+            else if (e.Key == Key.F5)
+                LoadFeatures();
+            else if (ctrl && e.Key == Key.N)
+                btnNew_Click(sender, e);
+            else if (ctrl && e.Key == Key.F)
+                txtSearch.Focus();
+            else
+                return;
+
+            e.Handled = true;
+        }// End Event
+
+
+        private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            ApplyFilter();
+        }// End Event
+
+
+        private void btnClearSearch_Click(object sender, RoutedEventArgs e)
         {
             txtSearch.Clear();
+            txtSearch.Focus();
+        }// End Event
+
+
+        private void rbFilter_Click(object sender, RoutedEventArgs e)
+        {
+            ApplyFilter();
+        }// End Event
+
+
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        {
             LoadFeatures();
+        }// End Event
+
+
+        private void btnClose_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }// End Event
 
 
@@ -123,7 +199,7 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
             DependencyObject source = e.OriginalSource as DependencyObject;
 
             while (source != null && !(source is DataGridRow))
-                source = System.Windows.Media.VisualTreeHelper.GetParent(source);
+                source = VisualTreeHelper.GetParent(source);
 
             if (source == null)
                 return;
@@ -140,8 +216,9 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
             btnEdit.IsEnabled = feature != null;
             btnStatus.IsEnabled = feature != null;
 
-            if (feature != null)
-                txtStatusButton.Text = feature.IsActive ? "غیرفعال کردن" : "فعال کردن";
+            bool activate = feature != null && !feature.IsActive;
+            txtStatusButton.Text = activate ? "فعال کردن" : "غیرفعال کردن";
+            iconStatus.Kind = activate ? PackIconKind.LockOpenOutline : PackIconKind.LockOutline;
         }// End Event
 
 
@@ -173,6 +250,17 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
                     "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event
+
+        #endregion
+
+
+        #region Helper Methods
+
+        // متن خالی با همه‌چیز جور است ؛ حروف بزرگ و کوچک فرقی ندارد
+        private static bool Contains(string value, string text)
+        {
+            return (value ?? string.Empty).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+        }// End Method
 
         #endregion
 

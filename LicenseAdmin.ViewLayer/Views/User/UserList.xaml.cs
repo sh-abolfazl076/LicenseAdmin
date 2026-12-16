@@ -1,8 +1,12 @@
 ﻿// System
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using MaterialDesignThemes.Wpf;
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
@@ -15,7 +19,8 @@ namespace LicenseAdmin.ViewLayer.Views.User
     /// فهرست کاربران پنل مدیریت (جدول AdminUsers) — فقط برای کسی که دسترسی «مدیریت کاربران» دارد.
     ///
     /// پنجره از MainWindow با ShowDialog باز می‌شود و این کارها را دارد:
-    ///   - جستجو (با Enter یا دکمه «جستجو») در نام کاربری.
+    ///   - جستجوی زنده در نام کاربری ، و فیلتر با چیپ‌ها.
+    ///   - میانبرها: Ctrl+N ، Ctrl+F ، F5 ، Esc.
     ///   - «کاربر جدید»: AddOrEditUser را بدون ورودی باز می‌کند.
     ///   - «ویرایش» یا دوبار کلیک روی ردیف: نقش، دسترسی‌ها، وضعیت و رمز کاربر انتخاب‌شده.
     ///   - «غیرفعال/فعال کردن»: ورود کاربر را قطع یا وصل می‌کند (قبلش تأیید می‌گیرد).
@@ -29,6 +34,9 @@ namespace LicenseAdmin.ViewLayer.Views.User
 
         private readonly UserService _userService = new UserService();
 
+        // همه‌ی کاربران ؛ جستجو و فیلتر روی همین لیست انجام می‌شود
+        private List<UserInfo> _allUsers = new List<UserInfo>();
+
         #endregion
 
 
@@ -37,24 +45,54 @@ namespace LicenseAdmin.ViewLayer.Views.User
         public UserList()
         {
             InitializeComponent();
-
-            Loaded += (s, e) => LoadUsers();
         }// End Constructor
+
+        #endregion
+
+
+        #region Filters Methods
+
+        // جستجو و چیپ انتخاب‌شده را روی لیست اعمال می‌کند
+        private void ApplyFilter()
+        {
+            UserInfo current = gridUsers.SelectedItem as UserInfo;
+            string text = txtSearch.Text.Trim();
+
+            List<UserInfo> visible = _allUsers.Where(f =>
+                Contains(f.Username, text)
+                && (rbActive.IsChecked != true || f.IsActive)
+                && (rbInactive.IsChecked != true || !f.IsActive)
+                && (rbSuper.IsChecked != true || f.RoleText == "مدیر کل"))
+                .ToList();
+
+            gridUsers.ItemsSource = visible;
+
+            // ردیف قبلی دوباره انتخاب می‌شود
+            if (current != null)
+                gridUsers.SelectedItem = visible.FirstOrDefault(f => f.AdminUserId == current.AdminUserId);
+
+            txtCount.Text = visible.Count.ToString();
+            pnlEmpty.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }// End Method
 
         #endregion
 
 
         #region Loading Method
 
-        // کاربران را با متن جستجو می‌خواند (متن خالی = همه) و در گرید می‌گذارد
+        // همه‌ی کاربران را می‌خواند و آمار و جدول را پر می‌کند
         private void LoadUsers()
         {
             try
             {
-                var users = _userService.Search(txtSearch.Text);
+                _allUsers = _userService.Search(string.Empty);
 
-                gridUsers.ItemsSource = users;
-                txtCount.Text = "تعداد: " + users.Count;
+                txtTotalCount.Text = _allUsers.Count.ToString();
+                txtActiveCount.Text = _allUsers.Count(f => f.IsActive).ToString();
+                txtInactiveCount.Text = _allUsers.Count(f => !f.IsActive).ToString();
+                txtSuperCount.Text = _allUsers.Count(f => f.RoleText == "مدیر کل").ToString();
+
+                ApplyFilter();
             }
             catch (Exception ex)
             {
@@ -68,25 +106,65 @@ namespace LicenseAdmin.ViewLayer.Views.User
 
         #region Event Handlers
 
-        // با Enter در کادر جستجو، جستجو انجام می‌شود
-        private void txtSearch_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-                LoadUsers();
-        }// End Event
-
-
-        private void btnSearch_Click(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             LoadUsers();
         }// End Event
 
 
-        // جستجو را پاک می‌کند و همه را دوباره می‌خواند
-        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        // میانبرهای صفحه‌کلید
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+
+            if (e.Key == Key.Escape)
+            {
+                if (txtSearch.Text.Length > 0)
+                    txtSearch.Clear();
+                else
+                    Close();
+            }
+            else if (e.Key == Key.F5)
+                LoadUsers();
+            else if (ctrl && e.Key == Key.N)
+                btnNew_Click(sender, e);
+            else if (ctrl && e.Key == Key.F)
+                txtSearch.Focus();
+            else
+                return;
+
+            e.Handled = true;
+        }// End Event
+
+
+        private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            ApplyFilter();
+        }// End Event
+
+
+        private void btnClearSearch_Click(object sender, RoutedEventArgs e)
         {
             txtSearch.Clear();
+            txtSearch.Focus();
+        }// End Event
+
+
+        private void rbFilter_Click(object sender, RoutedEventArgs e)
+        {
+            ApplyFilter();
+        }// End Event
+
+
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        {
             LoadUsers();
+        }// End Event
+
+
+        private void btnClose_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }// End Event
 
 
@@ -123,7 +201,7 @@ namespace LicenseAdmin.ViewLayer.Views.User
             DependencyObject source = e.OriginalSource as DependencyObject;
 
             while (source != null && !(source is DataGridRow))
-                source = System.Windows.Media.VisualTreeHelper.GetParent(source);
+                source = VisualTreeHelper.GetParent(source);
 
             if (source == null)
                 return;
@@ -140,8 +218,9 @@ namespace LicenseAdmin.ViewLayer.Views.User
             btnEdit.IsEnabled = user != null;
             btnStatus.IsEnabled = user != null;
 
-            if (user != null)
-                txtStatusButton.Text = user.IsActive ? "غیرفعال کردن" : "فعال کردن";
+            bool activate = user != null && !user.IsActive;
+            txtStatusButton.Text = activate ? "فعال کردن" : "غیرفعال کردن";
+            iconStatus.Kind = activate ? PackIconKind.LockOpenOutline : PackIconKind.LockOutline;
         }// End Event
 
 
@@ -180,6 +259,17 @@ namespace LicenseAdmin.ViewLayer.Views.User
                     "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event
+
+        #endregion
+
+
+        #region Helper Methods
+
+        // متن خالی با همه‌چیز جور است ؛ حروف بزرگ و کوچک فرقی ندارد
+        private static bool Contains(string value, string text)
+        {
+            return (value ?? string.Empty).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+        }// End Method
 
         #endregion
 

@@ -1,22 +1,23 @@
 ﻿<Window x:Class="LicenseAdmin.ViewLayer.Views.Setting.SettingList"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="تنظیمات سرور"
-        Width="1150"
-        Height="620"
-        MinWidth="860"
-        MinHeight="420"
-        FontFamily="Segoe UI, Tahoma"
-        FontSize="13.5"
-        FlowDirection="RightToLeft"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="تنظیمات سرور" Icon="{DynamicResource WindowLogo}"
+        Width="1360" Height="740" MinWidth="1180" MinHeight="600" WindowState="Maximized"
+        FontFamily="Segoe UI, Tahoma" FontSize="13.5" FlowDirection="LeftToRight"
         WindowStartupLocation="CenterOwner"
-        Background="#F4F7FD">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        TextElement.Foreground="{DynamicResource PrimaryTextBrush}"
+        Loaded="Window_Loaded" PreviewKeyDown="Window_PreviewKeyDown">
 
-    <!-- لیست تنظیمات سرور: مثل بقیه پنجره‌ها مستقل است و همه رنگ‌ها و استایل‌ها همین‌جا تعریف شده‌اند. -->
+    <!-- فهرست تنظیمات ، هم‌سبک LicenseList.
+         خود پنجره چپ‌به‌راست و محتوای داخلش راست‌به‌چپ است.
+         چیدمان: هدر ← ردیف دکمه‌ها ← کارت جدول ← کارت‌های خلاصه. -->
 
+    <!-- ================= منابع: رنگ‌ها و استایل‌ها ================= -->
     <Window.Resources>
 
-        <!-- ===== رنگ‌ها (تم آبی) ===== -->
+        <!-- ===== رنگ‌ها (همان تم آبی AddOrEditLicense) ===== -->
         <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="CardBorderBrush" Color="#D6E0F5"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#1565C0"/>
@@ -29,92 +30,119 @@
         <SolidColorBrush x:Key="IconBoxHoverBrush" Color="#D9E6FD"/>
         <SolidColorBrush x:Key="InputBackgroundBrush" Color="#F4F7FD"/>
         <SolidColorBrush x:Key="InputBorderBrush" Color="#CBD7EE"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#E53935"/>
+        <SolidColorBrush x:Key="DividerBrush" Color="#DCE5F6"/>
+        <SolidColorBrush x:Key="HeaderSubTextBrush" Color="#D6E4FF"/>
+        <SolidColorBrush x:Key="SuccessBrush" Color="#2E7D32"/>
+        <SolidColorBrush x:Key="SuccessSoftBrush" Color="#E6F4EA"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#D32F2F"/>
+        <SolidColorBrush x:Key="DangerSoftBrush" Color="#FDECEA"/>
+        <SolidColorBrush x:Key="DangerHoverBrush" Color="#FAD4D0"/>
+        <SolidColorBrush x:Key="DangerBorderBrush" Color="#F5C2BE"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#E65100"/>
+        <SolidColorBrush x:Key="WarningSoftBrush" Color="#FFF3E0"/>
+        <SolidColorBrush x:Key="DangerDarkBrush" Color="#B71C1C"/>
+        <SolidColorBrush x:Key="PurpleBrush" Color="#7B1FA2"/>
 
-        <!-- ===== آیکن‌ها (شکل برداری، بدون پکیج) ===== -->
-        <Geometry x:Key="IconGear">M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.72,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.72,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z</Geometry>
-        <Geometry x:Key="IconTrash">M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z</Geometry>
-        <Geometry x:Key="IconUser">M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z</Geometry>
-        <Geometry x:Key="IconCheck">M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z</Geometry>
-        <Geometry x:Key="IconPlus">M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z</Geometry>
-        <Geometry x:Key="IconEdit">M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z</Geometry>
-        <Geometry x:Key="IconLock">M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z</Geometry>
-        <Geometry x:Key="IconSearch">M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z</Geometry>
-        <Geometry x:Key="IconRefresh">M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z</Geometry>
+        <!-- رنگ‌های جدول -->
+        <SolidColorBrush x:Key="GridHeaderBrush" Color="#E3ECFB"/>
+        <SolidColorBrush x:Key="GridLineBrush" Color="#CFDBF0"/>
+        <SolidColorBrush x:Key="RowAlternateBrush" Color="#F7F9FE"/>
+        <SolidColorBrush x:Key="RowHoverBrush" Color="#EEF4FF"/>
+        <SolidColorBrush x:Key="RowSelectedBrush" Color="#8FBCF6"/>
 
-        <!-- آیکن داخل دکمه‌ها: رنگش از رنگ متن دکمه گرفته می‌شود -->
-        <Style x:Key="ButtonIcon" TargetType="Path">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="Height" Value="16"/>
-            <Setter Property="Stretch" Value="Uniform"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Fill" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-        </Style>
+        <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#1976D2" Offset="0"/>
+            <GradientStop Color="#0D47A1" Offset="1"/>
+        </LinearGradientBrush>
 
-        <!-- ===== کارت ===== -->
+        <!-- پس‌زمینه‌ی پنجره: گرادیان آبی بسیار روشن + حباب‌های محو -->
+        <LinearGradientBrush x:Key="WindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#E6EFFD" Offset="0"/>
+            <GradientStop Color="#F6F9FF" Offset="0.5"/>
+            <GradientStop Color="#E4EEFC" Offset="1"/>
+        </LinearGradientBrush>
+        <RadialGradientBrush x:Key="BlobBlueBrush">
+            <GradientStop Color="#331E88E5" Offset="0"/>
+            <GradientStop Color="#001E88E5" Offset="1"/>
+        </RadialGradientBrush>
+        <RadialGradientBrush x:Key="BlobIndigoBrush">
+            <GradientStop Color="#2B3949AB" Offset="0"/>
+            <GradientStop Color="#003949AB" Offset="1"/>
+        </RadialGradientBrush>
+
+        <!-- ===== لوگوی فرم: سپر آبی با کلید سفید (همان لوگوی AddOrEditLicense) ===== -->
+        <DrawingImage x:Key="WindowLogo">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="Transparent">
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,24,24"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Geometry="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1Z">
+                        <GeometryDrawing.Brush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2196F3" Offset="0"/>
+                                <GradientStop Color="#0D47A1" Offset="1"/>
+                            </LinearGradientBrush>
+                        </GeometryDrawing.Brush>
+                    </GeometryDrawing>
+                    <DrawingGroup>
+                        <DrawingGroup.Transform>
+                            <TransformGroup>
+                                <ScaleTransform ScaleX="0.56" ScaleY="0.56" CenterX="12" CenterY="12"/>
+                                <TranslateTransform X="0" Y="0.4"/>
+                            </TransformGroup>
+                        </DrawingGroup.Transform>
+                        <GeometryDrawing Brush="#FFFFFF"
+                                         Geometry="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"/>
+                    </DrawingGroup>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <!-- ===== کارت و اجزای کارت (مثل AddOrEditLicense) ===== -->
         <Style x:Key="CardBorder" TargetType="Border">
             <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="Background" Value="{StaticResource CardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        <!-- ===== کادر جستجو (با متن راهنما) ===== -->
-        <Style x:Key="AppTextBox" TargetType="TextBox">
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="CaretBrush" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Effect">
                 <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="bd" CornerRadius="12" BorderThickness="1.5"
-                                Background="{StaticResource InputBackgroundBrush}"
-                                BorderBrush="{StaticResource InputBorderBrush}"
-                                Padding="{TemplateBinding Padding}">
-                            <Grid>
-                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              HorizontalScrollBarVisibility="Hidden"
-                                              VerticalScrollBarVisibility="Hidden"/>
-                                <TextBlock x:Name="placeholder" Text="{TemplateBinding Tag}"
-                                           IsHitTestVisible="False" Opacity="0.7"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                           Visibility="Collapsed"/>
-                            </Grid>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="Text" Value="">
-                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="bd" Property="Background" Value="#FFFFFF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
+                    <DropShadowEffect Color="#1565C0" BlurRadius="14" ShadowDepth="2" Opacity="0.09"/>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <!-- ===== دکمهٔ اصلی (آبی پر) ===== -->
+        <!-- ===== دکمه‌ها: بلند (۴۲) و گرد ، مثل AddOrEditLicense ===== -->
+
+        <!-- آیکن داخل دکمه: رنگش از رنگ متن دکمه گرفته می‌شود (داخل پنل چپ‌به‌راست ، آیکن سمت چپ متن) -->
+        <Style x:Key="ButtonIcon" TargetType="materialDesign:PackIcon">
+            <Setter Property="Width" Value="19"/>
+            <Setter Property="Height" Value="19"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Style>
+
+        <!-- دکمه‌ی اصلی (آبی پر): «تنظیم جدید» -->
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Padding" Value="8,0"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" CornerRadius="12" Background="{TemplateBinding Background}"
+                        <Border x:Name="bd" CornerRadius="8" Background="{TemplateBinding Background}"
                                 Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#1565C0" Opacity="0.30" BlurRadius="10" ShadowDepth="2" Direction="270"/>
+                            </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -133,29 +161,41 @@
             </Setter>
         </Style>
 
-        <!-- ===== دکمهٔ ثانویه (آبی روشن با حاشیه) ===== -->
-        <Style x:Key="SecondaryButton" TargetType="Button">
+        <!-- پایه‌ی دکمه‌های رنگی: رنگ متن ، پس‌زمینه و حاشیه از استایل‌های رنگی زیر می‌آید.
+             با ماوس ، حاشیه هم‌رنگ متن می‌شود و یک لایه‌ی تیره‌ی کم‌رنگ روی دکمه می‌افتد -->
+        <Style x:Key="ToneButton" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource IconBoxBorderBrush}"/>
             <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" CornerRadius="12" BorderThickness="1"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{StaticResource IconBoxBorderBrush}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="bd" CornerRadius="8" BorderThickness="1"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="overlay" CornerRadius="8" Background="#14000000"
+                                    Visibility="Collapsed" IsHitTestVisible="False"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
+                                <Setter TargetName="overlay" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="bd" Property="BorderBrush"
+                                        Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="overlay" Property="Background" Value="#26000000"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.5"/>
+                                <Setter Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -163,166 +203,629 @@
             </Setter>
         </Style>
 
-        <!-- ===== سرستون گرید ===== -->
-        <Style x:Key="GridHeader" TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+        <Style x:Key="IndigoButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#3949AB"/>
+            <Setter Property="Background" Value="#E8EAF6"/>
+            <Setter Property="BorderBrush" Value="#C5CAE9"/>
         </Style>
 
-        <!-- ===== ردیف گرید: با ماوس و انتخاب رنگ می‌شود ===== -->
-        <Style x:Key="GridRow" TargetType="DataGridRow">
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Background" Value="Transparent"/>
+        <Style x:Key="TealButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#00796B"/>
+            <Setter Property="Background" Value="#E0F2F1"/>
+            <Setter Property="BorderBrush" Value="#A7D7D2"/>
+        </Style>
+
+        <Style x:Key="PurpleButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#7B1FA2"/>
+            <Setter Property="Background" Value="#F3E5F5"/>
+            <Setter Property="BorderBrush" Value="#E1BEE7"/>
+        </Style>
+
+        <Style x:Key="GreenButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#2E7D32"/>
+            <Setter Property="Background" Value="#E8F5E9"/>
+            <Setter Property="BorderBrush" Value="#B7DDB9"/>
+        </Style>
+
+        <Style x:Key="SkyButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#0277BD"/>
+            <Setter Property="Background" Value="#E1F5FE"/>
+            <Setter Property="BorderBrush" Value="#B3E5FC"/>
+        </Style>
+
+        <Style x:Key="OrangeButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#E65100"/>
+            <Setter Property="Background" Value="#FFF3E0"/>
+            <Setter Property="BorderBrush" Value="#FFCC80"/>
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#D32F2F"/>
+            <Setter Property="Background" Value="#FDECEA"/>
+            <Setter Property="BorderBrush" Value="#F5C2BE"/>
+        </Style>
+
+        <Style x:Key="SlateButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#455A64"/>
+            <Setter Property="Background" Value="#ECEFF1"/>
+            <Setter Property="BorderBrush" Value="#CFD8DC"/>
+        </Style>
+
+        <Style x:Key="NeutralButton" TargetType="Button" BasedOn="{StaticResource ToneButton}">
+            <Setter Property="Foreground" Value="#37474F"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#CFD8DC"/>
+        </Style>
+
+        <!-- ===== کادر جستجو (همان AppTextBox فرم‌ها ، با متن راهنما از Tag) ===== -->
+        <Style x:Key="AppTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FlowDirection" Value="RightToLeft"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="bd" CornerRadius="9" BorderThickness="1.5"
+                                Background="{StaticResource InputBackgroundBrush}"
+                                BorderBrush="{StaticResource InputBorderBrush}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              VerticalScrollBarVisibility="Hidden"/>
+                                <TextBlock x:Name="placeholder" Text="{TemplateBinding Tag}"
+                                           IsHitTestVisible="False" Opacity="0.7"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="bd" Property="Background" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- دکمه‌ی کوچک پاک کردن جستجو: فقط وقتی متن جستجو خالی نیست دیده می‌شود -->
+        <Style x:Key="ClearSearchButton" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="back" CornerRadius="14" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="back" Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
             <Style.Triggers>
+                <DataTrigger Binding="{Binding Text, ElementName=txtSearch}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- چیپ فیلتر وضعیت: گرد ، با نقطه‌ی رنگی ؛ با ماوس لبه‌اش پررنگ می‌شود ؛ انتخاب‌شده با رنگ خودش پر می‌شود.
+             رنگ اصلی هر چیپ در Tag نگه داشته می‌شود (استایل‌های رنگی زیر آن را می‌دهند) -->
+        <Style x:Key="FilterChip" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Background" Value="{StaticResource IconBoxBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource IconBoxBorderBrush}"/>
+            <Setter Property="Tag" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" CornerRadius="15" BorderThickness="1" Padding="12,0"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="dot" Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center"
+                                         Fill="{TemplateBinding Tag}"/>
+                                <ContentPresenter VerticalAlignment="Center"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush"
+                                        Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background"
+                                        Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter TargetName="bd" Property="BorderBrush"
+                                        Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                <Setter TargetName="dot" Property="Fill" Value="#FFFFFF"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ChipBlue" TargetType="RadioButton" BasedOn="{StaticResource FilterChip}">
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Background" Value="#EAF1FF"/>
+            <Setter Property="BorderBrush" Value="#C9D9F7"/>
+            <Setter Property="Tag" Value="{StaticResource AccentBrush}"/>
+        </Style>
+
+        <Style x:Key="ChipGreen" TargetType="RadioButton" BasedOn="{StaticResource FilterChip}">
+            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+            <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="#A5D6A7"/>
+            <Setter Property="Tag" Value="{StaticResource SuccessBrush}"/>
+        </Style>
+
+        <Style x:Key="ChipRed" TargetType="RadioButton" BasedOn="{StaticResource FilterChip}">
+            <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+            <Setter Property="Background" Value="{StaticResource DangerSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="#F5C2BE"/>
+            <Setter Property="Tag" Value="{StaticResource DangerBrush}"/>
+        </Style>
+
+        <Style x:Key="ChipOrange" TargetType="RadioButton" BasedOn="{StaticResource FilterChip}">
+            <Setter Property="Foreground" Value="{StaticResource WarningBrush}"/>
+            <Setter Property="Background" Value="{StaticResource WarningSoftBrush}"/>
+            <Setter Property="BorderBrush" Value="#FFCC80"/>
+            <Setter Property="Tag" Value="{StaticResource WarningBrush}"/>
+        </Style>
+
+        <Style x:Key="ChipPurple" TargetType="RadioButton" BasedOn="{StaticResource FilterChip}">
+            <Setter Property="Foreground" Value="{StaticResource PurpleBrush}"/>
+            <Setter Property="Background" Value="#F3E5F5"/>
+            <Setter Property="BorderBrush" Value="#E1BEE7"/>
+            <Setter Property="Tag" Value="{StaticResource PurpleBrush}"/>
+        </Style>
+
+        <!-- ===== جدول: ستون‌ها و ردیف‌ها با خط جداکننده ===== -->
+
+        <!-- دستگیره‌ی تغییر عرض ستون (نامرئی) -->
+        <Style x:Key="HeaderGripper" TargetType="Thumb">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="SizeWE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="{TemplateBinding Background}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- سرستون: پس‌زمینه‌ی آبی روشن ، خط پایین و خط بین ستون‌ها ، فلش مرتب‌سازی -->
+        <Style x:Key="GridHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Background" Value="{StaticResource GridHeaderBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GridLineBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <Grid>
+                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                <Path x:Name="sortArrow" Data="M0,5 L4,0 L8,5 Z" Fill="{StaticResource AccentBrush}"
+                                      Visibility="Collapsed" Width="8" Height="5"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0"
+                                      RenderTransformOrigin="0.5,0.5"/>
+                                <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Style="{StaticResource HeaderGripper}"/>
+                                <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Style="{StaticResource HeaderGripper}"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="SortDirection" Value="Ascending">
+                                <Setter TargetName="sortArrow" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Descending">
+                                <Setter TargetName="sortArrow" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="sortArrow" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleY="-1"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ردیف: راه‌راه ، رنگ هنگام موس و انتخاب ؛ راه‌راه و قابل انتخاب است -->
+        <Style x:Key="GridRow" TargetType="DataGridRow">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                            <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="{StaticResource RowAlternateBrush}"/>
+                </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F0F5FF"/>
+                    <Setter Property="Background" Value="{StaticResource RowHoverBrush}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{StaticResource IconBoxHoverBrush}"/>
+                    <Setter Property="Background" Value="{StaticResource RowSelectedBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
-        <!-- ===== خانهٔ گرید: بدون کادر آبی پیش‌فرض ===== -->
+        <!-- خانه: خط راست و پایین ، تا هر ستون و هر ردیف از هم جدا دیده شوند -->
         <Style x:Key="GridCell" TargetType="DataGridCell">
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GridLineBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridCell">
-                        <Border Padding="{TemplateBinding Padding}" Background="Transparent">
-                            <ContentPresenter VerticalAlignment="Center"/>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
+        <!-- متن داخل خانه‌های عددی (کد، شماره، تاریخ): وسط‌چین و چپ‌به‌راست -->
+        <Style x:Key="NumberText" TargetType="TextBlock">
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
 
     </Window.Resources>
 
-    <Grid Margin="18">
+    <Grid FlowDirection="RightToLeft">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- ===== نوار بالا: عنوان یک‌خطی + جستجو + دکمه‌ها ===== -->
-        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="16,12" Margin="0,0,0,14">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+        <!-- ================= پس‌زمینه‌ی تزئینی (حباب‌های محو) ================= -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="520" Height="520" Fill="{StaticResource BlobBlueBrush}"
+                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-160,40,0,0"/>
+            <Ellipse Width="460" Height="460" Fill="{StaticResource BlobIndigoBrush}"
+                     HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-140,-120"/>
+        </Grid>
 
-                <!-- عنوان -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Data="{StaticResource IconGear}" Fill="{StaticResource AccentBrush}"
-                          Width="22" Height="22" Stretch="Uniform" VerticalAlignment="Center"/>
-                    <TextBlock Text="تنظیمات سرور" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0"
-                               VerticalAlignment="Center" Foreground="{StaticResource PrimaryTextBrush}"/>
+        <!-- ================= هدر رنگی: تمام عرض فرم ================= -->
+        <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" Padding="24,14">
+            <Border.Effect>
+                <DropShadowEffect Color="#0A3680" BlurRadius="12" ShadowDepth="2" Opacity="0.28"/>
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFFF">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#0A3680" BlurRadius="10" ShadowDepth="2" Opacity="0.35"/>
+                    </Border.Effect>
+                    <materialDesign:PackIcon Kind="Cog" Width="28" Height="28" Foreground="{StaticResource AccentBrush}"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="تنظیمات سرور" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                    <TextBlock Text="تنظیم‌هایی که برنامه‌ی مشتری هنگام چک لایسنس از سرور می‌گیرد" FontSize="12"
+                               Margin="0,3,0,0" Foreground="{StaticResource HeaderSubTextBrush}"/>
                 </StackPanel>
+            </StackPanel>
+        </Border>
 
-                <!-- جستجو: با Enter یا دکمه جستجو انجام می‌شود -->
-                <Grid Grid.Column="1" Margin="20,0">
+        <!-- ================= ردیف دکمه‌ها ================= -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="18,14,18,0" Padding="10,9">
+            <UniformGrid Rows="1" MaxWidth="1100">
+                <Button x:Name="btnNew" Click="btnNew_Click" Style="{StaticResource PrimaryButton}" Margin="4,0" ToolTip="تنظیم جدید (Ctrl+N)">
+                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="PlusBold"/>
+                            <TextBlock Text="تنظیم جدید" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Viewbox>
+                </Button>
+                <Button x:Name="btnEdit" Click="btnEdit_Click" Style="{StaticResource IndigoButton}" Margin="4,0" ToolTip="ویرایش تنظیم انتخاب‌شده (دابل‌کلیک روی ردیف)" IsEnabled="False">
+                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Edit"/>
+                            <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Viewbox>
+                </Button>
+                <Button x:Name="btnDelete" Click="btnDelete_Click" Style="{StaticResource DangerButton}" Margin="4,0" ToolTip="حذف تنظیم انتخاب‌شده (Delete)" IsEnabled="False">
+                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Delete"/>
+                            <TextBlock Text="حذف" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Viewbox>
+                </Button>
+                <Button x:Name="btnRefresh" Click="btnRefresh_Click" Style="{StaticResource SlateButton}" Margin="4,0" ToolTip="بروزرسانی لیست (F5)">
+                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="Refresh"/>
+                            <TextBlock Text="بروزرسانی" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Viewbox>
+                </Button>
+                <Button x:Name="btnClose" Click="btnClose_Click" Style="{StaticResource NeutralButton}" Margin="4,0" ToolTip="بستن پنجره (Esc)">
+                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="ExitToApp"/>
+                            <TextBlock Text="خروج" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Viewbox>
+                </Button>
+            </UniformGrid>
+        </Border>
+
+        <!-- ================= کارت جدول ================= -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="18,12,18,0" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- نوار بالای جدول: جستجو | فیلتر | تعداد -->
+                <Grid Margin="14,10">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBox x:Name="txtSearch" Grid.Column="0" Style="{StaticResource AppTextBox}"
-                             Tag="جستجو: کلید، مقدار، توضیح یا کلید لایسنس"
-                             KeyDown="txtSearch_KeyDown"/>
+                    <!-- جستجو: آیکن + کادر ورودی + دکمه‌ی پاک کردن -->
+                    <DockPanel Grid.Column="0" LastChildFill="True">
+                        <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" BorderThickness="1"
+                                Margin="0,0,10,0" VerticalAlignment="Center"
+                                Background="{StaticResource IconBoxBackgroundBrush}"
+                                BorderBrush="{StaticResource IconBoxBorderBrush}">
+                            <materialDesign:PackIcon Kind="Magnify" Width="20" Height="20"
+                                                     Foreground="{StaticResource AccentBrush}"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Grid>
+                            <TextBox x:Name="txtSearch" Style="{StaticResource AppTextBox}"
+                                     Padding="12,0,36,0"
+                                     Tag="جستجو: کلید، مقدار، توضیح یا کلید لایسنس"
+                                     ToolTip="جستجو (Ctrl+F)"
+                                     TextChanged="txtSearch_TextChanged"/>
+                            <Button x:Name="btnClearSearch" Click="btnClearSearch_Click"
+                                    Style="{StaticResource ClearSearchButton}" Width="24" Height="24"
+                                    HorizontalAlignment="Right" Margin="0,0,6,0" ToolTip="پاک کردن جستجو (Esc)">
+                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14"/>
+                            </Button>
+                        </Grid>
+                    </DockPanel>
 
-                    <Button x:Name="btnSearch" Grid.Column="1" Style="{StaticResource SecondaryButton}"
-                            Margin="8,0,0,0" Click="btnSearch_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconSearch}"/>
-                            <TextBlock Text="جستجو" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                    <!-- چیپ‌های فیلتر -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                        <RadioButton x:Name="rbAll" GroupName="Filter" Content="همه" Style="{StaticResource ChipBlue}" Click="rbFilter_Click" IsChecked="True"/>
+                        <RadioButton x:Name="rbGlobal" GroupName="Filter" Content="همگانی" Style="{StaticResource ChipGreen}" Click="rbFilter_Click"/>
+                        <RadioButton x:Name="rbPrivate" GroupName="Filter" Content="اختصاصی" Style="{StaticResource ChipPurple}" Click="rbFilter_Click"/>
+                        <RadioButton x:Name="rbMain" GroupName="Filter" Content="کلیدهای اصلی" Style="{StaticResource ChipOrange}" Click="rbFilter_Click"/>
+                    </StackPanel>
 
-                    <Button x:Name="btnRefresh" Grid.Column="2" Style="{StaticResource SecondaryButton}"
-                            Margin="8,0,0,0" Click="btnRefresh_Click">
+                    <!-- تعداد ردیف‌های نمایش‌داده‌شده -->
+                    <Border Grid.Column="2" CornerRadius="9" Padding="10,4" VerticalAlignment="Center"
+                            Background="{StaticResource IconBoxBackgroundBrush}"
+                            BorderBrush="{StaticResource IconBoxBorderBrush}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconRefresh}"/>
-                            <TextBlock Text="بروزرسانی" VerticalAlignment="Center"/>
+                            <TextBlock Text="تعداد:" FontSize="12.5" Foreground="{StaticResource SecondaryTextBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="txtCount" Text="0" FontWeight="Bold" FontSize="14"
+                                       Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Button>
+                    </Border>
                 </Grid>
 
-                <!-- دکمه‌های کار روی تنظیم -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button x:Name="btnNew" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="btnNew_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconPlus}"/>
-                            <TextBlock Text="تنظیم جدید" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
 
-                    <Button x:Name="btnEdit" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
-                            IsEnabled="False" Click="btnEdit_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconEdit}"/>
-                            <TextBlock Text="ویرایش" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
 
-                    <Button x:Name="btnDelete" Style="{StaticResource SecondaryButton}"
-                            IsEnabled="False" Click="btnDelete_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource ButtonIcon}" Data="{StaticResource IconTrash}"/>
-                            <TextBlock Text="حذف" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                <Grid Grid.Row="1">
+                    <!-- جدول تنظیمات -->
+                    <DataGrid x:Name="gridSettings"
+                              Style="{x:Null}" Margin="10,4,10,10"
+                              AutoGenerateColumns="False" IsReadOnly="True"
+                              SelectionMode="Single" SelectionUnit="FullRow"
+                              HeadersVisibility="Column" GridLinesVisibility="None"
+                              BorderThickness="1" BorderBrush="{StaticResource GridLineBrush}"
+                              Background="Transparent"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                              RowHeight="38" AlternationCount="2"
+                              ColumnHeaderStyle="{StaticResource GridHeader}"
+                              RowStyle="{StaticResource GridRow}"
+                              CellStyle="{StaticResource GridCell}"
+                              SelectionChanged="gridSettings_SelectionChanged"
+                              MouseDoubleClick="gridSettings_MouseDoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="کلید" Binding="{Binding SettingKey}" Width="230" ElementStyle="{StaticResource NumberText}"/>
+                            <DataGridTextColumn Header="مقدار" Binding="{Binding ValueShort}" Width="*" MinWidth="200"/>
+                            <DataGridTextColumn Header="مربوط به" Binding="{Binding ScopeText}" Width="240" ElementStyle="{StaticResource NumberText}"/>
+                            <DataGridTextColumn Header="توضیح" Binding="{Binding Description}" Width="220"/>
+                            <DataGridTextColumn Header="آخرین تغییر" Binding="{Binding UpdatedAtText}" Width="150" SortMemberPath="UpdatedAt" ElementStyle="{StaticResource NumberText}"/>
+                            <DataGridTextColumn Header="توسط" Binding="{Binding UpdatedBy}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- حالت خالی -->
+                    <StackPanel x:Name="pnlEmpty" Visibility="Collapsed" IsHitTestVisible="False"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="CogOffOutline" Width="56" Height="56" HorizontalAlignment="Center"
+                                                 Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="تنظیمی پیدا نشد" FontSize="15" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                        <TextBlock Text="عبارت جستجو یا فیلتر را تغییر دهید، یا تنظیم جدید بسازید."
+                                   HorizontalAlignment="Center" Foreground="{StaticResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
 
-        <!-- ===== جدول تنظیمات ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="2" ClipToBounds="True">
-            <DataGrid x:Name="gridSettings"
-                      AutoGenerateColumns="False"
-                      IsReadOnly="True"
-                      SelectionMode="Single"
-                      SelectionUnit="FullRow"
-                      HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      HorizontalGridLinesBrush="#E6ECF8"
-                      BorderThickness="0"
-                      Background="Transparent"
-                      CanUserAddRows="False"
-                      CanUserResizeRows="False"
-                      ColumnHeaderStyle="{StaticResource GridHeader}"
-                      RowStyle="{StaticResource GridRow}"
-                      CellStyle="{StaticResource GridCell}"
-                      SelectionChanged="gridSettings_SelectionChanged"
-                      MouseDoubleClick="gridSettings_MouseDoubleClick">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="کلید" Binding="{Binding SettingKey}" Width="220"/>
-                    <DataGridTextColumn Header="مقدار" Binding="{Binding ValueShort}" Width="*"/>
-                    <DataGridTextColumn Header="مربوط به" Binding="{Binding ScopeText}" Width="190"/>
-                    <DataGridTextColumn Header="توضیح" Binding="{Binding Description}" Width="200"/>
-                    <DataGridTextColumn Header="آخرین تغییر" Binding="{Binding UpdatedAtText}" Width="140"/>
-                    <DataGridTextColumn Header="توسط" Binding="{Binding UpdatedBy}" Width="90"/>
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
+        <!-- ================= کارت‌های خلاصه ================= -->
+        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Margin="18,12,18,16" Padding="6,8">
+            <UniformGrid Rows="1">
 
-        <!-- ===== تعداد ردیف‌ها ===== -->
-        <TextBlock x:Name="txtCount" Grid.Row="2" Margin="6,10,0,0" FontSize="12.5"
-                   Foreground="{StaticResource SecondaryTextBrush}"/>
+                <!-- کارت آمار: کل تنظیمات -->
+                <Border Margin="5,0" Height="58" CornerRadius="12" BorderThickness="1" Background="#FFFFFF" BorderBrush="#C9D9F7">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.85*"/>
+                            <ColumnDefinition Width="2.4*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border CornerRadius="11,0,0,11" Background="{StaticResource IconBoxBackgroundBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="10">
+                                <materialDesign:PackIcon Kind="Cog" Width="26" Height="26" Foreground="{StaticResource AccentBrush}"/>
+                            </Viewbox>
+                        </Border>
+                        <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
+                            <TextBlock Text="کل تنظیمات" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        </Viewbox>
+                        <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource IconBoxBackgroundBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="8,6">
+                                <TextBlock x:Name="txtTotalCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                            </Viewbox>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- کارت آمار: همگانی -->
+                <Border Margin="5,0" Height="58" CornerRadius="12" BorderThickness="1" Background="#FFFFFF" BorderBrush="#B7DDB9">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.85*"/>
+                            <ColumnDefinition Width="2.4*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border CornerRadius="11,0,0,11" Background="{StaticResource SuccessSoftBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="10">
+                                <materialDesign:PackIcon Kind="Earth" Width="26" Height="26" Foreground="{StaticResource SuccessBrush}"/>
+                            </Viewbox>
+                        </Border>
+                        <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
+                            <TextBlock Text="همگانی" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        </Viewbox>
+                        <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource SuccessSoftBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="8,6">
+                                <TextBlock x:Name="txtGlobalCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                            </Viewbox>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- کارت آمار: اختصاصی -->
+                <Border Margin="5,0" Height="58" CornerRadius="12" BorderThickness="1" Background="#FFFFFF" BorderBrush="#E1BEE7">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.85*"/>
+                            <ColumnDefinition Width="2.4*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border CornerRadius="11,0,0,11" Background="{StaticResource IconBoxBackgroundBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="10">
+                                <materialDesign:PackIcon Kind="KeyVariant" Width="26" Height="26" Foreground="{StaticResource PurpleBrush}"/>
+                            </Viewbox>
+                        </Border>
+                        <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
+                            <TextBlock Text="اختصاصی" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        </Viewbox>
+                        <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource IconBoxBackgroundBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="8,6">
+                                <TextBlock x:Name="txtPrivateCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{StaticResource PurpleBrush}"/>
+                            </Viewbox>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- کارت آمار: کلیدهای اصلی -->
+                <Border Margin="5,0" Height="58" CornerRadius="12" BorderThickness="1" Background="#FFFFFF" BorderBrush="#FFCC80">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.85*"/>
+                            <ColumnDefinition Width="2.4*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border CornerRadius="11,0,0,11" Background="{StaticResource WarningSoftBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="10">
+                                <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="26" Height="26" Foreground="{StaticResource WarningBrush}"/>
+                            </Viewbox>
+                        </Border>
+                        <Viewbox Grid.Column="1" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="12,0,8,0">
+                            <TextBlock Text="کلیدهای اصلی" FontWeight="SemiBold" Foreground="{StaticResource SecondaryTextBrush}"/>
+                        </Viewbox>
+                        <Border Grid.Column="2" CornerRadius="0,11,11,0" Background="{StaticResource WarningSoftBrush}">
+                            <Viewbox StretchDirection="DownOnly" Margin="8,6">
+                                <TextBlock x:Name="txtMainCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                            </Viewbox>
+                        </Border>
+                    </Grid>
+                </Border>
+            </UniformGrid>
+        </Border>
     </Grid>
 </Window>
