@@ -20,6 +20,7 @@ namespace LicenseAdmin.DataLayer.Services
     ///   GetById      -> یک پیام همراه با جواب‌هایش.
     ///   Add / Update -> افزودن و ویرایش.
     ///   UpdateStatus -> فعال یا غیرفعال کردن.
+    ///   Delete       -> حذف پیام همراه با جواب‌هایش.
     ///   GetForLicense -> پیام‌های فعال و داخل بازه برای این لایسنس (برای API): پیام ساده هر روز تا تاریخ پایان
     ///                    دوباره می‌آید؛ نظرسنجی‌ای که این لایسنس جواب داده دیگر نمی‌آید.
     ///   SaveAnswer   -> ثبت «دیده شد» یا جواب یک لایسنس (برای هر پیام و لایسنس یک ردیف).
@@ -111,6 +112,34 @@ namespace LicenseAdmin.DataLayer.Services
                 old.UpdatedAt = DateTime.UtcNow;
 
                 context.SaveChanges();
+            }
+        }// End Method
+
+
+
+        // پیام را همراه با همه‌ی جواب‌هایش (AnnouncementAnswers) حذف می‌کند.
+        // برای اطمینان از نبودن جواب یتیم، اول جواب‌ها پاک می‌شوند؛ حذف جواب‌ها و پیام در یک SaveChanges (یک تراکنش) است.
+        // اگر پیام پیدا نشود false برمی‌گرداند.
+        public bool Delete(int announcementId)
+        {
+            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            {
+                Announcements old = context.Announcements.FirstOrDefault(x => x.AnnouncementId == announcementId);
+
+                if (old == null)
+                    return false;
+
+                List<AnnouncementAnswers> answers = context.AnnouncementAnswers
+                    .Where(x => x.AnnouncementId == announcementId)
+                    .ToList();
+
+                if (answers.Count > 0)
+                    context.AnnouncementAnswers.RemoveRange(answers);
+
+                context.Announcements.Remove(old);
+                context.SaveChanges();
+
+                return true;
             }
         }// End Method
 

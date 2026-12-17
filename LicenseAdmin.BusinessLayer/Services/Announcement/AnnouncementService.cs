@@ -29,6 +29,7 @@ namespace LicenseAdmin.BusinessLayer.Services
     ///   Search        -> لیست پیام‌ها (متن خالی = همه).
     ///   Save          -> افزودن (AnnouncementId = 0) یا ویرایش؛ null = موفق.
     ///   UpdateStatus  -> فعال یا غیرفعال کردن.
+    ///   Delete        -> حذف پیام همراه با جواب‌هایش؛ null = موفق.
     ///   GetResultsText -> خلاصه نتیجه (تعداد خوانده‌شده یا شمارش هر گزینه) به‌صورت متن.
     ///   SaveAnswer    -> (برای API) ثبت «دیده شد» یا جواب نظرسنجی از طرف کلاینت؛ null = موفق.
     /// </summary>
@@ -138,6 +139,19 @@ namespace LicenseAdmin.BusinessLayer.Services
         public void UpdateStatus(int announcementId, bool isActive)
         {
             _announcementRepository.UpdateStatus(announcementId, isActive);
+        }// End Method
+
+
+        // حذف پیام همراه با جواب‌هایش؛ null = حذف شد ، وگرنه دلیل حذف نشدن
+        public string Delete(int announcementId)
+        {
+            if (announcementId < 1)
+                return "پیامی برای حذف انتخاب نشده است.";
+
+            if (!_announcementRepository.Delete(announcementId))
+                return "این پیام پیدا نشد (شاید قبلاً حذف شده است).";
+
+            return null;
         }// End Method
 
 

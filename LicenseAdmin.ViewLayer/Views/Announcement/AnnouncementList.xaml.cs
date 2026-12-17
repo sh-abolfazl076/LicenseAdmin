@@ -27,8 +27,9 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
     ///   - «ویرایش» یا دوبار کلیک روی ردیف: همان فرم را با پیام انتخاب‌شده باز می‌کند.
     ///   - «غیرفعال/فعال کردن»: نمایش پیام را قطع یا وصل می‌کند (قبلش تأیید می‌گیرد).
     ///   - «نتیجه»: تعداد دیده‌شده و برای نظرسنجی شمارش هر گزینه را نشان می‌دهد.
+    ///   - «حذف» (یا کلید Delete): پیام یا نظرسنجی را همراه با جواب‌هایش برای همیشه پاک می‌کند (قبلش تأیید می‌گیرد).
     ///
-    /// سه دکمه آخر فقط وقتی فعال‌اند که یک ردیف انتخاب شده باشد.
+    /// چهار دکمه آخر فقط وقتی فعال‌اند که یک ردیف انتخاب شده باشد.
     /// ستون‌های رنگی (چیپ): «نوع» (پیام آبی / نظرسنجی بنفش) ، «نمایش» (تعداد نمایش در روز یا «قفل برنامه»
     /// به رنگ قرمز) و «وضعیت»: فعال (سبز) / غیرفعال (خاکستری) / هنوز شروع نشده (زرد) / تمام‌شده (قرمز).
     ///
@@ -134,6 +135,8 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
             }
             else if (e.Key == Key.F5)
                 LoadAnnouncements();
+            else if (e.Key == Key.Delete && gridAnnouncements.IsKeyboardFocusWithin)
+                btnDelete_Click(sender, e);
             else if (ctrl && e.Key == Key.N)
                 btnNew_Click(sender, e);
             else if (ctrl && e.Key == Key.F)
@@ -226,6 +229,7 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
             btnEdit.IsEnabled = announcement != null;
             btnStatus.IsEnabled = announcement != null;
             btnResults.IsEnabled = announcement != null;
+            btnDelete.IsEnabled = announcement != null;
 
             bool activate = announcement != null && !announcement.IsActive;
             txtStatusButton.Text = activate ? "فعال کردن" : "غیرفعال کردن";
@@ -258,6 +262,45 @@ namespace LicenseAdmin.ViewLayer.Views.Announcement
             catch (Exception ex)
             {
                 CustomMessageBox.Show("تغییر وضعیت انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+            }
+        }// End Event
+
+
+        // پیام انتخاب‌شده را بعد از تأیید همراه با جواب‌هایش حذف می‌کند
+        private void btnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            AnnouncementInfo announcement = gridAnnouncements.SelectedItem as AnnouncementInfo;
+
+            if (announcement == null)
+                return;
+
+            string question = "«" + announcement.Title + "» برای همیشه حذف شود؟";
+
+            if (announcement.AnswerCount > 0)
+                question += Environment.NewLine + Environment.NewLine
+                    + "این پیام " + announcement.AnswerCount + " جواب یا «دیده شد» ثبت‌شده دارد که همراهش پاک می‌شود.";
+
+            question += Environment.NewLine + "اگر فقط می‌خواهید نمایش آن قطع شود، «غیرفعال کردن» را بزنید.";
+
+            MessageBoxResult answer = CustomMessageBox.Show(question,
+                "تأیید حذف", CustomMessageType.Warning, CustomMessageButtons.YesNo);
+
+            if (answer != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                string problem = _announcementService.Delete(announcement.AnnouncementId);
+
+                if (problem != null)
+                    CustomMessageBox.Show(problem, "حذف انجام نشد", CustomMessageType.Warning, CustomMessageButtons.OK);
+
+                LoadAnnouncements();
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("حذف انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
                     "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
             }
         }// End Event

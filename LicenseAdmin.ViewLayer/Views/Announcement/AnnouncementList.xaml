@@ -639,6 +639,14 @@
                         </StackPanel>
                     </Viewbox>
                 </Button>
+                <Button x:Name="btnDelete" Click="btnDelete_Click" Style="{StaticResource DangerButton}" Margin="4,0" ToolTip="حذف پیام انتخاب‌شده همراه با جواب‌هایش (Delete)" IsEnabled="False">
+                    <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                        <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                            <materialDesign:PackIcon Style="{StaticResource ButtonIcon}" Kind="DeleteOutline"/>
+                            <TextBlock Text="حذف" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Viewbox>
+                </Button>
                 <Button x:Name="btnRefresh" Click="btnRefresh_Click" Style="{StaticResource SlateButton}" Margin="4,0" ToolTip="بروزرسانی لیست (F5)">
                     <Viewbox StretchDirection="DownOnly" Margin="2,0">
                         <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
