@@ -1,31 +1,62 @@
 ﻿// System
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
-using Accounting.BusinessLayer.Models.Update;
+using Accounting.BusinessLayer.Services.Update;
 
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
+using LicenseAdmin.BusinessLayer.Services;
 using LicenseAdmin.ViewLayer.Container;
 
 namespace LicenseAdmin.ViewLayer.Views.Update
 {
     /// <summary>
     /// فرم انتشار نسخه‌ی جدید نرم‌افزار. ورودی‌ها را بررسی می‌کند و AppUpdateInfo می‌سازد.
-    /// ذخیره در دیتابیس هنوز وصل نشده است.
+    /// بدون ورودی = نسخه‌ی جدید ؛ با ورودی = ویرایش.
     /// </summary>
     public partial class AddOrEditAppUpdate : Window
     {
+        #region Fields
+
+        private readonly AppUpdateService _service = new AppUpdateService();
+
+        // صفر یعنی نسخه‌ی جدید
+        private readonly int _updateId;
+
+        #endregion
+
+
         #region Constructor
 
-        public AddOrEditAppUpdate()
+        public AddOrEditAppUpdate(AppUpdateInfo item = null)
         {
             InitializeComponent();
             dpReleaseDate.SelectedDate = DateTime.Today;
+
+            if (item == null)
+                return;
+
+            _updateId = item.UpdateId;
+            txtFromVersion.Text = item.FromVersion;
+            txtToVersion.Text = item.ToVersion;
+            txtTitle.Text = item.Title;
+            dpReleaseDate.SelectedDate = item.ReleaseDate;
+            txtDownloadUrl.Text = item.DownloadUrl;
+            txtFileSize.Text = item.FileSizeMb.ToString();
+            txtHash.Text = item.Sha256;
+            txtChanges.Text = item.Changes;
+            txtPackage.Text = item.PackageNumber;
+            rbSupport.IsChecked = item.Target == "Support";
+            rbCustomer.IsChecked = item.Target == "Customer";
+            chkMandatory.IsChecked = item.IsMandatory;
+            chkActive.IsChecked = item.IsActive;
+
+            foreach (var tag in new[] { chkFeature, chkFix, chkImprove, chkSecurity, chkDatabase })
+                tag.IsChecked = (item.Tags ?? string.Empty).Contains(tag.Content.ToString());
         }// End Constructor
 
         #endregion
@@ -104,6 +135,7 @@ namespace LicenseAdmin.ViewLayer.Views.Update
 
             var update = new AppUpdateInfo
             {
+                UpdateId = _updateId,
                 FromVersion = txtFromVersion.Text.Trim(),
                 ToVersion = txtToVersion.Text.Trim(),
                 Title = txtTitle.Text.Trim(),
@@ -111,7 +143,7 @@ namespace LicenseAdmin.ViewLayer.Views.Update
                 DownloadUrl = txtDownloadUrl.Text.Trim(),
                 FileSizeMb = decimal.TryParse(txtFileSize.Text.Trim(), out size) ? size : (decimal?)null,
                 Sha256 = txtHash.Text.Trim(),
-                Tags = tags.Where(t => t.IsChecked == true).Select(t => t.Content.ToString()).ToList(),
+                Tags = string.Join("، ", tags.Where(t => t.IsChecked == true).Select(t => t.Content.ToString())),
                 Changes = txtChanges.Text.Trim(),
                 Target = rbSupport.IsChecked == true ? "Support" : rbCustomer.IsChecked == true ? "Customer" : "Everyone",
                 PackageNumber = rbCustomer.IsChecked == true ? txtPackage.Text.Trim() : null,
@@ -119,9 +151,23 @@ namespace LicenseAdmin.ViewLayer.Views.Update
                 IsActive = chkActive.IsChecked == true
             };
 
-            // TODO: ذخیره‌ی update با سرویس (بعد از ساخت جدول)
-            CustomMessageBox.Show("اطلاعات نسخه‌ی " + update.ToVersion + " درست است ، ولی ذخیره‌سازی هنوز وصل نشده است.",
-                "بروزرسانی نرم‌افزار", CustomMessageType.Information, CustomMessageButtons.OK);
+            try
+            {
+                string saveError = _service.Save(update);
+
+                if (saveError != null)
+                {
+                    CustomMessageBox.Show(saveError, "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
+                    return;
+                }
+
+                DialogResult = true;
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show("ذخیره انجام نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
+            }
         }// End Event
 
 

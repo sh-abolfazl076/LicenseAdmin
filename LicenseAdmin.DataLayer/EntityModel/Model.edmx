@@ -59,6 +59,25 @@
           <Property Name="DailyShowCount" Type="int" Nullable="false" />
           <Property Name="IsLocked" Type="bit" Nullable="false" />
         </EntityType>
+        <EntityType Name="AppUpdates">
+          <Key>
+            <PropertyRef Name="UpdateId" />
+          </Key>
+          <Property Name="UpdateId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FromVersion" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="ToVersion" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Title" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="ReleaseDate" Type="datetime" Nullable="false" />
+          <Property Name="DownloadUrl" Type="nvarchar" MaxLength="1000" Nullable="false" />
+          <Property Name="FileSizeMb" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Sha256" Type="nvarchar" MaxLength="64" />
+          <Property Name="Tags" Type="nvarchar" MaxLength="200" />
+          <Property Name="Changes" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="Target" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="PackageNumber" Type="nvarchar" MaxLength="50" />
+          <Property Name="IsMandatory" Type="bit" Nullable="false" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+        </EntityType>
         <EntityType Name="Customers">
           <Key>
             <PropertyRef Name="CustomerId" />
@@ -318,6 +337,7 @@
           <EntitySet Name="AdminUsers" EntityType="Self.AdminUsers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="AnnouncementAnswers" EntityType="Self.AnnouncementAnswers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Announcements" EntityType="Self.Announcements" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="AppUpdates" EntityType="Self.AppUpdates" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Customers" EntityType="Self.Customers" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Devices" EntityType="Self.Devices" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Features" EntityType="Self.Features" Schema="dbo" store:Type="Tables" />
@@ -438,6 +458,25 @@
           <Property Name="IsLocked" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="AnnouncementAnswers" Relationship="Self.FK_AnnouncementAnswers_Announcements" FromRole="Announcements" ToRole="AnnouncementAnswers" />
           <NavigationProperty Name="Customers" Relationship="Self.FK_Announcements_Customers" FromRole="Announcements" ToRole="Customers" />
+        </EntityType>
+        <EntityType Name="AppUpdates">
+          <Key>
+            <PropertyRef Name="UpdateId" />
+          </Key>
+          <Property Name="UpdateId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FromVersion" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ToVersion" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Title" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ReleaseDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="DownloadUrl" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="FileSizeMb" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Sha256" Type="String" MaxLength="64" FixedLength="false" Unicode="true" />
+          <Property Name="Tags" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Changes" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Target" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PackageNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="IsMandatory" Type="Boolean" Nullable="false" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
         </EntityType>
         <EntityType Name="Customers">
           <Key>
@@ -716,6 +755,7 @@
           <EntitySet Name="AdminUsers" EntityType="Self.AdminUsers" />
           <EntitySet Name="AnnouncementAnswers" EntityType="Self.AnnouncementAnswers" />
           <EntitySet Name="Announcements" EntityType="Self.Announcements" />
+          <EntitySet Name="AppUpdates" EntityType="Self.AppUpdates" />
           <EntitySet Name="Customers" EntityType="Self.Customers" />
           <EntitySet Name="Devices" EntityType="Self.Devices" />
           <EntitySet Name="Features" EntityType="Self.Features" />
@@ -833,6 +873,26 @@
                 <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
                 <ScalarProperty Name="DailyShowCount" ColumnName="DailyShowCount" />
                 <ScalarProperty Name="IsLocked" ColumnName="IsLocked" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="AppUpdates">
+            <EntityTypeMapping TypeName="LicenseServerDbModel.AppUpdates">
+              <MappingFragment StoreEntitySet="AppUpdates">
+                <ScalarProperty Name="UpdateId" ColumnName="UpdateId" />
+                <ScalarProperty Name="FromVersion" ColumnName="FromVersion" />
+                <ScalarProperty Name="ToVersion" ColumnName="ToVersion" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="ReleaseDate" ColumnName="ReleaseDate" />
+                <ScalarProperty Name="DownloadUrl" ColumnName="DownloadUrl" />
+                <ScalarProperty Name="FileSizeMb" ColumnName="FileSizeMb" />
+                <ScalarProperty Name="Sha256" ColumnName="Sha256" />
+                <ScalarProperty Name="Tags" ColumnName="Tags" />
+                <ScalarProperty Name="Changes" ColumnName="Changes" />
+                <ScalarProperty Name="Target" ColumnName="Target" />
+                <ScalarProperty Name="PackageNumber" ColumnName="PackageNumber" />
+                <ScalarProperty Name="IsMandatory" ColumnName="IsMandatory" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

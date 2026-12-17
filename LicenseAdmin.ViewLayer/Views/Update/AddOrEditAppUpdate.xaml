@@ -4,7 +4,7 @@
         xmlns:c="clr-namespace:LicenseAdmin.ViewLayer.Container"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="بروزرسانی نرم‌افزار" Icon="{DynamicResource WindowLogo}"
-        Width="860" Height="670" ResizeMode="NoResize"
+        Width="860" Height="600" ResizeMode="NoResize"
         FontFamily="Segoe UI, Tahoma" FontSize="13.5" FlowDirection="LeftToRight"
         WindowStartupLocation="CenterOwner"
         Background="#F4F7FD"

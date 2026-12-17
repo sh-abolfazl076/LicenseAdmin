@@ -1,19 +1,19 @@
 ﻿// System
-using System;
-using System.Windows;
-
+using LicenseAdmin.BusinessLayer.Models;
+using LicenseAdmin.BusinessLayer.Services;
 // Internal
 using LicenseAdmin.ViewLayer.Container;
-using LicenseAdmin.BusinessLayer.Models;
-using LicenseAdmin.ViewLayer.Views.User;
-using LicenseAdmin.BusinessLayer.Services;
-using LicenseAdmin.ViewLayer.Views.Support;
-using LicenseAdmin.ViewLayer.Views.Setting;
-using LicenseAdmin.ViewLayer.Views.Login;
-using LicenseAdmin.ViewLayer.Views.License;
-using LicenseAdmin.ViewLayer.Views.Feature;
-using LicenseAdmin.ViewLayer.Views.Customer;
 using LicenseAdmin.ViewLayer.Views.Announcement;
+using LicenseAdmin.ViewLayer.Views.Customer;
+using LicenseAdmin.ViewLayer.Views.Feature;
+using LicenseAdmin.ViewLayer.Views.License;
+using LicenseAdmin.ViewLayer.Views.Login;
+using LicenseAdmin.ViewLayer.Views.Setting;
+using LicenseAdmin.ViewLayer.Views.Support;
+using LicenseAdmin.ViewLayer.Views.Update;
+using LicenseAdmin.ViewLayer.Views.User;
+using System;
+using System.Windows;
 
 namespace LicenseAdmin.ViewLayer.Views.Main
 {
@@ -243,7 +243,7 @@ namespace LicenseAdmin.ViewLayer.Views.Main
         // بروزرسانی نرم‌افزار (روش بروزرسانی هنوز پیاده‌سازی نشده است)
         private void btnUpdateApp_Click(object sender, RoutedEventArgs e)
         {
-            var window = new LicenseAdmin.ViewLayer.Views.Update.AddOrEditAppUpdate();
+            var window = new AppUpdateList();
             window.Owner = this;
             window.ShowDialog();
         }// End Event

@@ -91,6 +91,7 @@
     <Compile Include="Services\License\LicenseSyncService.cs" />
     <Compile Include="Services\License\LicenseValidationService.cs" />
     <Compile Include="Services\Setting\SettingService.cs" />
+    <Compile Include="Services\Update\AppUpdateService.cs" />
     <Compile Include="Services\User\UserService.cs" />
     <Compile Include="Utilities\LicenseKeyGenerator.cs" />
     <Compile Include="Utilities\PersianHelper.cs" />

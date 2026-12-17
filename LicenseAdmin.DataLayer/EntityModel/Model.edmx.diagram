@@ -4,11 +4,12 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="051edc326e00471aa6c008ee3b3ba229" Name="Diagram1">
+      <Diagram DiagramId="a1b89b715c064d6e880cfad8b83fbdaa" Name="Diagram1">
         <EntityTypeShape EntityType="LicenseServerDbModel.ActivationHistory" Width="1.5" PointX="7.5" PointY="13.125" IsExpanded="true" />
         <EntityTypeShape EntityType="LicenseServerDbModel.AdminUsers" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="LicenseServerDbModel.AnnouncementAnswers" Width="1.5" PointX="5.25" PointY="9.875" IsExpanded="true" />
         <EntityTypeShape EntityType="LicenseServerDbModel.Announcements" Width="1.5" PointX="3" PointY="5.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="LicenseServerDbModel.AppUpdates" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
         <EntityTypeShape EntityType="LicenseServerDbModel.Customers" Width="1.5" PointX="0.75" PointY="9.375" IsExpanded="true" />
         <EntityTypeShape EntityType="LicenseServerDbModel.Devices" Width="1.5" PointX="5.25" PointY="13.875" IsExpanded="true" />
         <EntityTypeShape EntityType="LicenseServerDbModel.Features" Width="1.5" PointX="6" PointY="5.625" IsExpanded="true" />

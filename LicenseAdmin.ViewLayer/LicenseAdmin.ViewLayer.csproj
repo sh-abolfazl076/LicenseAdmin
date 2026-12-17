@@ -196,6 +196,9 @@
     <Compile Include="Views\Update\AddOrEditAppUpdate.xaml.cs">
       <DependentUpon>AddOrEditAppUpdate.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Update\AppUpdateList.xaml.cs">
+      <DependentUpon>AppUpdateList.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\User\AddOrEditUser.xaml.cs">
       <DependentUpon>AddOrEditUser.xaml</DependentUpon>
     </Compile>
@@ -285,6 +288,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Update\AddOrEditAppUpdate.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Update\AppUpdateList.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -29,6 +29,7 @@ namespace Accounting.DataLayer.EntityModel
         public virtual DbSet<AdminUsers> AdminUsers { get; set; }
         public virtual DbSet<AnnouncementAnswers> AnnouncementAnswers { get; set; }
         public virtual DbSet<Announcements> Announcements { get; set; }
+        public virtual DbSet<AppUpdates> AppUpdates { get; set; }
         public virtual DbSet<Customers> Customers { get; set; }
         public virtual DbSet<Devices> Devices { get; set; }
         public virtual DbSet<Features> Features { get; set; }
