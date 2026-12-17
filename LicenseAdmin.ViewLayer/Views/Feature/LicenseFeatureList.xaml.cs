@@ -1,8 +1,10 @@
 ﻿// System
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 // Internal
 using LicenseAdmin.BusinessLayer.Models;
@@ -17,10 +19,12 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
     ///
     /// همه‌ی افزونه‌ها در جدول نشان داده می‌شوند و وضعیت هر کدام برای این لایسنس نوشته می‌شود
     /// (داده نشده / فعال / غیرفعال / منقضی / هنوز شروع نشده). با انتخاب یک ردیف:
-    ///   - تاریخ شروع و انقضای آن (اختیاری؛ خالی = بدون محدودیت) در دو DatePicker دیده می‌شود
+    ///   - تاریخ شروع و انقضای آن (اختیاری؛ خالی = بدون محدودیت) در دو PersianDateBox (تقویم شمسی) بالای صفحه دیده می‌شود
     ///     و زیر هر کدام معادل شمسی‌اش نوشته می‌شود.
     ///   - «فعال کردن برای این لایسنس»: افزونه را با همین تاریخ‌ها می‌دهد (برای عوض کردن تاریخ هم همین).
     ///   - «غیرفعال کردن»: افزونه را از این لایسنس می‌گیرد.
+    ///
+    /// جستجو و چیپ‌ها ردیف‌ها را فیلتر می‌کنند. میانبرها: Ctrl+F ، F5 ، Esc.
     ///
     /// قانون‌ها (افزونه فعال باشد، انقضا قبل از شروع یا گذشته نباشد) در FeatureService.SetForLicense
     /// بررسی می‌شوند. کلاینت افزونه را در پاسخ validate بعدی می‌گیرد.
@@ -33,6 +37,9 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
 
         // لایسنسی که افزونه‌هایش نشان داده می‌شود
         private readonly LicenseInfo _license;
+
+        // همه‌ی ردیف‌ها ؛ جستجو و فیلتر روی همین لیست انجام می‌شود
+        private List<LicenseFeatureInfo> _allFeatures = new List<LicenseFeatureInfo>();
 
         #endregion
 
@@ -47,8 +54,39 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
             _license = license;
             txtTitle.Text = "افزونه‌های لایسنس - " + license.CustomerName;
 
-            Loaded += (s, e) => LoadFeatures(0);
         }// End Constructor
+
+        #endregion
+
+
+        #region Filters Methods
+
+        // جستجو و چیپ را اعمال می‌کند و ردیف خواسته‌شده را انتخاب می‌کند
+        private void ApplyFilter(int selectFeatureId)
+        {
+            string text = txtSearch.Text.Trim();
+
+            List<LicenseFeatureInfo> visible = _allFeatures.Where(f =>
+                (Contains(f.Code, text) || Contains(f.Name, text))
+                && (rbOn.IsChecked != true || f.IsOn)
+                && (rbNone.IsChecked != true || f.StatusText == "داده نشده")
+                && (rbOther.IsChecked != true || (!f.IsOn && f.StatusText != "داده نشده")))
+                .ToList();
+
+            gridFeatures.ItemsSource = visible;
+            gridFeatures.SelectedItem = visible.FirstOrDefault(f => f.FeatureId == selectFeatureId);
+
+            txtCount.Text = visible.Count.ToString();
+            pnlEmpty.Visibility = visible.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }// End Method
+
+
+        // فیلتر دوباره ، با نگه داشتن ردیف انتخاب‌شده
+        private void Refilter()
+        {
+            LicenseFeatureInfo current = gridFeatures.SelectedItem as LicenseFeatureInfo;
+            ApplyFilter(current == null ? 0 : current.FeatureId);
+        }// End Method
 
         #endregion
 
@@ -60,10 +98,17 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
         {
             try
             {
-                var features = _featureService.GetForLicense(_license.LicenseId);
+                _allFeatures = _featureService.GetForLicense(_license.LicenseId);
 
-                gridFeatures.ItemsSource = features;
-                gridFeatures.SelectedItem = features.FirstOrDefault(x => x.FeatureId == selectFeatureId);
+                int onCount = _allFeatures.Count(f => f.IsOn);
+                int noneCount = _allFeatures.Count(f => f.StatusText == "داده نشده");
+
+                txtTotalCount.Text = _allFeatures.Count.ToString();
+                txtOnCount.Text = onCount.ToString();
+                txtNoneCount.Text = noneCount.ToString();
+                txtOtherCount.Text = (_allFeatures.Count - onCount - noneCount).ToString();
+
+                ApplyFilter(selectFeatureId);
             }
             catch (Exception ex)
             {
@@ -77,6 +122,65 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
 
         #region Event Handlers
 
+        private void Window_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadFeatures(0);
+        }// End Event
+
+
+        // میانبرهای صفحه‌کلید
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Escape)
+            {
+                if (txtSearch.Text.Length > 0)
+                    txtSearch.Clear();
+                else
+                    Close();
+            }
+            else if (e.Key == Key.F5)
+                btnRefresh_Click(sender, e);
+            else if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                txtSearch.Focus();
+            else
+                return;
+
+            e.Handled = true;
+        }// End Event
+
+
+        private void txtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            Refilter();
+        }// End Event
+
+
+        private void btnClearSearch_Click(object sender, RoutedEventArgs e)
+        {
+            txtSearch.Clear();
+            txtSearch.Focus();
+        }// End Event
+
+
+        private void rbFilter_Click(object sender, RoutedEventArgs e)
+        {
+            Refilter();
+        }// End Event
+
+
+        private void btnRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            LicenseFeatureInfo current = gridFeatures.SelectedItem as LicenseFeatureInfo;
+            LoadFeatures(current == null ? 0 : current.FeatureId);
+        }// End Event
+
+
+        private void btnClose_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }// End Event
+
+
         // با انتخاب ردیف، تاریخ‌های آن در DatePickerها می‌آید و دکمه‌ها فعال می‌شوند
         private void gridFeatures_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -89,14 +193,6 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
 
             dpStartDate.SelectedDate = feature == null ? null : feature.StartDate;
             dpExpirationDate.SelectedDate = feature == null ? null : feature.ExpirationDate;
-        }// End Event
-
-
-        // با تغییر تاریخ، معادل شمسی زیرش نشان داده می‌شود
-        private void datePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
-        {
-            txtStartDatePersian.Text = PersianHelper.ToPersian(dpStartDate.SelectedDate);
-            txtExpirationDatePersian.Text = PersianHelper.ToPersian(dpExpirationDate.SelectedDate);
         }// End Event
 
 
@@ -117,6 +213,13 @@ namespace LicenseAdmin.ViewLayer.Views.Feature
 
 
         #region Helper Methods
+
+        // متن خالی با همه‌چیز جور است ؛ حروف بزرگ و کوچک فرقی ندارد
+        private static bool Contains(string value, string text)
+        {
+            return (value ?? string.Empty).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+        }// End Method
+
 
         // کار مشترک دو دکمه: ذخیره‌ی وضعیت افزونه برای لایسنس و خواندن دوباره‌ی لیست
         private void SetFeature(bool enable)

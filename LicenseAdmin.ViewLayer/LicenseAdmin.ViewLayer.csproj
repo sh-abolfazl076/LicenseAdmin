@@ -193,6 +193,9 @@
     <Compile Include="Views\Support\SupportPanel.xaml.cs">
       <DependentUpon>SupportPanel.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Update\AddOrEditAppUpdate.xaml.cs">
+      <DependentUpon>AddOrEditAppUpdate.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\User\AddOrEditUser.xaml.cs">
       <DependentUpon>AddOrEditUser.xaml</DependentUpon>
     </Compile>
@@ -278,6 +281,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Support\SupportPanel.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Update\AddOrEditAppUpdate.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

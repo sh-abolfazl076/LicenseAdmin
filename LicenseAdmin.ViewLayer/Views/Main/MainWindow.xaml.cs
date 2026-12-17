@@ -243,8 +243,9 @@ namespace LicenseAdmin.ViewLayer.Views.Main
         // بروزرسانی نرم‌افزار (روش بروزرسانی هنوز پیاده‌سازی نشده است)
         private void btnUpdateApp_Click(object sender, RoutedEventArgs e)
         {
-            CustomMessageBox.Show("بروزرسانی نرم‌افزار هنوز راه‌اندازی نشده است.",
-                "بروزرسانی نرم‌افزار", CustomMessageType.Information, CustomMessageButtons.OK);
+            var window = new LicenseAdmin.ViewLayer.Views.Update.AddOrEditAppUpdate();
+            window.Owner = this;
+            window.ShowDialog();
         }// End Event
 
 

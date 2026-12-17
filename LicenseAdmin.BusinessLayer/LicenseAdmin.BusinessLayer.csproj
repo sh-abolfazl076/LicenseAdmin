@@ -74,6 +74,7 @@
     <Compile Include="Models\License\LicenseValidationRequest.cs" />
     <Compile Include="Models\License\LicenseValidationResult.cs" />
     <Compile Include="Models\Setting\SettingInfo.cs" />
+    <Compile Include="Models\Update\AppUpdateInfo.cs" />
     <Compile Include="Models\User\UserInfo.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\License\ActivationHistoryService.cs" />
