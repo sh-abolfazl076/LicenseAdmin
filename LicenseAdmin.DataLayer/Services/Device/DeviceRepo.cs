@@ -1,7 +1,7 @@
 ﻿// System
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 
 // Internal
 using Accounting.DataLayer.EntityModel;
@@ -179,18 +179,17 @@ namespace LicenseAdmin.DataLayer.Services
 
 
 
-        /// <summary>
-        /// Tells if the device (fingerprint) is registered on a license other than the given one.
-        /// </summary>
+        // آیا این دستگاه روی لایسنس دیگری هنوز فعال یا مسدود است؟
         public bool ExistsOnOtherLicense(int licenseId, string deviceFingerprint)
         {
             using (var db = new LicenseServerDbEntities())
             {
                 return db.Devices.Any(d =>
                     d.DeviceFingerprint == deviceFingerprint &&
-                    d.LicenseId != licenseId);
+                    d.LicenseId != licenseId &&
+                    d.Status != Accounting.DataLayer.Context.AppConstant.DeviceDeactivated);
             }
-        }
+        }// End Method
 
     }// A.End Class
 }
