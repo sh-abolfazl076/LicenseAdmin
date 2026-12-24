@@ -149,7 +149,7 @@
     <Compile Include="Container\PersianDateBox.xaml.cs">
       <DependentUpon>PersianDateBox.xaml</DependentUpon>
     </Compile>
-    <Compile Include="Tray.cs" />
+    <Compile Include="Tray\Tray.cs" />
     <Compile Include="Views\Announcement\AddOrEditAnnouncement.xaml.cs">
       <DependentUpon>AddOrEditAnnouncement.xaml</DependentUpon>
     </Compile>
@@ -311,6 +311,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\UserList.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Views\User\AddOrEditUser.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -365,8 +369,10 @@
       <Name>LicenseAdmin.Service</Name>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
-    <Folder Include="Icons\" />
+    <Resource Include="Icons\app.ico" />
+    <Resource Include="Icons\logo.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

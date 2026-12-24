@@ -41,7 +41,7 @@ namespace LicenseAdmin.ViewLayer.Tray
 
             _icon = new Forms.NotifyIcon
             {
-                Icon = SystemIcons.Shield,
+                Icon = LoadIcon(),
                 Text = "LicenseAdmin",
                 ContextMenuStrip = menu,
                 Visible = true
@@ -49,6 +49,17 @@ namespace LicenseAdmin.ViewLayer.Tray
 
             _icon.DoubleClick += (s, e) => ShowPanel();
         }// End Constructor
+
+        // آیکن برنامه در اندازه مناسب کنار ساعت
+        private static Icon LoadIcon()
+        {
+            var uri = new Uri("pack://application:,,,/Icons/app.ico");
+
+            using (var stream = Application.GetResourceStream(uri).Stream)
+            {
+                return new Icon(stream, Forms.SystemInformation.SmallIconSize);
+            }
+        }// End Method
 
         // پنجره اصلی را دوباره نمایش می‌دهد
         private static void ShowPanel()

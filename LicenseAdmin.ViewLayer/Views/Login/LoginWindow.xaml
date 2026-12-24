@@ -225,22 +225,8 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="14">
 
                         <!-- لوگو -->
-                        <Border Width="96" Height="96"
-                                CornerRadius="26"
-                                Background="#28FFFFFF"
-                                BorderBrush="#40FFFFFF"
-                                BorderThickness="1"
-                                HorizontalAlignment="Center">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="14" ShadowDepth="2" Opacity="0.28" Color="#000000"/>
-                            </Border.Effect>
-                            <md:PackIcon Kind="ShieldKeyOutline"
-                                         Foreground="#F2B33D"
-                                         Width="48" Height="48"
-                                         HorizontalAlignment="Center"
-                                         VerticalAlignment="Center"
-                                         FlowDirection="LeftToRight"/>
-                        </Border>
+                        <Image Source="pack://application:,,,/Icons/logo.png" Width="128" Height="128" HorizontalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
 
                         <TextBlock Text="مدیریت لایسنس"
                                    Margin="0,16,0,4"
