@@ -309,6 +309,13 @@
                     </Button.Template>
                 </Button>
 
+                <!-- دکمه اتصال دیتابیس (فقط مدیر کل) -->
+                <Button Grid.Row="0" HorizontalAlignment="Right" Width="34" Height="34"
+                        Cursor="Hand" Background="#F4F6FB" BorderBrush="#D5DCEB"
+                        ToolTip="اتصال دیتابیس (مدیر کل)" Click="btnConnection_Click">
+                    <md:PackIcon Kind="DatabaseCog" Width="18" Height="18" Foreground="#5B6B8C" FlowDirection="LeftToRight"/>
+                </Button>
+
                 <!-- محتوای فرم -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Center">
 

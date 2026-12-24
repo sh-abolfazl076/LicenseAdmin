@@ -59,7 +59,9 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Context\AppConstant.cs" />
+    <Compile Include="Context\ApplicationStore.cs" />
     <Compile Include="Context\LicenseContext.cs" />
+    <Compile Include="Context\LicenseServerDbEntities.Connection.cs" />
     <Compile Include="EntityModel\ActivationHistory.cs">
       <DependentUpon>Model.tt</DependentUpon>
     </Compile>

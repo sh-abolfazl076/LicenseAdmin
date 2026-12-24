@@ -1,0 +1,38 @@
+﻿<Window x:Class="LicenseAdmin.ViewLayer.Views.Setting.Connection"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="اتصال به دیتابیس" Width="440" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI, Tahoma" FontSize="13" Background="#F2F6FD">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="FlowDirection" Value="LeftToRight"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="24,12,24,22" FlowDirection="RightToLeft">
+        <StackPanel.Resources>
+            <Style TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,12,0,6"/>
+            </Style>
+        </StackPanel.Resources>
+
+        <TextBlock Text="نام سرور"/>
+        <TextBox x:Name="txtServer"/>
+        <TextBlock Text="نام دیتابیس"/>
+        <TextBox x:Name="txtDatabase"/>
+        <TextBlock Text="نام کاربری SQL"/>
+        <TextBox x:Name="txtUser"/>
+        <TextBlock Text="رمز عبور SQL"/>
+        <PasswordBox x:Name="txtPassword" Height="36" Padding="8,0" FlowDirection="LeftToRight" VerticalContentAlignment="Center"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Button x:Name="btnSave" Content="تست و ذخیره" Width="140" Height="38" IsDefault="True" Click="btnSave_Click"
+                    Background="#1565C0" Foreground="White" BorderThickness="0"/>
+            <Button Content="انصراف" Width="110" Height="38" Margin="10,0,0,0" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

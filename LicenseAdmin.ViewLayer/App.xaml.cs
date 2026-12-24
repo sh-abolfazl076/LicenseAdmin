@@ -1,16 +1,19 @@
 ﻿// System
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 
 // Internal
+using LicenseAdmin.DataLayer.Context;
+using LicenseAdmin.ViewLayer.Container;
+using LicenseAdmin.ViewLayer.Views.Login;
+using LicenseAdmin.ViewLayer.Views.Setting;
 using LicenseAdmin.BusinessLayer.Services;
 
 namespace LicenseAdmin.ViewLayer
 {
     /// <summary>
-    /// نقطه ورود برنامه LicenseAdmin.
-    /// مسئولیت راه‌اندازی و مدیریت طول عمر سرور API لایسنس
-    /// هنگام شروع و خروج از برنامه را بر عهده دارد.
+    /// نقطه ورود برنامه: اول اتصال دیتابیس، بعد سرور API لایسنس و سپس پنجره ورود.
     /// </summary>
     public partial class App : Application
     {
@@ -21,13 +24,8 @@ namespace LicenseAdmin.ViewLayer
 
         #endregion
 
-
         #region Constructor
 
-        /// <summary>
-        /// سازنده برنامه؛ رویدادهای شروع و خروج برنامه را ثبت می‌کند
-        /// تا سرور API در زمان مناسب راه‌اندازی و متوقف شود.
-        /// </summary>
         public App()
         {
             Startup += Application_Startup;
@@ -36,46 +34,44 @@ namespace LicenseAdmin.ViewLayer
 
         #endregion
 
-
         #region Application Events
 
-        /// <summary>
-        /// هنگام شروع برنامه اجرا می‌شود و سرور API لایسنس را راه‌اندازی می‌کند.
-        /// در صورت بروز خطا، پیام مناسب نمایش داده شده و برنامه بسته می‌شود.
-        /// </summary>
-        private void Application_Startup(object sender, StartupEventArgs e)
+        private async void Application_Startup(object sender, StartupEventArgs e)
         {
+            // تا باز شدن پنجره ورود، بسته شدن پیام‌ها برنامه را نبندد
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
             try
             {
+                bool connected = await Task.Run(() =>
+                    ApplicationStore.Instance.Load() &&
+                    ApplicationStore.Instance.TestConnection(ApplicationStore.Instance.Connection) == null);
+
+                if (!connected && new Connection().ShowDialog() != true)
+                {
+                    Shutdown();
+                    return;
+                }
+
                 _licenseApiHost = new LicenseApiHost();
                 _licenseApiHost.Start();
+
+                LoginWindow login = new LoginWindow();
+                MainWindow = login;
+                ShutdownMode = ShutdownMode.OnLastWindowClose;
+                login.Show();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "سرور لایسنس اجرا نشد." +
-                    Environment.NewLine +
-                    Environment.NewLine +
-                    ex.GetBaseException().Message,
-                    "خطای سرور لایسنس",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-
+                CustomMessageBox.Show("برنامه اجرا نشد:" + Environment.NewLine + ex.GetBaseException().Message,
+                    "خطا", CustomMessageType.Error, CustomMessageButtons.OK);
                 Shutdown();
             }
         }// End Event
 
-
-        /// <summary>
-        /// هنگام خروج از برنامه اجرا می‌شود و در صورت فعال بودن سرور،
-        /// آن را متوقف کرده و مرجع آن را آزاد می‌کند.
-        /// </summary>
         private void Application_Exit(object sender, ExitEventArgs e)
         {
-            if (_licenseApiHost == null)
-                return;
-
-            _licenseApiHost.Stop();
+            _licenseApiHost?.Stop();
             _licenseApiHost = null;
         }// End Event
 

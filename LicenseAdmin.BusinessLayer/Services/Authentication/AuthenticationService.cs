@@ -65,6 +65,21 @@ namespace LicenseAdmin.BusinessLayer.Services
         }// End Method
 
 
+        // فقط رمز مدیر کل را بررسی می‌کند و کاربر واردشده را عوض نمی‌کند؛ null = موفق
+        public string CheckSuperAdmin(string username, string password)
+        {
+            AdminUsers user = _adminUserRepo.GetByUsername((username ?? string.Empty).Trim());
+
+            if (user == null || !user.IsActive ||
+                !string.Equals((user.PasswordHash ?? string.Empty).Trim(), HashPassword(password), StringComparison.OrdinalIgnoreCase))
+                return "نام کاربری یا رمز عبور اشتباه است.";
+
+            if (user.Role != Accounting.DataLayer.Context.AppConstant.RoleSuperAdmin)
+                return "فقط مدیر کل اجازه تغییر اتصال دیتابیس را دارد.";
+
+            return null;
+        }// End Method
+
         // خروج از حساب
         public static void Logout()
         {

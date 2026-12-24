@@ -181,11 +181,17 @@
     <Compile Include="Views\License\LicenseList.xaml.cs">
       <DependentUpon>LicenseList.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\Login\AdminCheck.xaml.cs">
+      <DependentUpon>AdminCheck.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\Main\MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Setting\AddOrEditSetting.xaml.cs">
       <DependentUpon>AddOrEditSetting.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Setting\Connection.xaml.cs">
+      <DependentUpon>Connection.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Setting\SettingList.xaml.cs">
       <DependentUpon>SettingList.xaml</DependentUpon>
@@ -260,6 +266,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Views\Login\AdminCheck.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Views\Login\LoginWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -276,6 +286,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Setting\AddOrEditSetting.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Setting\Connection.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

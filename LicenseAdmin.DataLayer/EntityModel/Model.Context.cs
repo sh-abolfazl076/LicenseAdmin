@@ -12,19 +12,19 @@ namespace Accounting.DataLayer.EntityModel
     using System;
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
-    
+
     public partial class LicenseServerDbEntities : DbContext
     {
         public LicenseServerDbEntities()
             : base("name=LicenseServerDbEntities")
         {
         }
-    
+
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             throw new UnintentionalCodeFirstException();
         }
-    
+
         public virtual DbSet<ActivationHistory> ActivationHistory { get; set; }
         public virtual DbSet<AdminUsers> AdminUsers { get; set; }
         public virtual DbSet<AnnouncementAnswers> AnnouncementAnswers { get; set; }

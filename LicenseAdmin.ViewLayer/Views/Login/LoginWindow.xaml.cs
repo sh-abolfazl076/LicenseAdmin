@@ -6,6 +6,7 @@ using System.Windows.Input;
 // Internal
 using LicenseAdmin.ViewLayer.Container;
 using LicenseAdmin.ViewLayer.Views.Main;
+using LicenseAdmin.ViewLayer.Views.Setting;
 using LicenseAdmin.BusinessLayer.Services;
 
 namespace LicenseAdmin.ViewLayer.Views.Login
@@ -120,6 +121,15 @@ namespace LicenseAdmin.ViewLayer.Views.Login
 
             mainWindow.Show();
             Close();
+        }// End Event
+
+
+        // فقط بعد از تأیید مدیر کل، فرم اتصال باز می‌شود
+        private void btnConnection_Click(object sender, RoutedEventArgs e)
+        {
+            if (new AdminCheck { Owner = this }.ShowDialog() != true) return;
+
+            new Connection { Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner }.ShowDialog();
         }// End Event
 
 
