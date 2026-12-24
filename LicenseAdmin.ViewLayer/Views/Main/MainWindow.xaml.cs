@@ -262,10 +262,23 @@ namespace LicenseAdmin.ViewLayer.Views.Main
         }// End Event
 
 
-        // از کل برنامه خارج می‌شود
+        // بستن پنجره اصلی آن را کنار ساعت می‌برد؛ در خروج از حساب واقعاً بسته می‌شود
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            if (Application.Current.MainWindow == this)
+            {
+                e.Cancel = true;
+                Hide();
+            }
+
+            base.OnClosing(e);
+        }// End Method
+
+
+        // پنجره را کنار ساعت می‌برد (خروج کامل از منوی آیکن)
         private void btnExit_Click(object sender, RoutedEventArgs e)
         {
-            Application.Current.Shutdown();
+            Close();
         }// End Event
 
         #endregion

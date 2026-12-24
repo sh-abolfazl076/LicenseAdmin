@@ -14,6 +14,9 @@ namespace LicenseAdmin.BusinessLayer.Services
     /// </summary>
     public class LicenseApiHost
     {
+        // نام سرویس ویندوز که API را اجرا می‌کند
+        public const string ServiceName = "LicenseAdminService";
+
         private const string Prefix =
             "http://+:5000/";
 
@@ -241,6 +244,9 @@ namespace LicenseAdmin.BusinessLayer.Services
             }
             catch (Exception ex)
             {
+                // ثبت خطا (در سرویس وارد Event Log می‌شود)
+                System.Diagnostics.Trace.TraceError(ex.ToString());
+
                 WriteResponse(
                     response,
                     HttpStatusCode.InternalServerError,

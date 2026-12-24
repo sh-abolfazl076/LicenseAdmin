@@ -148,6 +148,7 @@
     <Compile Include="Container\PersianDateBox.xaml.cs">
       <DependentUpon>PersianDateBox.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Tray.cs" />
     <Compile Include="Views\Announcement\AddOrEditAnnouncement.xaml.cs">
       <DependentUpon>AddOrEditAnnouncement.xaml</DependentUpon>
     </Compile>
@@ -357,6 +358,10 @@
     <ProjectReference Include="..\LicenseAdmin.DataLayer\LicenseAdmin.DataLayer.csproj">
       <Project>{53efcd67-a3e8-4f67-888a-588914670a19}</Project>
       <Name>LicenseAdmin.DataLayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\LicenseAdmin.Service\LicenseAdmin.Service.csproj">
+      <Project>{9b7e4c21-5d3a-4f8b-a1c6-2e9d7f4b8a10}</Project>
+      <Name>LicenseAdmin.Service</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

@@ -1,26 +1,30 @@
 ﻿// System
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 
 // Internal
 using LicenseAdmin.DataLayer.Context;
+using LicenseAdmin.ViewLayer.Tray;
 using LicenseAdmin.ViewLayer.Container;
 using LicenseAdmin.ViewLayer.Views.Login;
 using LicenseAdmin.ViewLayer.Views.Setting;
-using LicenseAdmin.BusinessLayer.Services;
 
 namespace LicenseAdmin.ViewLayer
 {
     /// <summary>
-    /// نقطه ورود برنامه: اول اتصال دیتابیس، بعد سرور API لایسنس و سپس پنجره ورود.
+    /// نقطه ورود برنامه: اول اتصال دیتابیس و سپس پنجره ورود. سرور API در LicenseAdmin.Service اجرا می‌شود.
     /// </summary>
     public partial class App : Application
     {
         #region Fields
 
-        // نمونه سرور API لایسنس
-        private LicenseApiHost _licenseApiHost;
+        // آیکن کنار ساعت
+        private TrayIcon _trayIcon;
+
+        // جلوگیری از اجرای هم‌زمان دو پنل
+        private Mutex _singleInstance;
 
         #endregion
 
@@ -41,6 +45,16 @@ namespace LicenseAdmin.ViewLayer
             // تا باز شدن پنجره ورود، بسته شدن پیام‌ها برنامه را نبندد
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+            _singleInstance = new Mutex(true, "LicenseAdmin.Panel", out bool isFirst);
+
+            if (!isFirst)
+            {
+                CustomMessageBox.Show("پنل از قبل باز است. آیکن آن کنار ساعت ویندوز است.",
+                    "LicenseAdmin", CustomMessageType.Information, CustomMessageButtons.OK);
+                Shutdown();
+                return;
+            }
+
             try
             {
                 bool connected = await Task.Run(() =>
@@ -53,13 +67,12 @@ namespace LicenseAdmin.ViewLayer
                     return;
                 }
 
-                _licenseApiHost = new LicenseApiHost();
-                _licenseApiHost.Start();
-
                 LoginWindow login = new LoginWindow();
                 MainWindow = login;
                 ShutdownMode = ShutdownMode.OnLastWindowClose;
                 login.Show();
+
+                _trayIcon = new TrayIcon();
             }
             catch (Exception ex)
             {
@@ -71,8 +84,8 @@ namespace LicenseAdmin.ViewLayer
 
         private void Application_Exit(object sender, ExitEventArgs e)
         {
-            _licenseApiHost?.Stop();
-            _licenseApiHost = null;
+            _trayIcon?.Dispose();
+            _singleInstance?.Dispose();
         }// End Event
 
         #endregion
