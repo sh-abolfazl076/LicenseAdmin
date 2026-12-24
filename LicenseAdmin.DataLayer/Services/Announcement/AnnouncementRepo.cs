@@ -30,7 +30,7 @@ namespace LicenseAdmin.DataLayer.Services
         // لیست پیام‌ها (جدیدترین اول)
         public List<Announcements> Search(string searchText)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 IQueryable<Announcements> query = context.Announcements
                     .Include(x => x.Customers)
@@ -50,7 +50,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک پیام همراه با جواب‌ها (اگر نبود null)
         public Announcements GetById(int announcementId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Announcements
                     .Include(x => x.Customers)
@@ -63,7 +63,7 @@ namespace LicenseAdmin.DataLayer.Services
         // پیام جدید
         public void Add(Announcements announcement)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.Announcements.Add(announcement);
                 context.SaveChanges();
@@ -74,7 +74,7 @@ namespace LicenseAdmin.DataLayer.Services
         // پیام را ویرایش می‌کند (فقط فیلدهای قابل ویرایش)
         public void Update(Announcements announcement)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Announcements old = context.Announcements.FirstOrDefault(x => x.AnnouncementId == announcement.AnnouncementId);
 
@@ -101,7 +101,7 @@ namespace LicenseAdmin.DataLayer.Services
         // فعال یا غیرفعال کردن پیام
         public void UpdateStatus(int announcementId, bool isActive)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Announcements old = context.Announcements.FirstOrDefault(x => x.AnnouncementId == announcementId);
 
@@ -122,7 +122,7 @@ namespace LicenseAdmin.DataLayer.Services
         // اگر پیام پیدا نشود false برمی‌گرداند.
         public bool Delete(int announcementId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Announcements old = context.Announcements.FirstOrDefault(x => x.AnnouncementId == announcementId);
 
@@ -153,7 +153,7 @@ namespace LicenseAdmin.DataLayer.Services
             DateTime dayStart = today.Date;
             DateTime nextDay = dayStart.AddDays(1);
 
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Announcements
                     .Where(x => x.IsActive
@@ -171,7 +171,7 @@ namespace LicenseAdmin.DataLayer.Services
         // «دیده شد» یا جواب را ثبت می‌کند؛ اگر قبلاً ثبت شده بود همان ردیف به‌روز می‌شود
         public void SaveAnswer(int announcementId, int licenseId, string answer)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 AnnouncementAnswers old = context.AnnouncementAnswers
                     .FirstOrDefault(x => x.AnnouncementId == announcementId && x.LicenseId == licenseId);

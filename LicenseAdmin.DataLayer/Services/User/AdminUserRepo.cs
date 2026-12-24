@@ -30,7 +30,7 @@ namespace LicenseAdmin.DataLayer.Services
         // کاربر را با نام کاربری برمی‌گرداند (اگر پیدا نشود null)
         public AdminUsers GetByUsername(string username)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.AdminUsers.FirstOrDefault(x => x.Username == username);
             }
@@ -40,7 +40,7 @@ namespace LicenseAdmin.DataLayer.Services
         // کاربر را با شناسه برمی‌گرداند (اگر پیدا نشود null)
         public AdminUsers GetById(int adminUserId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.AdminUsers.FirstOrDefault(x => x.AdminUserId == adminUserId);
             }
@@ -50,7 +50,7 @@ namespace LicenseAdmin.DataLayer.Services
         // لیست کاربران؛ متن خالی همه را می‌دهد
         public List<AdminUsers> Search(string searchText)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 IQueryable<AdminUsers> query = context.AdminUsers;
 
@@ -68,7 +68,7 @@ namespace LicenseAdmin.DataLayer.Services
         // کاربر جدید
         public void Add(AdminUsers user)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.AdminUsers.Add(user);
                 context.SaveChanges();
@@ -79,7 +79,7 @@ namespace LicenseAdmin.DataLayer.Services
         // نقش، دسترسی‌ها و وضعیت را عوض می‌کند؛ passwordHash خالی (null) یعنی رمز دست نخورد
         public void Update(int adminUserId, string role, string permissions, bool isActive, string passwordHash)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 AdminUsers user = context.AdminUsers.FirstOrDefault(x => x.AdminUserId == adminUserId);
 
@@ -101,7 +101,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد مدیران کل فعال به‌جز یک کاربر (برای جلوگیری از حذف آخرین مدیر کل)
         public int CountActiveSuperAdmins(int excludeUserId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.AdminUsers.Count(x =>
                     x.Role == AppConstant.RoleSuperAdmin && x.IsActive && x.AdminUserId != excludeUserId);
@@ -112,7 +112,7 @@ namespace LicenseAdmin.DataLayer.Services
         // زمان آخرین ورود را ثبت می‌کند
         public void UpdateLastLogin(int adminUserId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 AdminUsers user = context.AdminUsers.FirstOrDefault(x => x.AdminUserId == adminUserId);
 

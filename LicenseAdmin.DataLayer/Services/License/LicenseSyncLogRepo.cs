@@ -11,7 +11,7 @@ namespace LicenseAdmin.DataLayer.Services
             LicenseSyncLogs syncLog)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.LicenseSyncLogs.Add(
                     syncLog);
@@ -24,7 +24,7 @@ namespace LicenseAdmin.DataLayer.Services
             int licenseId)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.LicenseSyncLogs
                     .Where(x =>
@@ -39,7 +39,7 @@ namespace LicenseAdmin.DataLayer.Services
             int deviceId)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.LicenseSyncLogs
                     .Where(x =>
@@ -54,7 +54,7 @@ namespace LicenseAdmin.DataLayer.Services
             int deviceId)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.LicenseSyncLogs
                     .Where(x =>

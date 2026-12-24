@@ -24,7 +24,7 @@ namespace LicenseAdmin.DataLayer.Services
         // لیست افزونه‌ها؛ متن خالی همه را می‌دهد (در کد، نام و توضیح جستجو می‌شود)
         public List<Features> Search(string searchText)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 IQueryable<Features> query = context.Features;
 
@@ -42,7 +42,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک افزونه با شناسه (اگر نبود null)
         public Features GetById(int featureId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Features.FirstOrDefault(x => x.FeatureId == featureId);
             }
@@ -52,7 +52,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک افزونه با کد (اگر نبود null)
         public Features GetByCode(string code)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Features.FirstOrDefault(x => x.Code == code);
             }
@@ -62,7 +62,7 @@ namespace LicenseAdmin.DataLayer.Services
         // افزونه جدید
         public void Add(Features feature)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.Features.Add(feature);
                 context.SaveChanges();
@@ -73,7 +73,7 @@ namespace LicenseAdmin.DataLayer.Services
         // نام، توضیح و فعال بودن را عوض می‌کند (کد بعد از ساخت ثابت است)
         public void Update(int featureId, string name, string description, bool isActive)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Features feature = context.Features.FirstOrDefault(x => x.FeatureId == featureId);
 
@@ -93,7 +93,7 @@ namespace LicenseAdmin.DataLayer.Services
         // افزونه‌هایی که به این لایسنس داده شده (فعال یا غیرفعال)
         public List<LicenseFeatures> GetByLicenseId(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.LicenseFeatures.Where(x => x.LicenseId == licenseId).ToList();
             }
@@ -103,7 +103,7 @@ namespace LicenseAdmin.DataLayer.Services
         // افزونه را به لایسنس می‌دهد یا وضعیت و تاریخش را عوض می‌کند
         public void SaveLicenseFeature(int licenseId, int featureId, string status, DateTime? startDate, DateTime? expirationDate)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 LicenseFeatures item = context.LicenseFeatures
                     .FirstOrDefault(x => x.LicenseId == licenseId && x.FeatureId == featureId);
@@ -136,7 +136,7 @@ namespace LicenseAdmin.DataLayer.Services
         // کد افزونه‌هایی که الان برای این لایسنس فعال‌اند (تاریخ شروع و انقضای خالی = بدون محدودیت)
         public List<string> GetActiveCodes(int licenseId, DateTime today)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.LicenseFeatures
                     .Where(x => x.LicenseId == licenseId

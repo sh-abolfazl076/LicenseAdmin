@@ -17,7 +17,7 @@ namespace Accounting.DataLayer.Services.Update
 
         public List<T> GetAll<T>()
         {
-            using (var context = new LicenseServerDbEntities())
+            using (var context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Database.SqlQuery<T>(
                     "SELECT UpdateId," + Columns + " FROM dbo.AppUpdates ORDER BY ReleaseDate DESC, UpdateId DESC").ToList();
@@ -39,7 +39,7 @@ namespace Accounting.DataLayer.Services.Update
                 parameters.Add(new SqlParameter("@Id", id));
             }
 
-            using (var context = new LicenseServerDbEntities())
+            using (var context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.Database.ExecuteSqlCommand(sql, parameters.ToArray());
             }

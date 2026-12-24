@@ -30,7 +30,7 @@ namespace LicenseAdmin.DataLayer.Services
         // لایسنس جدید اضافه می‌کند
         public void Add(Licenses license)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.Licenses.Add(license);
                 context.SaveChanges();
@@ -45,7 +45,7 @@ namespace LicenseAdmin.DataLayer.Services
         /// </summary>
         public List<Licenses> Search(string searchText)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 IQueryable<Licenses> query = context.Licenses.Include(x => x.Customers);
 
@@ -74,7 +74,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک لایسنس با شناسه
         public Licenses GetById(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Licenses
                     .Include(x => x.Customers)
@@ -89,7 +89,7 @@ namespace LicenseAdmin.DataLayer.Services
             if (string.IsNullOrWhiteSpace(licenseKey))
                 return null;
 
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 string value = licenseKey.Trim();
 
@@ -103,7 +103,7 @@ namespace LicenseAdmin.DataLayer.Services
         // لایسنس‌های مشتری با شماره بسته (فعال‌ها و جدیدترین‌ها اول)
         public List<Licenses> GetByPackageNumber(long packageNumber)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Licenses
                     .Include(x => x.Customers)
@@ -121,7 +121,7 @@ namespace LicenseAdmin.DataLayer.Services
             if (string.IsNullOrWhiteSpace(licenseKey))
                 return false;
 
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 string value = licenseKey.Trim();
                 return context.Licenses.Any(x => x.LicenseKey == value);
@@ -132,7 +132,7 @@ namespace LicenseAdmin.DataLayer.Services
         // ویرایش تاریخ‌ها، سقف دستگاه و اطلاعات پشتیبانی (سریال و مشتری عوض نمی‌شوند)
         public void Update(Licenses license)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Licenses existing = context.Licenses.FirstOrDefault(x => x.LicenseId == license.LicenseId);
 
@@ -157,7 +157,7 @@ namespace LicenseAdmin.DataLayer.Services
         // قفل یا فعال کردن لایسنس: ستون Status و IsActive با هم عوض می‌شوند
         public void UpdateStatus(int licenseId, string status, bool isActive)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Licenses license = context.Licenses.FirstOrDefault(x => x.LicenseId == licenseId);
 
@@ -176,7 +176,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد همه لایسنس‌ها
         public int GetCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Licenses.Count();
             }
@@ -186,7 +186,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد لایسنس‌های فعال
         public int GetActiveCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Licenses.Count(x => x.IsActive);
             }
@@ -196,7 +196,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد لایسنس‌های قفل‌شده
         public int GetInactiveCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Licenses.Count(x => !x.IsActive);
             }
@@ -206,7 +206,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد لایسنس‌هایی که پشتیبانی‌شان تمام شده (تاریخ پایان قبل از امروز)
         public int GetExpiredSupportCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 // تاریخ پشتیبانی فقط «روز» است، پس با امروز مقایسه می‌شود
                 DateTime today = DateTime.Today;
@@ -220,7 +220,7 @@ namespace LicenseAdmin.DataLayer.Services
         // همه در یک تراکنش؛ اگر خطا شد هیچ چیز پاک نمی‌شود
         public void Delete(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             using (var transaction = context.Database.BeginTransaction())
             {
                 context.AnnouncementAnswers.RemoveRange(context.AnnouncementAnswers.Where(x => x.LicenseId == licenseId));

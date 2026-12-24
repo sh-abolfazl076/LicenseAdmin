@@ -28,7 +28,7 @@ namespace LicenseAdmin.DataLayer.Services
         // لیست تنظیمات همراه با لایسنس؛ متن خالی همه را می‌دهد
         public List<RemoteSettings> Search(string searchText)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 IQueryable<RemoteSettings> query = context.RemoteSettings.Include(x => x.Licenses);
 
@@ -54,7 +54,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تنظیمات همگانی (LicenseId خالی) و تنظیمات مخصوص این لایسنس
         public List<RemoteSettings> GetForLicense(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.RemoteSettings
                     .Where(x => x.LicenseId == null || x.LicenseId == licenseId)
@@ -66,7 +66,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک تنظیم با شناسه (اگر نبود null)
         public RemoteSettings GetById(int settingId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.RemoteSettings
                     .Include(x => x.Licenses)
@@ -78,7 +78,7 @@ namespace LicenseAdmin.DataLayer.Services
         // آیا همین کلید برای همین لایسنس (null = همگانی) هست؟ ردیف excludeId نادیده گرفته می‌شود
         public bool Exists(string settingKey, int? licenseId, int excludeId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.RemoteSettings.Any(x =>
                     x.SettingKey == settingKey &&
@@ -91,7 +91,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تنظیم جدید
         public void Add(RemoteSettings setting)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.RemoteSettings.Add(setting);
                 context.SaveChanges();
@@ -102,7 +102,7 @@ namespace LicenseAdmin.DataLayer.Services
         // مقدار و توضیح یک تنظیم را عوض می‌کند (کلید و لایسنس بعد از ساخت عوض نمی‌شوند)
         public void Update(int settingId, string settingValue, string description, string updatedBy)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 RemoteSettings setting = context.RemoteSettings.FirstOrDefault(x => x.SettingId == settingId);
 
@@ -122,7 +122,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تنظیم را پاک می‌کند
         public void Delete(int settingId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 RemoteSettings setting = context.RemoteSettings.FirstOrDefault(x => x.SettingId == settingId);
 

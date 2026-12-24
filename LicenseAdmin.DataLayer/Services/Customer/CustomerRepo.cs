@@ -34,7 +34,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک مشتری با شناسه
         public Customers GetById(int customerId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Customers.FirstOrDefault(x => x.CustomerId == customerId);
             }
@@ -44,7 +44,7 @@ namespace LicenseAdmin.DataLayer.Services
         // مشتری با شماره بسته (شماره بسته یکتاست)
         public Customers GetByPackageNumber(long packageNumber)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Customers.FirstOrDefault(x => x.PackageNumber == packageNumber);
             }
@@ -59,7 +59,7 @@ namespace LicenseAdmin.DataLayer.Services
         /// </summary>
         public List<Customers> Search(string searchText, bool onlyActive)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 IQueryable<Customers> query = context.Customers;
 
@@ -94,7 +94,7 @@ namespace LicenseAdmin.DataLayer.Services
         // کد بعدی مشتری: بزرگ‌ترین کد عددی + 1 (اگر مشتری‌ای نبود 1000)
         public int GetNextCustomerCode()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return GetNextCustomerCode(context);
             }
@@ -125,7 +125,7 @@ namespace LicenseAdmin.DataLayer.Services
         // آیا این شماره بسته برای مشتری دیگری ثبت شده؟ (customerId = مشتری فعلی؛ در افزودن 0)
         public bool PackageNumberExists(long packageNumber, int customerId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Customers.Any(x =>
                     x.PackageNumber == packageNumber && x.CustomerId != customerId);
@@ -136,7 +136,7 @@ namespace LicenseAdmin.DataLayer.Services
         // مشتری جدید را ذخیره می‌کند و کد بعدی را به آن می‌دهد (خواندن کد و ذخیره در یک context)
         public Customers Create(Customers customer)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 customer.CustomerCode = GetNextCustomerCode(context).ToString();
 
@@ -151,7 +151,7 @@ namespace LicenseAdmin.DataLayer.Services
         // اطلاعات مشتری را ویرایش می‌کند (کد مشتری، وضعیت و تاریخ ساخت دست نمی‌خورند)
         public void Update(Customers customer)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Customers existing = context.Customers.FirstOrDefault(x => x.CustomerId == customer.CustomerId);
 
@@ -178,7 +178,7 @@ namespace LicenseAdmin.DataLayer.Services
         // مشتری را فعال یا غیرفعال می‌کند
         public void UpdateStatus(int customerId, bool isActive)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Customers customer = context.Customers.FirstOrDefault(x => x.CustomerId == customerId);
 
@@ -196,7 +196,7 @@ namespace LicenseAdmin.DataLayer.Services
         // آیا برای این مشتری حداقل یک لایسنس ثبت شده است؟
         public bool HasLicenses(int customerId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Licenses.Any(x => x.CustomerId == customerId);
             }
@@ -206,7 +206,7 @@ namespace LicenseAdmin.DataLayer.Services
         // آیا حداقل یک پیام یا نظرسنجی مخصوص این مشتری ثبت شده است؟
         public bool HasAnnouncements(int customerId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Announcements.Any(x => x.CustomerId == customerId);
             }
@@ -220,7 +220,7 @@ namespace LicenseAdmin.DataLayer.Services
         /// </summary>
         public void Delete(int customerId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Customers customer = context.Customers.FirstOrDefault(x => x.CustomerId == customerId);
 
@@ -236,7 +236,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد همه مشتری‌ها
         public int GetCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Customers.Count();
             }
@@ -246,7 +246,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد مشتری‌های فعال
         public int GetActiveCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Customers.Count(x => x.IsActive);
             }
@@ -256,7 +256,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد مشتری‌های غیرفعال
         public int GetInactiveCount()
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Customers.Count(x => !x.IsActive);
             }

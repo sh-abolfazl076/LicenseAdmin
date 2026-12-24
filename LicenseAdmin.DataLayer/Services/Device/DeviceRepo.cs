@@ -29,7 +29,7 @@ namespace LicenseAdmin.DataLayer.Services
         // دستگاه‌های یک لایسنس (جدیدترین اول)
         public List<Devices> GetByLicenseId(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Devices
                     .Where(x => x.LicenseId == licenseId)
@@ -42,7 +42,7 @@ namespace LicenseAdmin.DataLayer.Services
         // یک دستگاه با شناسه
         public Devices GetById(int deviceId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
             }
@@ -55,7 +55,7 @@ namespace LicenseAdmin.DataLayer.Services
             if (string.IsNullOrWhiteSpace(deviceFingerprint))
                 return null;
 
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 string value = deviceFingerprint.Trim();
 
@@ -68,7 +68,7 @@ namespace LicenseAdmin.DataLayer.Services
         // دستگاه جدید اضافه می‌کند
         public void Add(Devices device)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.Devices.Add(device);
                 context.SaveChanges();
@@ -79,7 +79,7 @@ namespace LicenseAdmin.DataLayer.Services
         // زمان آخرین اتصال دستگاه
         public void UpdateLastSeen(int deviceId, DateTime lastSeenAt)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
@@ -96,7 +96,7 @@ namespace LicenseAdmin.DataLayer.Services
         // زمان آخرین همگام‌سازی دستگاه
         public void UpdateLastSync(int deviceId, DateTime lastSyncAt)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
@@ -113,7 +113,7 @@ namespace LicenseAdmin.DataLayer.Services
         // دستگاه قبلاً ثبت‌شده را دوباره فعال می‌کند (فعال‌سازی توسط کلاینت)
         public void Reactivate(int deviceId, DateTime activatedAt)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
@@ -133,7 +133,7 @@ namespace LicenseAdmin.DataLayer.Services
         // وضعیت دستگاه را عوض می‌کند: Deactivated زمان غیرفعال شدن را ثبت می‌کند، Active آن را پاک می‌کند
         public void UpdateStatus(int deviceId, string status)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 Devices device = context.Devices.FirstOrDefault(x => x.DeviceId == deviceId);
 
@@ -161,7 +161,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد همه دستگاه‌های یک لایسنس
         public int GetCountByLicenseId(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Devices.Count(x => x.LicenseId == licenseId);
             }
@@ -171,7 +171,7 @@ namespace LicenseAdmin.DataLayer.Services
         // تعداد دستگاه‌های فعال یک لایسنس
         public int GetActiveCountByLicenseId(int licenseId)
         {
-            using (LicenseServerDbEntities context = new LicenseServerDbEntities())
+            using (LicenseServerDbEntities context = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.Devices.Count(x => x.LicenseId == licenseId && x.Status == "Active");
             }
@@ -182,7 +182,7 @@ namespace LicenseAdmin.DataLayer.Services
         // آیا این دستگاه روی لایسنس دیگری هنوز فعال یا مسدود است؟
         public bool ExistsOnOtherLicense(int licenseId, string deviceFingerprint)
         {
-            using (var db = new LicenseServerDbEntities())
+            using (var db = LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return db.Devices.Any(d =>
                     d.DeviceFingerprint == deviceFingerprint &&

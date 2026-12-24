@@ -12,7 +12,7 @@ namespace LicenseAdmin.DataLayer.Services
             ActivationHistory history)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 context.ActivationHistory.Add(
                     history);
@@ -25,7 +25,7 @@ namespace LicenseAdmin.DataLayer.Services
             int licenseId)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.ActivationHistory
                     .Where(x =>
@@ -39,7 +39,7 @@ namespace LicenseAdmin.DataLayer.Services
             int deviceId)
         {
             using (LicenseServerDbEntities context =
-                new LicenseServerDbEntities())
+                LicenseAdmin.DataLayer.Context.ApplicationStore.Instance.CreateContext())
             {
                 return context.ActivationHistory
                     .Where(x =>
