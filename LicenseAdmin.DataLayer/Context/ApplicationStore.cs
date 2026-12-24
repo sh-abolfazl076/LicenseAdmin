@@ -2,7 +2,8 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Xml.Serialization;
+using System.Text;
+using System.Runtime.Serialization.Json;
 using System.Data.SqlClient;
 using System.Data.Entity.Core.EntityClient;
 using System.Security.Cryptography;
@@ -42,9 +43,9 @@ namespace LicenseAdmin.DataLayer.Context
 
         #region Fields
 
+        // فایل تنظیمات کنار فایل اجرایی برنامه
         private static readonly string _filePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "LicenseAdmin", "connection.dat");
+            AppDomain.CurrentDomain.BaseDirectory, "connection.json");
 
         #endregion
 
@@ -83,19 +84,20 @@ namespace LicenseAdmin.DataLayer.Context
 
         #region Settings File
 
-        // خواندن تنظیمات ذخیره‌شده؛ اگر نبود یا خراب بود false
+        // خواندن تنظیمات از فایل JSON؛ اگر نبود یا خراب بود false
         public bool Load()
         {
             try
             {
                 if (!File.Exists(_filePath)) return false;
 
-                byte[] data = ProtectedData.Unprotect(
-                    File.ReadAllBytes(_filePath), null, DataProtectionScope.CurrentUser);
-
-                using (var stream = new MemoryStream(data))
+                using (var stream = new MemoryStream(File.ReadAllBytes(_filePath)))
                 {
-                    Connection = (ConnectionSetting)new XmlSerializer(typeof(ConnectionSetting)).Deserialize(stream);
+                    var serializer = new DataContractJsonSerializer(typeof(ConnectionSetting));
+                    var setting = (ConnectionSetting)serializer.ReadObject(stream);
+
+                    setting.Password = Decrypt(setting.Password);
+                    Connection = setting;
                 }
 
                 return true;
@@ -106,20 +108,29 @@ namespace LicenseAdmin.DataLayer.Context
             }
         }// End Method
 
-        // فعال کردن و ذخیره اتصال
+        // فعال کردن اتصال و ذخیره آن در فایل JSON (رمز به صورت رمزنگاری‌شده)
         public bool Save(ConnectionSetting setting)
         {
             Connection = setting;
 
             try
             {
+                var fileSetting = new ConnectionSetting
+                {
+                    Server = setting.Server,
+                    Database = setting.Database,
+                    User = setting.User,
+                    Password = Encrypt(setting.Password)
+                };
+
                 using (var stream = new MemoryStream())
                 {
-                    new XmlSerializer(typeof(ConnectionSetting)).Serialize(stream, setting);
+                    using (var writer = JsonReaderWriterFactory.CreateJsonWriter(stream, Encoding.UTF8, false, true))
+                    {
+                        new DataContractJsonSerializer(typeof(ConnectionSetting)).WriteObject(writer, fileSetting);
+                    }
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(_filePath));
-                    File.WriteAllBytes(_filePath, ProtectedData.Protect(
-                        stream.ToArray(), null, DataProtectionScope.CurrentUser));
+                    File.WriteAllBytes(_filePath, stream.ToArray());
                 }
 
                 return true;
@@ -129,6 +140,16 @@ namespace LicenseAdmin.DataLayer.Context
                 return false;
             }
         }// End Method
+
+        // رمزنگاری متن با DPAPI ویندوز
+        private static string Encrypt(string text) =>
+            Convert.ToBase64String(ProtectedData.Protect(
+                Encoding.UTF8.GetBytes(text ?? string.Empty), null, DataProtectionScope.CurrentUser));// End Method
+
+        // باز کردن متن رمزنگاری‌شده
+        private static string Decrypt(string text) =>
+            Encoding.UTF8.GetString(ProtectedData.Unprotect(
+                Convert.FromBase64String(text ?? string.Empty), null, DataProtectionScope.CurrentUser));// End Method
 
         #endregion
 

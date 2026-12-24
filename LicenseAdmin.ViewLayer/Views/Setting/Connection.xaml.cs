@@ -2,6 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 
 // Internal
 using LicenseAdmin.DataLayer.Context;
@@ -56,6 +57,13 @@ namespace LicenseAdmin.ViewLayer.Views.Setting
                     "هشدار", CustomMessageType.Warning, CustomMessageButtons.OK);
 
             DialogResult = true;
+        }// End Event
+
+        // با کشیدن پنجره آن را جابه‌جا می‌کند
+        private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+                DragMove();
         }// End Event
 
     }// A.End Class

@@ -1,6 +1,7 @@
 ﻿// System
 using System;
 using System.Windows;
+using System.Windows.Input;
 
 // Internal
 using LicenseAdmin.ViewLayer.Container;
@@ -42,6 +43,13 @@ namespace LicenseAdmin.ViewLayer.Views.Login
             }
 
             DialogResult = true;
+        }// End Event
+
+        // با کشیدن پنجره آن را جابه‌جا می‌کند
+        private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+                DragMove();
         }// End Event
 
     }// A.End Class
