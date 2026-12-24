@@ -47,6 +47,11 @@ namespace LicenseAdmin.DataLayer.Context
         private static readonly string _filePath = Path.Combine(
             AppDomain.CurrentDomain.BaseDirectory, "connection.json");
 
+        // زمان آخرین تغییر فایلی که خوانده شده است
+        private DateTime _loadedFileTime;
+
+        private readonly object _sync = new object();
+
         #endregion
 
         #region Properties
@@ -58,8 +63,12 @@ namespace LicenseAdmin.DataLayer.Context
         #region Database
 
         // ساخت Context با اتصال فعال
-        public LicenseServerDbEntities CreateContext() =>
-            new LicenseServerDbEntities(BuildConnectionString(Connection, 15));// End Method
+        public LicenseServerDbEntities CreateContext()
+        {
+            ReloadIfChanged();
+
+            return new LicenseServerDbEntities(BuildConnectionString(Connection, 15));
+        }// End Method
 
         // تست اتصال و درست بودن دیتابیس؛ null = موفق ، وگرنه متن خطا
         public string TestConnection(ConnectionSetting setting)
@@ -100,6 +109,8 @@ namespace LicenseAdmin.DataLayer.Context
                     Connection = setting;
                 }
 
+                _loadedFileTime = File.GetLastWriteTimeUtc(_filePath);
+
                 return true;
             }
             catch (Exception)
@@ -131,6 +142,7 @@ namespace LicenseAdmin.DataLayer.Context
                     }
 
                     File.WriteAllBytes(_filePath, stream.ToArray());
+                    _loadedFileTime = File.GetLastWriteTimeUtc(_filePath);
                 }
 
                 return true;
@@ -141,15 +153,25 @@ namespace LicenseAdmin.DataLayer.Context
             }
         }// End Method
 
+        // اگر پنل فایل تنظیمات را تغییر داده باشد، سرویس بدون راه‌اندازی مجدد آن را می‌خواند
+        private void ReloadIfChanged()
+        {
+            lock (_sync)
+            {
+                if (File.Exists(_filePath) && File.GetLastWriteTimeUtc(_filePath) != _loadedFileTime)
+                    Load();
+            }
+        }// End Method
+
         // رمزنگاری متن با DPAPI ویندوز
         private static string Encrypt(string text) =>
             Convert.ToBase64String(ProtectedData.Protect(
-                Encoding.UTF8.GetBytes(text ?? string.Empty), null, DataProtectionScope.CurrentUser));// End Method
+                Encoding.UTF8.GetBytes(text ?? string.Empty), null, DataProtectionScope.LocalMachine));// End Method
 
         // باز کردن متن رمزنگاری‌شده
         private static string Decrypt(string text) =>
             Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                Convert.FromBase64String(text ?? string.Empty), null, DataProtectionScope.CurrentUser));// End Method
+                Convert.FromBase64String(text ?? string.Empty), null, DataProtectionScope.LocalMachine));// End Method
 
         #endregion
 
